@@ -52,7 +52,7 @@ DET_THICKNESS_RATIO = 1.5
 SEG_SHRINK = 0.2
 SEG_BIN_THRESHOLD = 0.3   # kernel pixels: probability above this
 SEG_MIN_AREA = 2          # kernels smaller than this many map cells are noise
-DET_SEG_MAX_SIDE = 1280   # a segmentation detector reads the screen scaled to at most this long side
+DET_SEG_MAX_SIDE = 1600   # a segmentation detector reads the screen scaled to at most this long side (never enlarged)
 # The vertical recognizer reads best from a column a bit narrower than a segmentation box and offset to
 # its left (the geometry D-FINE's boxes have): x1 and x2 move by these fractions of the box width before
 # cropping. Tuned on synth-v2 (vertical CER 0.42 -> 0.27); the detection boxes themselves are not changed.

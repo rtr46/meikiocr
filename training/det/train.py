@@ -119,7 +119,7 @@ def main():
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--val-data", default=str(ROOT / "bench" / "data" / "det-val"))
     ap.add_argument("--val-every", type=int, default=2000)
-    ap.add_argument("--val-max-side", type=int, default=1280)
+    ap.add_argument("--val-max-side", type=int, default=1600)
     ap.add_argument("--resume", action="store_true", help="continue from runs/<name>/last.pt")
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--previews", type=int, default=4, help="val images to preview at each validation (0: none)")
