@@ -126,6 +126,29 @@ Findings from this work (both pipelines):
 - Vertical lines often lose their **first character** even when the detected box covers it. That's the vertical recognizer, not the detector, so it's a model-side target.
 - The spurious horizontal boxes across column tops (see development.md) did not occur on this set, with either stretch or letterbox preprocessing.
 
+## synth-v2: real text, more fonts, mostly small text
+
+The standard set from now on. It needs the local corpora built first (`tools/synth/build_corpus.py`, see the generator's docstring) and the same font set; generate it with:
+
+```bash
+python tools/synth/generate.py --out bench/data/synth-v2 --count 400 --seed 0
+```
+
+There are 998 lines (344 vertical), split about evenly into small (<16 px), medium (16-24 px) and large text. Twelve fonts are used, including the user-installed ones. Baselines on CPU (`bench/results/v2-*.json`):
+
+| Metric | Python package | Hotaru | Hotaru, vertical on |
+| --- | --- | --- | --- |
+| line CER | 0.213 | 0.687 | 0.209 |
+| line CER horizontal / vertical | 0.072 / 0.430 | 0.064 / 1.35 | 0.064 / 0.387 |
+| line CER small / medium / large | 0.281 / 0.138 / 0.144 | 0.488 / 0.469 / 0.490 | **0.239** / 0.130 / 0.136 |
+| page CER | 0.274 | 0.574 | 0.179 |
+| latency p50 | 124 ms | 175 ms | 162 ms |
+
+Breaking down Hotaru (vertical on) by size and screen width shows where small text fails:
+- Small **horizontal** text is fine (CER 0.084). Small **vertical** text isn't (CER 0.53, with 17% of lines not detected).
+- Small text on **2560-wide screens loses 28% of its lines** (CER 0.47), and on 1920-wide screens it loses 11%. The detector sees every screen shrunk to 960x544, so 12 px text on a 1440p screen becomes about 4.5 px. The fix to try first is detecting at native resolution (a window around the cursor, or tiles), not a bigger model.
+- Hotaru is ~30% slower than the Python package on the CPU. Hotaru caps ONNX Runtime at 4 threads on purpose (so the game keeps its cores), while the package uses all of them.
+
 ## Rules for changes
 
 1. Pipeline refactors: `--dump-predictions` output must be byte-identical before and after.
