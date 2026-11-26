@@ -134,18 +134,23 @@ class TestMapCharBoxVertical:
 
 class TestPlanVerticalSegments:
     def test_short_column_not_split(self):
-        starts, seg_h, max_h = _plan_vertical_segments(10, 400, 1.0)
-        assert starts == [10] and seg_h == 390 and max_h == INPUT_VREC_HEIGHT
+        starts, seg_h, max_h = _plan_vertical_segments(10, 300, 1.0)
+        assert starts == [10] and seg_h == 290 and max_h == INPUT_VREC_HEIGHT
 
-    def test_exactly_model_height_not_split(self):
-        starts, _, _ = _plan_vertical_segments(0, INPUT_VREC_HEIGHT, 1.0)
+    def test_exactly_content_height_not_split(self):
+        starts, _, _ = _plan_vertical_segments(0, VREC_MAX_CONTENT_HEIGHT, 1.0)
         assert starts == [0]
+
+    def test_just_over_content_height_split(self):
+        starts, _, _ = _plan_vertical_segments(0, VREC_MAX_CONTENT_HEIGHT + 2, 1.0)
+        assert len(starts) == 2
 
     def test_known_split(self):
         starts, seg_h, max_h = _plan_vertical_segments(0, 1000, 1.0)
         assert seg_h == VREC_MAX_CONTENT_HEIGHT and max_h == VREC_MAX_CONTENT_HEIGHT
         stride = VREC_MAX_CONTENT_HEIGHT - VREC_OVERLAP_PX
-        assert starts == [0, stride, 1000 - VREC_MAX_CONTENT_HEIGHT]
+        full = [k * stride for k in range(10) if k * stride + VREC_MAX_CONTENT_HEIGHT < 1000]
+        assert starts == full + [1000 - VREC_MAX_CONTENT_HEIGHT]
 
     @pytest.mark.parametrize("y1,y2,scale", [
         (0, 481, 1.0), (0, 1000, 1.0), (37, 2900, 0.5), (5, 3000, 1.3), (0, 777, 0.62),

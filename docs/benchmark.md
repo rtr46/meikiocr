@@ -171,6 +171,22 @@ What this means:
 - The window fixes **detection** of small text on large screens, but it hurts large text, slightly hurts small horizontal text (0.084 full screen), and is **not faster**: the detector always runs at 960x544, so a smaller read area saves nothing. It's not a clear win on its own. A version that detects small text only where the full-screen pass found none would be the next thing to try.
 - The biggest remaining error source is the **vertical recognizer**, at any size and any detection. That's a model problem, and the clearest target for training a small replacement on the synthetic data (the "fewer parameters" goal).
 
+## Vertical segment height
+
+Columns taller than the vertical recognizer's input are read in overlapping segments. A sweep on the images with vertical text (78 in synth, 134 in synth-v2), CPU, vertical line CER:
+
+| Split columns taller than | Segment height | Overlap | synth | synth-v2 |
+| --- | --- | --- | --- | --- |
+| 480 (old) | 420 (old) | 64 | 0.223 | 0.430 |
+| 480 | 420 | 32 / 128 | 0.223 / 0.222 | 0.430 / 0.430 |
+| 480 | 460 | 32-128 | 0.303 | 0.443 |
+| 480 | 320 | 64 | 0.150 | 0.415 |
+| 480 | 240 / 160 | 64 | 0.147 / 0.156 | 0.416 / 0.416 |
+| **320** | **320** | **64** | **0.127** | **0.371** |
+| 240 | 240 | 64 | 0.123 | 0.370 |
+
+The recognizer reads short inputs much better than ones that fill its 480 pixels, both for the segments and for whole columns between 320 and 480. 240 is barely better than 320 and costs more segments (latency p50 on synth 152 vs 139 ms), so 320 was chosen. The overlap makes no difference. Over the whole sets, line CER went 0.106 → 0.071 on synth and 0.209 → 0.191 on synth-v2 (small text 0.281 → 0.270), with horizontal text unchanged.
+
 ## synth-long: long horizontal lines
 
 The standard sets have no horizontal line longer than about 30 characters, so long lines get their own set: 150 images, horizontal only, 40-80 characters per line (median 60), from a corpus of joined `corpus.txt` lines made by `bench/make_long_corpus.py`:

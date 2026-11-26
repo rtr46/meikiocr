@@ -35,7 +35,9 @@ HREC_OVERLAP = 0.5
 # Vertical Recognition Dims
 INPUT_VREC_WIDTH = 32
 INPUT_VREC_HEIGHT = 480
-VREC_MAX_CONTENT_HEIGHT = 420  # Height of segments when a split is forced
+# Columns taller than this (scaled to 32 wide) are read in segments of this height. The vertical
+# recognizer reads short inputs much better than ones filling its 480 px (tuned on the benchmark).
+VREC_MAX_CONTENT_HEIGHT = 320
 VREC_OVERLAP_PX = 64  # Overlap strictly by 64px in the scaled space
 
 # A detected line box mostly inside a larger one of about the same thickness is
@@ -70,9 +72,8 @@ def _plan_vertical_segments(y1, y2, scale):
     """
     h_scaled_full = (y2 - y1) * scale
 
-    # Only split if it absolutely exceeds the 480px model limit
-    if h_scaled_full > INPUT_VREC_HEIGHT:
-        # When splitting, enforce the smaller VREC_MAX_CONTENT_HEIGHT to force padding
+    # Split columns taller than VREC_MAX_CONTENT_HEIGHT into segments of that height
+    if h_scaled_full > VREC_MAX_CONTENT_HEIGHT:
         segment_h_orig = VREC_MAX_CONTENT_HEIGHT / scale
         stride_orig = (VREC_MAX_CONTENT_HEIGHT - VREC_OVERLAP_PX) / scale
 
@@ -87,7 +88,7 @@ def _plan_vertical_segments(y1, y2, scale):
             y_starts.append(last_y)
         return y_starts, segment_h_orig, VREC_MAX_CONTENT_HEIGHT
 
-    # If organically smaller than 480px (e.g. 478px), do not split. Process natively.
+    # Short enough: one input, padded below to 480
     return [y1], y2 - y1, INPUT_VREC_HEIGHT
 
 

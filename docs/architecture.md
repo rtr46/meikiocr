@@ -69,10 +69,10 @@ In `run_ocr`, each box with `h > w` is **vertical** and the rest are **horizonta
 ### Vertical lines (model input 32 wide x 480 tall)
 
 1. `scale = 32 / crop_width`. Compute the scaled height.
-2. **Scaled height ≤ 480:** a single tensor. Resize to 32 wide and pad the bottom to 480.
-3. **Scaled height > 480:** split the column into overlapping segments (planned by the module-level `_plan_vertical_segments(y1, y2, scale)`):
-   - Each segment is 420 pixels tall in scaled space (`VREC_MAX_CONTENT_HEIGHT`). That is deliberately less than 480, so every segment has some bottom padding.
-   - Segments start every 420 − 64 = 356 scaled pixels (`VREC_OVERLAP_PX = 64` of overlap).
+2. **Scaled height ≤ 320** (`VREC_MAX_CONTENT_HEIGHT`): a single tensor. Resize to 32 wide and pad the bottom to 480.
+3. **Scaled height > 320:** split the column into overlapping segments (planned by the module-level `_plan_vertical_segments(y1, y2, scale)`):
+   - Each segment is 320 pixels tall in scaled space (`VREC_MAX_CONTENT_HEIGHT`), well under the model's 480, so every segment has bottom padding. The vertical recognizer reads short inputs much better than ones filling its 480 pixels: splitting from 320 instead of 480 (with 420-pixel segments) cut vertical CER from 0.223 to 0.127 on synth and from 0.430 to 0.371 on synth-v2 (see [benchmark.md](benchmark.md)).
+   - Segments start every 320 − 64 = 256 scaled pixels (`VREC_OVERLAP_PX = 64` of overlap).
    - A final segment is aligned to the bottom edge of the box (`y2 − segment height`), so the end of the column is always covered. It is skipped if it would start within one pixel of the previous segment.
    - Every segment gets its own tensor, `orig_bbox` set to the segment's region of the image, and `segment_idx`. All segments of a column share the column's index in `valid_indices`.
 
@@ -137,7 +137,7 @@ All are module-level constants at the top of `ocr.py`:
 | `INPUT_DET_WIDTH` / `INPUT_DET_HEIGHT` | 960 / 544 | Detection input size; must match the detection model |
 | `INPUT_REC_WIDTH` / `INPUT_REC_HEIGHT` | 960 / 32 | Horizontal recognition input size; must match the model |
 | `INPUT_VREC_WIDTH` / `INPUT_VREC_HEIGHT` | 32 / 480 | Vertical recognition input size; must match the model |
-| `VREC_MAX_CONTENT_HEIGHT` | 420 | Content height of each segment when a tall vertical line is split |
+| `VREC_MAX_CONTENT_HEIGHT` | 320 | A vertical line taller than this (scaled) is split into segments of this height |
 | `VREC_OVERLAP_PX` | 64 | Overlap between neighboring vertical segments, in scaled pixels |
 | `DET_CONTAINMENT_THRESHOLD` / `DET_THICKNESS_RATIO` | 0.8 / 1.5 | A detected line box more than this fraction inside a larger one of similar thickness is dropped as a duplicate |
 | `X_OVERLAP_THRESHOLD` / `Y_OVERLAP_THRESHOLD` | 0.3 | NMS overlap ratio for horizontal / vertical lines |
