@@ -229,6 +229,69 @@ def _reading_order(text_boxes):
     return [tb for u in units for tb in u]
 
 
+def group_blocks(results):
+    """Groups run_ocr lines into text blocks (e.g. the wrapped rows of one dialogue box).
+
+    Additive to the per-line output: `results` is not changed. Lines with no
+    characters are skipped. Two lines of the same orientation and about the same
+    thickness (row height or column width, within 1.5x) join when they are
+    neighbouring lines of a paragraph (they overlap along the reading direction
+    and are less than 1.5 thicknesses apart across it, as in `_reading_order`)
+    or pieces of one line (they overlap across it by half a thickness and are
+    less than 2 thicknesses apart along it). Rows and columns never share a block.
+
+    Returns a list of {'lines': [indices into results, in output order],
+    'is_vertical': bool, 'bbox': [x1, y1, x2, y2], 'text': the lines' text
+    joined without a separator}, ordered by each block's first line.
+    """
+    boxes = {}
+    for i, line in enumerate(results):
+        if line['chars']:
+            bs = [c['bbox'] for c in line['chars']]
+            boxes[i] = [min(b[0] for b in bs), min(b[1] for b in bs), max(b[2] for b in bs), max(b[3] for b in bs)]
+    idx = sorted(boxes)
+    parent = {i: i for i in idx}
+
+    def find(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+
+    for n, i in enumerate(idx):
+        for j in idx[n + 1:]:
+            if results[i]['is_vertical'] != results[j]['is_vertical']:
+                continue
+            a, b = boxes[i], boxes[j]
+            v = results[i]['is_vertical']
+            # thickness = across the reading direction; gap and overlap measured across / along it
+            ta, tb = (a[2] - a[0], b[2] - b[0]) if v else (a[3] - a[1], b[3] - b[1])
+            if max(ta, tb) > 1.5 * max(1, min(ta, tb)):
+                continue
+            t = max(ta, tb)
+            # overlap (> 0) or gap (< 0) of the two boxes along and across the reading direction
+            along = min(a[3], b[3]) - max(a[1], b[1]) if v else min(a[2], b[2]) - max(a[0], b[0])
+            across = min(a[2], b[2]) - max(a[0], b[0]) if v else min(a[3], b[3]) - max(a[1], b[1])
+            paragraph = along > 0 and across > -1.5 * t
+            same_line = across > 0.5 * min(ta, tb) and along > -2 * t
+            if paragraph or same_line:
+                parent[find(i)] = find(j)
+
+    groups = {}
+    for i in idx:
+        groups.setdefault(find(i), []).append(i)
+    blocks = []
+    for members in sorted(groups.values(), key=lambda g: g[0]):
+        bs = [boxes[i] for i in members]
+        blocks.append({
+            'lines': members,
+            'is_vertical': results[members[0]]['is_vertical'],
+            'bbox': [min(b[0] for b in bs), min(b[1] for b in bs), max(b[2] for b in bs), max(b[3] for b in bs)],
+            'text': ''.join(results[i]['text'] for i in members),
+        })
+    return blocks
+
+
 def _nms_1d(candidates, overlap_threshold):
     """1D non-maximum suppression along the reading axis.
 

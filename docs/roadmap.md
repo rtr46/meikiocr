@@ -32,7 +32,7 @@ Layout rule: `meikiocr/` stays a lightweight inference package (numpy, opencv, o
 - [x] Port right-to-left column order to the Python package (`_reading_order`; page CER 0.240 → 0.097 on synth, 0.274 → 0.182 on synth-v2)
 - [x] Retune `VREC_MAX_CONTENT_HEIGHT` / `VREC_OVERLAP_PX` on the benchmark (split from 320 into segments of 320: vertical CER 0.430 → 0.371 on synth-v2; overlap doesn't matter)
 - [x] Port the 320 segment height to Hotaru (branch `feat/meiki-vertical-segments`; synth-v2 vertical CER 0.387 → 0.327)
-- [ ] Optional `blocks` output, additive to the existing per-line schema
+- [x] Optional `blocks` output, additive to the existing per-line schema (`group_blocks(results)`)
 
 **Long horizontal lines:**
 - [x] Split lines beyond the ~48-char recognizer limit into overlapping segments, as vertical columns already are (`_plan_horizontal_segments`; long-line set CER 0.445 → 0.076)

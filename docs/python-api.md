@@ -64,6 +64,20 @@ Measured on 30 synth-v2 screens (CPU): an identical frame takes ~2 ms instead of
 
 The cache keeps a copy of the last frame and isn't thread-safe; use one per video stream. `stats` counts `frames`, `unchanged_frames`, `reused_lines` and `recognized_lines`, and `clear()` resets it.
 
+## `group_blocks(results)`
+
+A module-level function (`from meikiocr import group_blocks`) that groups `run_ocr` lines into text blocks, such as the wrapped rows of one dialogue box or a block of vertical columns. It's additive: the per-line output is unchanged, and `results` isn't modified.
+
+```python
+results = ocr.run_ocr(image)
+for block in group_blocks(results):
+    print(block["text"])                 # the block's lines joined without a separator
+```
+
+**Returns:** a list of `{"lines": [indices into results], "is_vertical": bool, "bbox": [x1, y1, x2, y2], "text": str}`, ordered by each block's first line. Lines without characters are skipped. Two lines of the same orientation and similar thickness (row height or column width within 1.5x) join when they're neighbouring lines of a paragraph (overlapping along the reading direction, less than 1.5 thicknesses apart across it) or pieces of one line (overlapping across it, less than 2 thicknesses apart along it). Rows and columns never share a block.
+
+On the synth-v2 benchmark, where every image holds one block, 282 of the 296 images with more than one line come out as one block. That set can't show over-grouping (two separate boxes stacked close together would merge), so check it on your own screens.
+
 ## `run_detection(image, conf_threshold=0.5, region=None)`
 
 `region` works as in `run_ocr`.

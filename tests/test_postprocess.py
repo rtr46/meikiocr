@@ -12,6 +12,7 @@ from meikiocr.ocr import (
     _char_at_point,
     _choose_providers,
     _clamp_region,
+    group_blocks,
     _fix_swapped_pairs,
     _map_char_box,
     _nms_1d,
@@ -338,3 +339,58 @@ class TestPlanHorizontalSegments:
             assert b1 > a1 and a2 - b1 >= h  # neighbours overlap by about one line-height (0.5 each side)
         for a1, a2 in pieces:
             assert a2 - a1 <= 40 * h + h + 2  # at most max_chars plus the overlap
+
+
+# --- group_blocks --------------------------------------------------------------------------
+
+def text_line(text, box, vertical=False):
+    x1, y1, x2, y2 = box
+    n = len(text)
+    if vertical:
+        step = (y2 - y1) / n
+        chars = [[x1, int(y1 + k * step), x2, int(y1 + (k + 1) * step)] for k in range(n)]
+    else:
+        step = (x2 - x1) / n
+        chars = [[int(x1 + k * step), y1, int(x1 + (k + 1) * step), y2] for k in range(n)]
+    return {"text": text, "is_vertical": vertical, "chars": [{"char": c, "bbox": b, "conf": 1.0} for c, b in zip(text, chars)]}
+
+
+class TestGroupBlocks:
+    def test_wrapped_dialogue_rows_join(self):
+        results = [text_line("ab", [100, 100, 300, 120]), text_line("cd", [100, 128, 250, 148]),
+                   text_line("menu", [100, 400, 200, 420])]
+        blocks = group_blocks(results)
+        assert [b["lines"] for b in blocks] == [[0, 1], [2]]
+        assert blocks[0]["text"] == "abcd" and blocks[0]["bbox"] == [100, 100, 300, 148]
+        assert blocks[0]["is_vertical"] is False
+
+    def test_rows_side_by_side_stay_apart(self):
+        results = [text_line("ab", [0, 0, 100, 20]), text_line("cd", [300, 0, 400, 20])]
+        assert [b["lines"] for b in group_blocks(results)] == [[0], [1]]
+
+    def test_pieces_of_one_row_join(self):
+        # words of one row detected as separate boxes, a word-gap apart
+        results = [text_line("ab", [0, 0, 60, 20]), text_line("cd", [85, 1, 150, 21])]
+        assert [b["lines"] for b in group_blocks(results)] == [[0, 1]]
+
+    def test_column_broken_in_two_joins(self):
+        results = [text_line("ab", [100, 140, 114, 172], True), text_line("cdef", [100, 189, 116, 290], True)]
+        assert [b["lines"] for b in group_blocks(results)] == [[0, 1]]
+
+    def test_loosely_spaced_columns_join(self):
+        # ink is narrower than the font size, so the measured gap exceeds the width
+        results = [text_line("ab", [1029, 312, 1047, 392], True), text_line("cd", [988, 310, 1007, 461], True)]
+        assert len(group_blocks(results)) == 1
+
+    def test_different_sizes_stay_apart(self):
+        results = [text_line("TITLE", [0, 0, 400, 60]), text_line("small", [0, 64, 200, 80])]
+        assert len(group_blocks(results)) == 2
+
+    def test_columns_join(self):
+        results = [text_line("abc", [200, 0, 220, 300], True), text_line("de", [170, 0, 190, 200], True)]
+        blocks = group_blocks(results)
+        assert [b["lines"] for b in blocks] == [[0, 1]] and blocks[0]["is_vertical"] is True
+
+    def test_empty_lines_skipped(self):
+        results = [{"text": "", "chars": [], "is_vertical": False}, text_line("ab", [0, 0, 40, 20])]
+        assert [b["lines"] for b in group_blocks(results)] == [[1]]
