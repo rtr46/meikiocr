@@ -53,6 +53,10 @@ SEG_SHRINK = 0.2
 SEG_BIN_THRESHOLD = 0.3   # kernel pixels: probability above this
 SEG_MIN_AREA = 2          # kernels smaller than this many map cells are noise
 DET_SEG_MAX_SIDE = 1280   # a segmentation detector reads the screen scaled to at most this long side
+# The vertical recognizer reads best from a column a bit narrower than a segmentation box and offset to
+# its left (the geometry D-FINE's boxes have): x1 and x2 move by these fractions of the box width before
+# cropping. Tuned on synth-v2 (vertical CER 0.42 -> 0.27); the detection boxes themselves are not changed.
+VREC_SEG_CROP = (-0.07, -0.17)
 
 X_OVERLAP_THRESHOLD = 0.3
 Y_OVERLAP_THRESHOLD = 0.3
@@ -68,6 +72,16 @@ SWAPPED_PAIRS = {
     "麭麺": "麺麭",
     "哭慟": "慟哭",
 }
+
+def _vrec_crop_box(bbox, adjust=VREC_SEG_CROP):
+    """The crop the vertical recognizer reads for a segmentation detector's box (see VREC_SEG_CROP)."""
+    x1, y1, x2, y2 = bbox
+    w = x2 - x1
+    nx1, nx2 = max(0, int(round(x1 + adjust[0] * w))), int(round(x2 + adjust[1] * w))
+    if nx2 <= nx1:
+        return list(bbox)
+    return [nx1, y1, nx2, y2]
+
 
 def _plan_vertical_segments(y1, y2, scale):
     """Plans how a vertical box spanning [y1, y2) is cut into recognizer inputs.
@@ -627,8 +641,13 @@ class MeikiOCR:
 
         if v_indices:
             logger.debug(f"Processing {len(v_indices)} vertical boxes.")
+            v_boxes = text_boxes
+            if self.det_kind == 'seg':
+                v_boxes = list(text_boxes)
+                for i in v_indices:
+                    v_boxes[i] = dict(v_boxes[i], bbox=_vrec_crop_box(v_boxes[i]['bbox']))
             self._process_recognition_pipeline(
-                image, text_boxes, v_indices, results, rec_threshold, punct_conf_factor, True
+                image, v_boxes, v_indices, results, rec_threshold, punct_conf_factor, True
             )
 
         return results

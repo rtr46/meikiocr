@@ -15,6 +15,7 @@ from meikiocr.ocr import (
     _clamp_region,
     _seg_input_size,
     _unshrink,
+    _vrec_crop_box,
     group_blocks,
     _fix_swapped_pairs,
     _map_char_box,
@@ -445,3 +446,14 @@ class TestSegInputSize:
     def test_multiple_of_32(self):
         w, h = _seg_input_size(1366, 768, 1600)
         assert w % 32 == 0 and h % 32 == 0
+
+
+class TestVrecCropBox:
+    def test_narrows_and_shifts_left(self):
+        assert _vrec_crop_box([100, 10, 200, 500], adjust=(-0.07, -0.17)) == [93, 10, 183, 500]
+
+    def test_clamped_at_left_edge(self):
+        assert _vrec_crop_box([2, 0, 52, 300], adjust=(-0.1, -0.2))[0] == 0
+
+    def test_degenerate_box_unchanged(self):
+        assert _vrec_crop_box([10, 0, 11, 30], adjust=(0.0, -1.0)) == [10, 0, 11, 30]
