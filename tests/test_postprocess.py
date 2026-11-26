@@ -1,0 +1,145 @@
+# ./tests/test_postprocess.py
+"""Model-free unit tests for the pure pipeline helpers in meikiocr/ocr.py."""
+
+import pytest
+
+from meikiocr.ocr import (
+    INPUT_REC_HEIGHT,
+    INPUT_VREC_HEIGHT,
+    INPUT_VREC_WIDTH,
+    VREC_MAX_CONTENT_HEIGHT,
+    VREC_OVERLAP_PX,
+    _fix_swapped_pairs,
+    _map_char_box,
+    _nms_1d,
+    _plan_vertical_segments,
+)
+
+
+def cand(char, conf, start, end):
+    return {"char": char, "conf": conf, "interval": (start, end), "bbox": [start, 0, end, 10]}
+
+
+# --- _nms_1d -------------------------------------------------------------------
+
+class TestNms1d:
+    def test_disjoint_all_kept_sorted_by_position(self):
+        cands = [cand("b", 0.5, 20, 30), cand("a", 0.9, 0, 10), cand("c", 0.7, 40, 50)]
+        assert [c["char"] for c in _nms_1d(cands, 0.3)] == ["a", "b", "c"]
+
+    def test_heavy_overlap_keeps_higher_confidence(self):
+        cands = [cand("x", 0.4, 0, 10), cand("y", 0.8, 2, 12)]
+        assert [c["char"] for c in _nms_1d(cands, 0.3)] == ["y"]
+
+    def test_small_overlap_keeps_both(self):
+        # overlap 2px of 10px intervals = 0.2 <= 0.3
+        cands = [cand("a", 0.9, 0, 10), cand("b", 0.8, 8, 18)]
+        assert [c["char"] for c in _nms_1d(cands, 0.3)] == ["a", "b"]
+
+    def test_overlap_measured_against_shorter_interval(self):
+        # a small punctuation box fully inside a wide char box is suppressed,
+        # even though its IoU with the wide box would be small
+        cands = [cand("wide", 0.9, 0, 100), cand("dot", 0.5, 40, 45)]
+        assert [c["char"] for c in _nms_1d(cands, 0.3)] == ["wide"]
+
+    def test_touching_intervals_do_not_overlap(self):
+        cands = [cand("a", 0.9, 0, 10), cand("b", 0.8, 10, 20)]
+        assert len(_nms_1d(cands, 0.3)) == 2
+
+    def test_empty(self):
+        assert _nms_1d([], 0.3) == []
+
+
+# --- _fix_swapped_pairs --------------------------------------------------------
+
+def chars_of(text):
+    return [{"char": c, "bbox": [i, 0, i + 1, 1], "conf": 1.0} for i, c in enumerate(text)]
+
+
+class TestFixSwappedPairs:
+    def test_swaps_text_and_chars(self):
+        text, chars = _fix_swapped_pairs("それは談冗だ", chars_of("それは談冗だ"))
+        assert text == "それは冗談だ"
+        assert "".join(c["char"] for c in chars) == "それは冗談だ"
+        # boxes stay in place; only the characters move
+        assert [c["bbox"][0] for c in chars] == list(range(6))
+
+    def test_no_match_is_unchanged(self):
+        text, chars = _fix_swapped_pairs("冗談だ", chars_of("冗談だ"))
+        assert text == "冗談だ"
+
+    def test_only_first_occurrence_fixed(self):
+        # Documents current (known-quirk) behavior; see docs/development.md.
+        text, _ = _fix_swapped_pairs("談冗と談冗", chars_of("談冗と談冗"))
+        assert text == "冗談と談冗"
+
+
+# --- _map_char_box -------------------------------------------------------------
+
+class TestMapCharBoxHorizontal:
+    # 200x32 crop at (100, 50): scale 1, so effective_w == crop width
+    META = {"orig_bbox": [100, 50, 300, 82], "effective_w": 200, "effective_h": 32}
+
+    def test_identity_scale(self):
+        assert _map_char_box([10, 0, 20, 32], self.META, False) == [110, 50, 120, 82]
+
+    def test_scaled_crop(self):
+        # 400x64 crop scaled by 0.5 → effective_w 200; tensor px map back x2
+        meta = {"orig_bbox": [0, 0, 400, 64], "effective_w": 200, "effective_h": 32}
+        assert _map_char_box([10, 0, 20, 16], meta, False) == [20, 0, 40, 32]
+
+    def test_box_starting_in_padding_dropped(self):
+        assert _map_char_box([200, 0, 210, 32], self.META, False) is None
+
+    def test_box_straddling_padding_clamped(self):
+        assert _map_char_box([190, 0, 230, 32], self.META, False) == [290, 50, 300, 82]
+
+    def test_y_uses_full_rec_height(self):
+        # Known quirk: y is scaled by INPUT_REC_HEIGHT even when effective_h < 32.
+        meta = {"orig_bbox": [0, 0, 100, 32], "effective_w": 100, "effective_h": 16}
+        assert _map_char_box([0, 0, 10, 16], meta, False)[3] == int(16 / INPUT_REC_HEIGHT * 32)
+
+
+class TestMapCharBoxVertical:
+    META = {"orig_bbox": [10, 100, 42, 580], "effective_w": INPUT_VREC_WIDTH, "effective_h": 480}
+
+    def test_identity_scale(self):
+        assert _map_char_box([0, 32, 32, 64], self.META, True) == [10, 132, 42, 164]
+
+    def test_box_starting_in_padding_dropped(self):
+        meta = dict(self.META, effective_h=300)
+        assert _map_char_box([0, 300, 32, 330], meta, True) is None
+
+    def test_zero_height_dropped(self):
+        assert _map_char_box([0, 32, 32, 32.5], self.META, True) is None
+
+
+# --- _plan_vertical_segments ---------------------------------------------------
+
+class TestPlanVerticalSegments:
+    def test_short_column_not_split(self):
+        starts, seg_h, max_h = _plan_vertical_segments(10, 400, 1.0)
+        assert starts == [10] and seg_h == 390 and max_h == INPUT_VREC_HEIGHT
+
+    def test_exactly_model_height_not_split(self):
+        starts, _, _ = _plan_vertical_segments(0, INPUT_VREC_HEIGHT, 1.0)
+        assert starts == [0]
+
+    def test_known_split(self):
+        starts, seg_h, max_h = _plan_vertical_segments(0, 1000, 1.0)
+        assert seg_h == VREC_MAX_CONTENT_HEIGHT and max_h == VREC_MAX_CONTENT_HEIGHT
+        stride = VREC_MAX_CONTENT_HEIGHT - VREC_OVERLAP_PX
+        assert starts == [0, stride, 1000 - VREC_MAX_CONTENT_HEIGHT]
+
+    @pytest.mark.parametrize("y1,y2,scale", [
+        (0, 481, 1.0), (0, 1000, 1.0), (37, 2900, 0.5), (5, 3000, 1.3), (0, 777, 0.62),
+    ])
+    def test_segments_cover_column_with_overlap(self, y1, y2, scale):
+        starts, seg_h, _ = _plan_vertical_segments(y1, y2, scale)
+        assert len(starts) >= 2
+        assert starts[0] == y1
+        assert starts[-1] + seg_h == pytest.approx(y2)
+        for a, b in zip(starts, starts[1:]):
+            assert b > a
+            overlap_model_px = (a + seg_h - b) * scale
+            assert overlap_model_px >= VREC_OVERLAP_PX - 1e-6

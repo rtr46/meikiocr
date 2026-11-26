@@ -1,0 +1,4 @@
+# Dev-only tooling (tests, benchmark, synthetic data). Not installed with the package.
+# pip install -e . -r requirements-dev.txt
+pytest
+pillow

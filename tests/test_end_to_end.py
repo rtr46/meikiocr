@@ -1,0 +1,73 @@
+# ./tests/test_end_to_end.py
+"""Slow end-to-end tests: load the real ONNX models and run the pipeline.
+
+Run with `pytest -m slow`; models are downloaded on first use.
+"""
+
+import random
+
+import cv2
+import numpy as np
+import pytest
+
+pytestmark = pytest.mark.slow
+
+
+@pytest.fixture(scope="module")
+def ocr():
+    from meikiocr import MeikiOCR
+    return MeikiOCR(provider="CPUExecutionProvider")
+
+
+@pytest.fixture(scope="module")
+def synth_samples():
+    generate = pytest.importorskip("generate")
+    try:
+        fonts = generate.find_fonts(None)
+    except SystemExit:
+        pytest.skip("no Japanese fonts installed")
+    corpus = generate.load_corpus(generate.HERE / "corpus.txt")
+    rng = random.Random(123)
+    samples = []
+    for vertical_ratio in (0.0, 1.0, 0.0, 1.0):
+        img, lines, _ = generate.make_sample(rng, corpus, fonts, vertical_ratio)
+        samples.append((cv2.cvtColor(np.array(img), cv2.COLOR_RGB2BGR), lines))
+    return samples
+
+
+def test_output_schema(ocr, synth_samples):
+    for image, _ in synth_samples:
+        h, w = image.shape[:2]
+        results = ocr.run_ocr(image)
+        dets = ocr.run_detection(image)
+        assert len(results) == len(dets)  # index-aligned with detection boxes
+        for line in results:
+            assert set(line) == {"text", "chars", "is_vertical"}
+            assert isinstance(line["is_vertical"], bool)
+            assert line["text"] == "".join(c["char"] for c in line["chars"])
+            for c in line["chars"]:
+                assert set(c) == {"char", "bbox", "conf"}
+                x1, y1, x2, y2 = c["bbox"]
+                assert 0 <= x1 <= x2 <= w and 0 <= y1 <= y2 <= h
+                assert 0.0 <= c["conf"] <= 1.0
+
+
+def test_orientation_detected(ocr, synth_samples):
+    # Majority, not all: in tightly packed vertical blocks the detector also emits
+    # spurious horizontal boxes across the column tops (known issue, see
+    # docs/development.md). Tighten this once orientation handling is improved.
+    for image, gt_lines in synth_samples:
+        results = [r for r in ocr.run_ocr(image) if r["text"]]
+        assert results
+        agree = sum(r["is_vertical"] == gt_lines[0]["is_vertical"] for r in results)
+        assert agree > len(results) / 2
+
+
+def test_empty_image(ocr):
+    assert ocr.run_ocr(np.zeros((300, 400, 3), dtype=np.uint8)) == []
+
+
+def test_run_recognition_on_crops(ocr, synth_samples):
+    image, _ = synth_samples[0]
+    crops = [image[b["bbox"][1]:b["bbox"][3], b["bbox"][0]:b["bbox"][2]] for b in ocr.run_detection(image)]
+    assert [r["text"] for r in ocr.run_recognition(crops)]

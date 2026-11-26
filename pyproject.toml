@@ -32,3 +32,11 @@ Homepage = "https://github.com/rtr46/meikiocr"
 
 [project.scripts]
 meikiocr = "meikiocr.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["meikiocr*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["slow: loads the real ONNX models (run with `pytest -m slow`)"]
+addopts = "-m 'not slow'"
