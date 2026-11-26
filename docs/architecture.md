@@ -42,7 +42,7 @@ image (BGR)
 - The model returns `(labels, boxes, scores)`. Labels are ignored, since there is only one class (text line).
 - Keep boxes with `score > det_threshold`.
 - Clamp them to the image bounds and cast to int32.
-- Drop duplicates (module-level `_suppress_contained_boxes`): the detector sometimes returns the same line twice, as a near-copy or as a fragment inside the full box. Visiting boxes largest first, a box is dropped when more than 80% of its area (`DET_CONTAINMENT_THRESHOLD`) lies inside an already kept box.
+- Drop duplicates (module-level `_suppress_contained_boxes`): the detector sometimes returns the same line twice, as a near-copy or as a fragment inside the full box. Visiting boxes largest first, a box is dropped when more than 80% of its area (`DET_CONTAINMENT_THRESHOLD`) lies inside an already kept box of about the same thickness (shorter side less than 1.5x its own, `DET_THICKNESS_RATIO`). A much thicker box is a bad detection spanning several lines, and the real line inside it is kept.
 - Sort by `y1` (top edge).
 
 ## 2. Orientation split
@@ -140,7 +140,7 @@ All are module-level constants at the top of `ocr.py`:
 | `INPUT_VREC_WIDTH` / `INPUT_VREC_HEIGHT` | 32 / 480 | Vertical recognition input size; must match the model |
 | `VREC_MAX_CONTENT_HEIGHT` | 420 | Content height of each segment when a tall vertical line is split |
 | `VREC_OVERLAP_PX` | 64 | Overlap between neighboring vertical segments, in scaled pixels |
-| `DET_CONTAINMENT_THRESHOLD` | 0.8 | A detected line box more than this fraction inside a larger one is dropped as a duplicate |
+| `DET_CONTAINMENT_THRESHOLD` / `DET_THICKNESS_RATIO` | 0.8 / 1.5 | A detected line box more than this fraction inside a larger one of similar thickness is dropped as a duplicate |
 | `X_OVERLAP_THRESHOLD` / `Y_OVERLAP_THRESHOLD` | 0.3 | NMS overlap ratio for horizontal / vertical lines |
 | `EPSILON` | 1e-6 | Prevents division by zero for zero-length intervals |
 | `SWAPPED_PAIRS` | dict | Reversed-kanji-pair corrections |

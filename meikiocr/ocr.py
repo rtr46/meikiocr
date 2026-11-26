@@ -31,8 +31,11 @@ INPUT_VREC_HEIGHT = 480
 VREC_MAX_CONTENT_HEIGHT = 420  # Height of segments when a split is forced
 VREC_OVERLAP_PX = 64  # Overlap strictly by 64px in the scaled space
 
-# A detected line box mostly inside a larger one is the same line found twice
+# A detected line box mostly inside a larger one of about the same thickness is
+# the same line found twice. A much thicker box spans several lines, so a line
+# inside it is kept.
 DET_CONTAINMENT_THRESHOLD = 0.8
+DET_THICKNESS_RATIO = 1.5
 
 X_OVERLAP_THRESHOLD = 0.3
 Y_OVERLAP_THRESHOLD = 0.3
@@ -120,16 +123,21 @@ def _map_char_box(box, meta, is_vertical):
     return [gx1_char, gy1_char, gx2_char, gy2_char]
 
 
-def _suppress_contained_boxes(text_boxes, threshold=DET_CONTAINMENT_THRESHOLD):
+def _suppress_contained_boxes(text_boxes, threshold=DET_CONTAINMENT_THRESHOLD,
+                              thickness_ratio=DET_THICKNESS_RATIO):
     """Drops detection boxes that duplicate a larger one.
 
     The detector sometimes returns the same line twice, either as a near-copy
     or as a fragment inside the full box. Boxes are visited largest first (ties
     by confidence); one is dropped when more than `threshold` of its area lies
-    inside an already kept box. Returns the kept boxes in their input order.
+    inside an already kept box whose thickness (shorter side) is less than
+    `thickness_ratio` times its own. Returns the kept boxes in their input order.
     """
     def area(b):
         return max(0, b[2] - b[0]) * max(0, b[3] - b[1])
+
+    def thickness(b):
+        return max(1, min(b[2] - b[0], b[3] - b[1]))
 
     order = sorted(range(len(text_boxes)),
                    key=lambda i: (area(text_boxes[i]['bbox']), text_boxes[i].get('conf', 0.0)), reverse=True)
@@ -142,7 +150,8 @@ def _suppress_contained_boxes(text_boxes, threshold=DET_CONTAINMENT_THRESHOLD):
             kb = text_boxes[k]['bbox']
             iw = min(b[2], kb[2]) - max(b[0], kb[0])
             ih = min(b[3], kb[3]) - max(b[1], kb[1])
-            if iw > 0 and ih > 0 and a > 0 and iw * ih / a > threshold:
+            if (iw > 0 and ih > 0 and a > 0 and iw * ih / a > threshold
+                    and thickness(kb) < thickness_ratio * thickness(b)):
                 duplicate = True
                 logger.debug(f"[DET SUPPRESS] {b} lies inside {kb}")
                 break

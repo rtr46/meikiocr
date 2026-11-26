@@ -223,6 +223,11 @@ class TestSuppressContainedBoxes:
         full, frag = det([454, 50, 477, 414], 0.57), det([454, 51, 475, 138], 0.78)
         assert _suppress_contained_boxes([frag, full]) == [full]
 
+    def test_line_inside_box_spanning_two_columns_kept(self):
+        # a bad box across two columns must not swallow a real column
+        boxes = [det([1063, 42, 1098, 509]), det([1018, 6, 1093, 483])]
+        assert _suppress_contained_boxes(boxes) == boxes
+
     def test_neighbouring_columns_kept(self):
         boxes = [det([1333, 977, 1360, 1196]), det([1319, 980, 1340, 1123])]
         assert _suppress_contained_boxes(boxes) == boxes
