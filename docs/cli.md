@@ -18,7 +18,7 @@ meikiocr IMAGE_PATH [--output PATH] [--json]
 | `--det-threshold` | `0.5` | Minimum confidence for a detected text line to be kept. |
 | `--rec-threshold` | `0.1` | Minimum confidence for a recognized character to be considered. |
 | `--punct-factor` | `1.0` | Multiplier applied to punctuation confidence before overlap resolution. Values below 1.0 let overlapping non-punctuation characters win. `demo.py` uses `0.2`. |
-| `--provider` | auto | ONNX Runtime execution provider, e.g. `CUDAExecutionProvider` or `CPUExecutionProvider`. If the named provider isn't available, it silently falls back to automatic selection. |
+| `--provider` | auto | ONNX Runtime execution provider, e.g. `CUDAExecutionProvider` or `CPUExecutionProvider`. If the named provider isn't available, a warning is logged and it falls back to automatic selection. |
 | `--version` | | Print the package version and exit. |
 
 See [architecture.md](architecture.md) for exactly where each threshold is applied.

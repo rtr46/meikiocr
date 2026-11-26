@@ -178,6 +178,23 @@ def _fix_swapped_pairs(text, chars):
     return text, chars
 
 
+def _choose_providers(requested, available):
+    """Picks the execution providers: `requested` if available, else CUDA, else CPU.
+
+    Logs a warning when `requested` is given but unavailable.
+    """
+    if requested and requested in available:
+        return [requested]
+    if requested:
+        logger.warning(f"Execution provider {requested!r} is not available "
+                       f"(available: {', '.join(available)}); choosing automatically")
+    if 'CUDAExecutionProvider' in available:
+        return ['CUDAExecutionProvider']
+    if 'CPUExecutionProvider' in available:
+        return ['CPUExecutionProvider']
+    return list(available)
+
+
 def _get_model_path(repo_id, filename):
     try:
         return hf_hub_download(repo_id=repo_id, filename=filename, local_files_only=True)
@@ -210,15 +227,7 @@ class MeikiOCR:
         rec_model_path = _get_model_path(REC_MODEL_REPO, REC_MODEL_NAME)
         vrec_model_path = _get_model_path(REC_MODEL_REPO, VREC_MODEL_NAME)
 
-        available_providers = ort.get_available_providers()
-        if provider and provider in available_providers:
-            chosen_providers = [provider]
-        elif 'CUDAExecutionProvider' in available_providers:
-            chosen_providers = ['CUDAExecutionProvider']
-        elif 'CPUExecutionProvider' in available_providers:
-            chosen_providers = ['CPUExecutionProvider']
-        else:
-            chosen_providers = available_providers
+        chosen_providers = _choose_providers(provider, ort.get_available_providers())
 
         sess_opts = ort.SessionOptions()
         sess_opts.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL

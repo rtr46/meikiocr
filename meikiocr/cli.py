@@ -4,6 +4,7 @@ import argparse
 import sys
 import cv2
 import json
+import logging
 import os
 from .ocr import MeikiOCR
 from . import __version__
@@ -26,6 +27,9 @@ def main():
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
 
     args = parser.parse_args()
+
+    # Library warnings (e.g. an unavailable --provider) go to stderr
+    logging.basicConfig(level=logging.WARNING, format="%(levelname)s: %(message)s")
 
     # Verify file existence
     if not os.path.exists(args.image_path):

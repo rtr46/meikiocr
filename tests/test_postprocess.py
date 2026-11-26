@@ -8,6 +8,7 @@ from meikiocr.ocr import (
     INPUT_VREC_WIDTH,
     VREC_MAX_CONTENT_HEIGHT,
     VREC_OVERLAP_PX,
+    _choose_providers,
     _fix_swapped_pairs,
     _map_char_box,
     _nms_1d,
@@ -151,3 +152,26 @@ class TestPlanVerticalSegments:
             assert b > a
             overlap_model_px = (a + seg_h - b) * scale
             assert overlap_model_px >= VREC_OVERLAP_PX - 1e-6
+
+
+# --- _choose_providers -----------------------------------------------------------
+
+class TestChooseProviders:
+    CPU_ONLY = ["AzureExecutionProvider", "CPUExecutionProvider"]
+    WITH_CUDA = ["CUDAExecutionProvider", "CPUExecutionProvider"]
+
+    def test_requested_available(self, caplog):
+        assert _choose_providers("CPUExecutionProvider", self.WITH_CUDA) == ["CPUExecutionProvider"]
+        assert not caplog.records
+
+    def test_auto_prefers_cuda(self):
+        assert _choose_providers(None, self.WITH_CUDA) == ["CUDAExecutionProvider"]
+        assert _choose_providers(None, self.CPU_ONLY) == ["CPUExecutionProvider"]
+
+    def test_unavailable_request_warns_and_falls_back(self, caplog):
+        assert _choose_providers("CUDAExecutionProvider", self.CPU_ONLY) == ["CPUExecutionProvider"]
+        assert any("CUDAExecutionProvider" in r.getMessage() and r.levelname == "WARNING"
+                   for r in caplog.records)
+
+    def test_no_known_provider_uses_all(self):
+        assert _choose_providers(None, ["FooExecutionProvider"]) == ["FooExecutionProvider"]
