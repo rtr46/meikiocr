@@ -1,8 +1,8 @@
 {
  "meta": {
-  "date": "2026-11-26T12:01:19",
+  "date": "2026-11-26T15:42:01",
   "meikiocr_version": "0.3.5",
-  "git_commit": "c50ba9e",
+  "git_commit": "afd859e-dirty",
   "engine": "meikiocr-python",
   "provider": "CPUExecutionProvider",
   "models": [
@@ -27,18 +27,21 @@
   "det_precision": 0.9862475442043221,
   "det_recall": 0.9823874755381604,
   "det_f1": 0.9843137254901959,
-  "line_cer": 0.07102092580849714,
+  "line_cer": 0.07076727964489538,
   "line_cer_horizontal": 0.03176188573711546,
-  "line_cer_vertical": 0.12712747481764503,
-  "line_cer_small": 0.015345268542199489,
-  "line_cer_medium": 0.07109004739336493,
-  "line_cer_large": 0.06880505235167027,
-  "line_exact": 0.6731898238747553,
-  "page_cer": 0.06265060240963856,
+  "line_cer_vertical": 0.1264327891629038,
+  "line_cer_small": 0.010230179028132993,
+  "line_cer_medium": 0.06364251861882193,
+  "line_cer_large": 0.07063320591656971,
+  "det_recall_small": 1.0,
+  "det_recall_medium": 0.9797979797979798,
+  "det_recall_large": 0.9818652849740933,
+  "line_exact": 0.6829745596868885,
+  "page_cer": 0.06239695624603678,
   "orientation_acc": 1.0,
-  "latency_ms_mean": 165.7677459975821,
-  "latency_ms_p50": 166.37844996876083,
-  "latency_ms_p95": 220.22770000330638
+  "latency_ms_mean": 148.01781849790132,
+  "latency_ms_p50": 147.34844997292385,
+  "latency_ms_p95": 190.25762001692783
  },
  "per_image": [
   {
@@ -72,27 +75,30 @@
      "pred": "私たちは必ず生きて帰る。約束だ。",
      "errors": 0,
      "is_vertical": false,
-     "size": 34
+     "size": 34,
+     "matched": true
     },
     {
      "gt": "この剣は伝説の鍛冶屋が打ったものだ。",
      "pred": "この剣は伝説の鍛冶屋が打ったものだ。",
      "errors": 0,
      "is_vertical": false,
-     "size": 33
+     "size": 33,
+     "matched": true
     },
     {
      "gt": "セーブしますか?",
      "pred": "セーブしますか?",
      "errors": 0,
      "is_vertical": false,
-     "size": 32
+     "size": 32,
+     "matched": true
     }
    ],
    "page_chars": 42,
    "page_errors": 0,
    "image": "000000.png",
-   "latency_ms": 183.44659998547286
+   "latency_ms": 187.59159999899566
   },
   {
    "gt_lines": 4,
@@ -125,34 +131,38 @@
      "pred": "空が赤く読まり始めた。",
      "errors": 1,
      "is_vertical": true,
-     "size": 26
+     "size": 26,
+     "matched": true
     },
     {
      "gt": "敵の気配を感じる。気をつけて。",
      "pred": "敵の気配を感じる�気をつけて。",
      "errors": 1,
      "is_vertical": true,
-     "size": 26
+     "size": 26,
+     "matched": true
     },
     {
      "gt": "空が赤く染まり始めた。",
      "pred": "空が赤く染まり始めた。",
      "errors": 0,
      "is_vertical": true,
-     "size": 26
+     "size": 26,
+     "matched": true
     },
     {
      "gt": "誰かが呼んでいる気がする",
      "pred": "誰かが呼んでいる気がする",
      "errors": 0,
      "is_vertical": true,
-     "size": 26
+     "size": 26,
+     "matched": true
     }
    ],
    "page_chars": 49,
    "page_errors": 2,
    "image": "000001.png",
-   "latency_ms": 217.20479999203235
+   "latency_ms": 200.68829995580018
   },
   {
    "gt_lines": 1,
@@ -185,13 +195,14 @@
      "pred": "この先は危険だ。準備はできているか?",
      "errors": 0,
      "is_vertical": false,
-     "size": 18
+     "size": 18,
+     "matched": true
     }
    ],
    "page_chars": 18,
    "page_errors": 0,
    "image": "000002.png",
-   "latency_ms": 143.6713000293821
+   "latency_ms": 111.75089998869225
   },
   {
    "gt_lines": 4,
@@ -203,9 +214,9 @@
    },
    "errors": {
     "h": 0,
-    "v": 8
+    "v": 6
    },
-   "exact": 0,
+   "exact": 1,
    "size_chars": {
     "small": 0,
     "medium": 74,
@@ -213,7 +224,7 @@
    },
    "size_errors": {
     "small": 0,
-    "medium": 8,
+    "medium": 6,
     "large": 0
    },
    "orient_ok": 4,
@@ -221,37 +232,41 @@
    "lines": [
     {
      "gt": "この村には昔から不思議な言い伝えがある。",
-     "pred": "この村には昔から不思議な言い伝えがある、",
-     "errors": 1,
+     "pred": "この村には昔から不思議な言い伝えがある。",
+     "errors": 0,
      "is_vertical": true,
-     "size": 20
+     "size": 20,
+     "matched": true
     },
     {
      "gt": "宝箱を開けた!ポションを手に入れた。",
-     "pred": "宝箱を開けたーホションを手に入た",
-     "errors": 4,
+     "pred": "宝箱を開けたーホションを手に入れた",
+     "errors": 3,
      "is_vertical": true,
-     "size": 20
+     "size": 20,
+     "matched": true
     },
     {
      "gt": "この扉を開けるには三つの宝石が必要だ。",
      "pred": "この扉を開けるには三っの宝石が必要だ。",
      "errors": 1,
      "is_vertical": true,
-     "size": 20
+     "size": 20,
+     "matched": true
     },
     {
      "gt": "その話、詳しく聞かせてくれないか。",
      "pred": "その話、話しく聞がせてくれないか。",
      "errors": 2,
      "is_vertical": true,
-     "size": 20
+     "size": 20,
+     "matched": true
     }
    ],
    "page_chars": 74,
-   "page_errors": 8,
+   "page_errors": 6,
    "image": "000003.png",
-   "latency_ms": 223.45499997027218
+   "latency_ms": 189.19130001449957
   },
   {
    "gt_lines": 3,
@@ -284,27 +299,30 @@
      "pred": "はい",
      "errors": 0,
      "is_vertical": true,
-     "size": 28
+     "size": 28,
+     "matched": true
     },
     {
      "gt": "誰かが呼んでいる気がする",
      "pred": "誰かが呼んでいる気がする",
      "errors": 0,
      "is_vertical": true,
-     "size": 30
+     "size": 30,
+     "matched": true
     },
     {
      "gt": "時間がない。急いで次の部屋へ向かおう。",
      "pred": "時間がない。急いで次の部屋へ向かおう。",
      "errors": 0,
      "is_vertical": true,
-     "size": 32
+     "size": 32,
+     "matched": true
     }
    ],
    "page_chars": 33,
    "page_errors": 0,
    "image": "000004.png",
-   "latency_ms": 170.0239999918267
+   "latency_ms": 135.46429999405518
   },
   {
    "gt_lines": 1,
@@ -337,13 +355,14 @@
      "pred": "ねえ、本当にそれでいいの?",
      "errors": 0,
      "is_vertical": false,
-     "size": 21
+     "size": 21,
+     "matched": true
     }
    ],
    "page_chars": 13,
    "page_errors": 0,
    "image": "000005.png",
-   "latency_ms": 111.58970004180446
+   "latency_ms": 112.62279999209568
   },
   {
    "gt_lines": 4,
@@ -376,34 +395,38 @@
      "pred": "その話、詳しく聞かせてくれないか。",
      "errors": 0,
      "is_vertical": false,
-     "size": 23
+     "size": 23,
+     "matched": true
     },
     {
      "gt": "明日の朝、駅の前で待ち合わせしよう。",
      "pred": "明日の朝、駅の前で待ち合わせしよう。",
      "errors": 0,
      "is_vertical": false,
-     "size": 24
+     "size": 24,
+     "matched": true
     },
     {
      "gt": "宿屋に泊まりますか?一泊50ゴールドです。",
      "pred": "宿屋に泊まりますか?一泊50ゴールドです。",
      "errors": 0,
      "is_vertical": false,
-     "size": 24
+     "size": 24,
+     "matched": true
     },
     {
      "gt": "遠くから鐘の音が聞こえてくる。",
      "pred": "遠くから鐘の音が聞こえてくる。",
      "errors": 0,
      "is_vertical": false,
-     "size": 24
+     "size": 24,
+     "matched": true
     }
    ],
    "page_chars": 71,
    "page_errors": 0,
    "image": "000006.png",
-   "latency_ms": 168.33010001573712
+   "latency_ms": 168.79969998262823
   },
   {
    "gt_lines": 2,
@@ -415,7 +438,7 @@
    },
    "errors": {
     "h": 0,
-    "v": 4
+    "v": 5
    },
    "exact": 0,
    "size_chars": {
@@ -426,7 +449,7 @@
    "size_errors": {
     "small": 0,
     "medium": 0,
-    "large": 4
+    "large": 5
    },
    "orient_ok": 2,
    "fp_chars": 0,
@@ -436,20 +459,22 @@
      "pred": "明日の朝、覗の前で待ち合わせしよう。",
      "errors": 1,
      "is_vertical": true,
-     "size": 30
+     "size": 30,
+     "matched": true
     },
     {
      "gt": "魔王の城は北の山の向こうにあるらしい。",
-     "pred": "屋士のは北の山の向こうにあるらしい。",
-     "errors": 3,
+     "pred": "屋士のは北の山の向こうにあるらしい",
+     "errors": 4,
      "is_vertical": true,
-     "size": 30
+     "size": 30,
+     "matched": true
     }
    ],
    "page_chars": 37,
-   "page_errors": 4,
+   "page_errors": 5,
    "image": "000007.png",
-   "latency_ms": 175.30340002849698
+   "latency_ms": 141.84499997645617
   },
   {
    "gt_lines": 4,
@@ -461,7 +486,7 @@
    },
    "errors": {
     "h": 0,
-    "v": 5
+    "v": 6
    },
    "exact": 0,
    "size_chars": {
@@ -472,7 +497,7 @@
    "size_errors": {
     "small": 0,
     "medium": 0,
-    "large": 5
+    "large": 6
    },
    "orient_ok": 4,
    "fp_chars": 0,
@@ -482,34 +507,38 @@
      "pred": "空が赤く空まり始めた。",
      "errors": 1,
      "is_vertical": true,
-     "size": 30
+     "size": 30,
+     "matched": true
     },
     {
      "gt": "ふふっ、驚いた顔をしているわね。",
      "pred": "ふふつ、驚いた顔をしているわね。",
      "errors": 1,
      "is_vertical": true,
-     "size": 30
+     "size": 30,
+     "matched": true
     },
     {
      "gt": "彼は傀儡に過ぎなかったのだ。",
-     "pred": "彼は備備に過ぎなかったのだ。",
+     "pred": "彼は愧備に過ぎなかったのだ。",
      "errors": 2,
      "is_vertical": true,
-     "size": 30
+     "size": 30,
+     "matched": true
     },
     {
      "gt": "ふふっ、驚いた顔をしているわね。",
-     "pred": "ふふつ、驚いた顔をしているわね。",
-     "errors": 1,
+     "pred": "ふふつ、驚いた�顔をしているわね。",
+     "errors": 2,
      "is_vertical": true,
-     "size": 30
+     "size": 30,
+     "matched": true
     }
    ],
    "page_chars": 57,
-   "page_errors": 5,
+   "page_errors": 6,
    "image": "000008.png",
-   "latency_ms": 163.83900004439056
+   "latency_ms": 156.85840003425255
   },
   {
    "gt_lines": 3,
@@ -542,27 +571,30 @@
      "pred": "この扉を開けるには三つの宝石が必要だ。",
      "errors": 0,
      "is_vertical": false,
-     "size": 34
+     "size": 34,
+     "matched": true
     },
     {
      "gt": "アイテム装備魔法ステータス設定",
      "pred": "アイテム装備・魔法ステータス設定",
      "errors": 1,
      "is_vertical": false,
-     "size": 34
+     "size": 34,
+     "matched": true
     },
     {
      "gt": "空が赤く染まり始めた。",
      "pred": "空が赤く染まり始めた。",
      "errors": 0,
      "is_vertical": false,
-     "size": 34
+     "size": 34,
+     "matched": true
     }
    ],
    "page_chars": 45,
    "page_errors": 1,
    "image": "000009.png",
-   "latency_ms": 146.87609998509288
+   "latency_ms": 151.68100001756102
   },
   {
    "gt_lines": 2,
@@ -574,7 +606,7 @@
    },
    "errors": {
     "h": 0,
-    "v": 3
+    "v": 2
    },
    "exact": 1,
    "size_chars": {
@@ -585,30 +617,32 @@
    "size_errors": {
     "small": 0,
     "medium": 0,
-    "large": 3
+    "large": 2
    },
    "orient_ok": 2,
    "fp_chars": 0,
    "lines": [
     {
      "gt": "弱い者は淘汰される運命にある。",
-     "pred": "い者は「大される運命にある。",
-     "errors": 3,
+     "pred": "弱い者は「大される運命にある。",
+     "errors": 2,
      "is_vertical": true,
-     "size": 30
+     "size": 30,
+     "matched": true
     },
     {
      "gt": "まさか、あなたが犯人だったなんて。",
      "pred": "まさか、あなたが犯人だったなんて。",
      "errors": 0,
      "is_vertical": true,
-     "size": 29
+     "size": 29,
+     "matched": true
     }
    ],
    "page_chars": 32,
-   "page_errors": 3,
+   "page_errors": 2,
    "image": "000010.png",
-   "latency_ms": 155.56350001133978
+   "latency_ms": 125.125200022012
   },
   {
    "gt_lines": 3,
@@ -641,27 +675,30 @@
      "pred": "この先は危険だ��「備はできているか?",
      "errors": 3,
      "is_vertical": true,
-     "size": 24
+     "size": 24,
+     "matched": true
     },
     {
      "gt": "船は明日の正午に出港する予定です。",
      "pred": "船は明日の正午に出槽するテ定です",
      "errors": 3,
      "is_vertical": true,
-     "size": 24
+     "size": 24,
+     "matched": true
     },
     {
      "gt": "扉には鍵がかかっている。",
      "pred": "扉には鍵がかかっている。",
      "errors": 0,
      "is_vertical": true,
-     "size": 25
+     "size": 25,
+     "matched": true
     }
    ],
    "page_chars": 47,
    "page_errors": 6,
    "image": "000011.png",
-   "latency_ms": 176.85479996725917
+   "latency_ms": 158.7444999604486
   },
   {
    "gt_lines": 1,
@@ -694,13 +731,14 @@
      "pred": "はい",
      "errors": 0,
      "is_vertical": true,
-     "size": 33
+     "size": 33,
+     "matched": true
     }
    ],
    "page_chars": 2,
    "page_errors": 0,
    "image": "000012.png",
-   "latency_ms": 99.67139997752383
+   "latency_ms": 91.38209995580837
   },
   {
    "gt_lines": 2,
@@ -733,20 +771,22 @@
      "pred": "凶書館で古い日記を見つけた。",
      "errors": 1,
      "is_vertical": true,
-     "size": 38
+     "size": 38,
+     "matched": true
     },
     {
      "gt": "体力が回復した。",
      "pred": "体力が回復した。",
      "errors": 0,
      "is_vertical": true,
-     "size": 40
+     "size": 40,
+     "matched": true
     }
    ],
    "page_chars": 22,
    "page_errors": 1,
    "image": "000013.png",
-   "latency_ms": 113.6998999863863
+   "latency_ms": 128.66909999866039
   },
   {
    "gt_lines": 4,
@@ -779,34 +819,38 @@
      "pred": "敵の気配を感じる。気をつけて。",
      "errors": 0,
      "is_vertical": false,
-     "size": 15
+     "size": 15,
+     "matched": true
     },
     {
      "gt": "この先は危険だ。準備はできているか?",
-     "pred": "この先は危険だ。準備はできているかぐ",
+     "pred": "この先は危険だ。準備はできているか。",
      "errors": 1,
      "is_vertical": false,
-     "size": 15
+     "size": 15,
+     "matched": true
     },
     {
      "gt": "セーブしますか?",
      "pred": "セーブしますか?",
      "errors": 0,
      "is_vertical": false,
-     "size": 15
+     "size": 15,
+     "matched": true
     },
     {
      "gt": "敵の気配を感じる。気をつけて。",
      "pred": "敵の気配を感じる。気をつけて。",
      "errors": 0,
      "is_vertical": false,
-     "size": 15
+     "size": 15,
+     "matched": true
     }
    ],
    "page_chars": 56,
    "page_errors": 1,
    "image": "000014.png",
-   "latency_ms": 154.15459999348968
+   "latency_ms": 183.7637000135146
   },
   {
    "gt_lines": 3,
@@ -818,7 +862,7 @@
    },
    "errors": {
     "h": 0,
-    "v": 6
+    "v": 7
    },
    "exact": 1,
    "size_chars": {
@@ -829,37 +873,40 @@
    "size_errors": {
     "small": 0,
     "medium": 0,
-    "large": 6
+    "large": 7
    },
    "orient_ok": 3,
    "fp_chars": 0,
    "lines": [
     {
      "gt": "この剣は伝説の鍛冶屋が打ったものだ。",
-     "pred": "この剣は伝説の鍛台屋打つたものだ",
-     "errors": 4,
+     "pred": "この剣は伝説の鍛台屋打つたのだ",
+     "errors": 5,
      "is_vertical": true,
-     "size": 25
+     "size": 25,
+     "matched": true
     },
     {
      "gt": "空が赤く染まり始めた。",
      "pred": "空が赤く変まり始めた",
      "errors": 2,
      "is_vertical": true,
-     "size": 25
+     "size": 25,
+     "matched": true
     },
     {
      "gt": "はい",
      "pred": "はい",
      "errors": 0,
      "is_vertical": true,
-     "size": 23
+     "size": 23,
+     "matched": true
     }
    ],
    "page_chars": 31,
-   "page_errors": 6,
+   "page_errors": 7,
    "image": "000015.png",
-   "latency_ms": 142.68079999601468
+   "latency_ms": 139.12600005278364
   },
   {
    "gt_lines": 3,
@@ -892,27 +939,30 @@
      "pred": "弱い者は淘汰される運命にある。",
      "errors": 0,
      "is_vertical": false,
-     "size": 17
+     "size": 17,
+     "matched": true
     },
     {
      "gt": "まさか、あなたが犯人だったなんて。",
      "pred": "まさか、あなたが犯人だったなんて。",
      "errors": 0,
      "is_vertical": false,
-     "size": 17
+     "size": 17,
+     "matched": true
     },
     {
      "gt": "その話、詳しく聞かせてくれないか。",
      "pred": "その話、詳しく聞かせてくれないか。",
      "errors": 0,
      "is_vertical": false,
-     "size": 17
+     "size": 17,
+     "matched": true
     }
    ],
    "page_chars": 49,
    "page_errors": 0,
    "image": "000016.png",
-   "latency_ms": 149.9818000011146
+   "latency_ms": 150.7205999805592
   },
   {
    "gt_lines": 4,
@@ -945,34 +995,38 @@
      "pred": "彼は傀儡に過ぎなかったのだ。",
      "errors": 0,
      "is_vertical": false,
-     "size": 15
+     "size": 15,
+     "matched": true
     },
     {
      "gt": "地図を確認してから出発しよう。",
      "pred": "地図を確認してから出発しよう。",
      "errors": 0,
      "is_vertical": false,
-     "size": 16
+     "size": 16,
+     "matched": true
     },
     {
      "gt": "この先は危険だ。準備はできているか?",
      "pred": "この先は危険だ。準備はできているか?",
      "errors": 0,
      "is_vertical": false,
-     "size": 16
+     "size": 16,
+     "matched": true
     },
     {
      "gt": "空が赤く染まり始めた。",
      "pred": "空が赤く染まり始めた",
      "errors": 1,
      "is_vertical": false,
-     "size": 15
+     "size": 15,
+     "matched": true
     }
    ],
    "page_chars": 58,
    "page_errors": 1,
    "image": "000017.png",
-   "latency_ms": 214.87160003744066
+   "latency_ms": 190.20369998179376
   },
   {
    "gt_lines": 2,
@@ -1005,20 +1059,22 @@
      "pred": "「の扉をげるには三つの三台が2だ。",
      "errors": 7,
      "is_vertical": true,
-     "size": 30
+     "size": 30,
+     "matched": true
     },
     {
      "gt": "待って!まだ話は終わっていないわ",
      "pred": "待つて上まだ詰は巻わつていないか",
      "errors": 6,
      "is_vertical": true,
-     "size": 30
+     "size": 30,
+     "matched": true
     }
    ],
    "page_chars": 35,
    "page_errors": 13,
    "image": "000018.png",
-   "latency_ms": 157.39550004946068
+   "latency_ms": 126.99109996901825
   },
   {
    "gt_lines": 3,
@@ -1051,27 +1107,30 @@
      "pred": "原王の成は北の山の向こうにあるらしい。",
      "errors": 2,
      "is_vertical": true,
-     "size": 26
+     "size": 26,
+     "matched": true
     },
     {
      "gt": "地図を確認してから出発しよう。",
      "pred": "地図を確認してから出発しょう。",
      "errors": 1,
      "is_vertical": true,
-     "size": 26
+     "size": 26,
+     "matched": true
     },
     {
      "gt": "はい",
      "pred": "はい",
      "errors": 0,
      "is_vertical": true,
-     "size": 24
+     "size": 24,
+     "matched": true
     }
    ],
    "page_chars": 36,
    "page_errors": 3,
    "image": "000019.png",
-   "latency_ms": 192.55480001447722
+   "latency_ms": 154.3068999890238
   },
   {
    "gt_lines": 1,
@@ -1104,13 +1163,14 @@
      "pred": "弱い者は海決される運命にある。",
      "errors": 2,
      "is_vertical": true,
-     "size": 41
+     "size": 41,
+     "matched": true
     }
    ],
    "page_chars": 15,
    "page_errors": 2,
    "image": "000020.png",
-   "latency_ms": 111.0812000115402
+   "latency_ms": 111.43669998273253
   },
   {
    "gt_lines": 3,
@@ -1143,27 +1203,30 @@
      "pred": "誰かが呼んでいる気がする",
      "errors": 0,
      "is_vertical": true,
-     "size": 23
+     "size": 23,
+     "matched": true
     },
     {
      "gt": "この村には昔から不思議な言い伝えがある。",
      "pred": "この村には昔から不思議な言い伝えがある。",
      "errors": 0,
      "is_vertical": true,
-     "size": 23
+     "size": 23,
+     "matched": true
     },
     {
      "gt": "誰かが呼んでいる気がする",
      "pred": "誰かが呼んでいる気がする",
      "errors": 0,
      "is_vertical": true,
-     "size": 23
+     "size": 23,
+     "matched": true
     }
    ],
    "page_chars": 44,
    "page_errors": 0,
    "image": "000021.png",
-   "latency_ms": 142.6177000394091
+   "latency_ms": 168.034499976784
   },
   {
    "gt_lines": 1,
@@ -1196,13 +1259,14 @@
      "pred": null,
      "errors": 14,
      "is_vertical": true,
-     "size": 18
+     "size": 18,
+     "matched": false
     }
    ],
    "page_chars": 14,
    "page_errors": 14,
    "image": "000022.png",
-   "latency_ms": 91.17830003378913
+   "latency_ms": 84.25380004337057
   },
   {
    "gt_lines": 4,
@@ -1214,7 +1278,7 @@
    },
    "errors": {
     "h": 0,
-    "v": 15
+    "v": 17
    },
    "exact": 0,
    "size_chars": {
@@ -1225,44 +1289,48 @@
    "size_errors": {
     "small": 0,
     "medium": 0,
-    "large": 15
+    "large": 17
    },
    "orient_ok": 4,
    "fp_chars": 0,
    "lines": [
     {
      "gt": "アイテム装備魔法ステタス設定",
-     "pred": "アイテム、装様、皮法、ステタス誕",
-     "errors": 7,
+     "pred": "アイテム、装�、聴法、ステッスー誕",
+     "errors": 8,
      "is_vertical": true,
-     "size": 26
+     "size": 26,
+     "matched": true
     },
     {
      "gt": "勇者よ、よくぞここまで辿り着いた。",
-     "pred": "男者よ、よくぞこここまで辿い毛いた",
+     "pred": "者よ、よくぞこここまで辿いいた",
      "errors": 5,
      "is_vertical": true,
-     "size": 26
+     "size": 26,
+     "matched": true
     },
     {
      "gt": "新しいクエストが追加されました。",
      "pred": "新しいタエストが追加されました",
      "errors": 2,
      "is_vertical": true,
-     "size": 26
+     "size": 26,
+     "matched": true
     },
     {
      "gt": "その話、詳しく聞かせてくれないか。",
-     "pred": "その話、詳しく聞がせてくれないか。",
-     "errors": 1,
+     "pred": "ての話、詳しく聞がせてくれないか。",
+     "errors": 2,
      "is_vertical": true,
-     "size": 26
+     "size": 26,
+     "matched": true
     }
    ],
    "page_chars": 64,
-   "page_errors": 15,
+   "page_errors": 17,
    "image": "000023.png",
-   "latency_ms": 166.77999997045845
+   "latency_ms": 174.8196999542415
   },
   {
    "gt_lines": 2,
@@ -1295,20 +1363,22 @@
      "pred": "その話、詳しく聞がせてくれないか",
      "errors": 2,
      "is_vertical": true,
-     "size": 34
+     "size": 34,
+     "matched": true
     },
     {
      "gt": "あの日のことは今でも忘れられない。",
      "pred": "あの日のことは今でも忘れられない。",
      "errors": 0,
      "is_vertical": true,
-     "size": 34
+     "size": 34,
+     "matched": true
     }
    ],
    "page_chars": 34,
    "page_errors": 2,
    "image": "000024.png",
-   "latency_ms": 126.46270002005622
+   "latency_ms": 122.22809996455908
   },
   {
    "gt_lines": 2,
@@ -1341,20 +1411,22 @@
      "pred": "房者よ、よくそここまで辿り着いた",
      "errors": 3,
      "is_vertical": true,
-     "size": 34
+     "size": 34,
+     "matched": true
     },
     {
      "gt": "まさか、あなたが犯人だったなんて。",
      "pred": "まさか、あなたが犯人だったなんて。",
      "errors": 0,
      "is_vertical": true,
-     "size": 33
+     "size": 33,
+     "matched": true
     }
    ],
    "page_chars": 34,
    "page_errors": 3,
    "image": "000025.png",
-   "latency_ms": 126.16599997272715
+   "latency_ms": 133.99440003558993
   },
   {
    "gt_lines": 4,
@@ -1366,7 +1438,7 @@
    },
    "errors": {
     "h": 0,
-    "v": 9
+    "v": 11
    },
    "exact": 1,
    "size_chars": {
@@ -1377,44 +1449,48 @@
    "size_errors": {
     "small": 0,
     "medium": 0,
-    "large": 9
+    "large": 11
    },
    "orient_ok": 4,
    "fp_chars": 0,
    "lines": [
     {
      "gt": "勇者よ、よくぞここまで辿り着いた。",
-     "pred": "勇者よ、よくぞここまで連り着いた",
-     "errors": 2,
+     "pred": "勇者よ、よくぞここまで連り言いた",
+     "errors": 3,
      "is_vertical": true,
-     "size": 28
+     "size": 28,
+     "matched": true
     },
     {
      "gt": "扉には鍵がかかっている。",
-     "pred": "扉には鍵がかかって、いる",
+     "pred": "扉には鍵がかかってい!る",
      "errors": 2,
      "is_vertical": true,
-     "size": 29
+     "size": 29,
+     "matched": true
     },
     {
      "gt": "誰かが呼んでいる気がする",
      "pred": "誰かが呼んでいる気がする",
      "errors": 0,
      "is_vertical": true,
-     "size": 28
+     "size": 28,
+     "matched": true
     },
     {
      "gt": "この剣は伝説の鍛冶屋が打ったものだ。",
-     "pred": "この剣は伝説の籍巻日屋が打ったちのだ",
-     "errors": 5,
+     "pred": "この剣は伝説の籍巻自元が打ったちのだ",
+     "errors": 6,
      "is_vertical": true,
-     "size": 29
+     "size": 29,
+     "matched": true
     }
    ],
    "page_chars": 59,
-   "page_errors": 9,
+   "page_errors": 11,
    "image": "000026.png",
-   "latency_ms": 162.2322999755852
+   "latency_ms": 165.3410000144504
   },
   {
    "gt_lines": 3,
@@ -1447,27 +1523,30 @@
      "pred": "誰かが呼んでいる気がする......",
      "errors": 0,
      "is_vertical": false,
-     "size": 34
+     "size": 34,
+     "matched": true
     },
     {
      "gt": "はい",
      "pred": "はい",
      "errors": 0,
      "is_vertical": false,
-     "size": 30
+     "size": 30,
+     "matched": true
     },
     {
      "gt": "宿屋に泊まりますか?一泊50ゴールドです。",
      "pred": "宿屋に泊まりますか?一泊50ゴールドです。",
      "errors": 0,
      "is_vertical": false,
-     "size": 35
+     "size": 35,
+     "matched": true
     }
    ],
    "page_chars": 41,
    "page_errors": 0,
    "image": "000027.png",
-   "latency_ms": 147.26110000628978
+   "latency_ms": 158.4042999893427
   },
   {
    "gt_lines": 3,
@@ -1500,27 +1579,30 @@
      "pred": "体力が回匂した。",
      "errors": 1,
      "is_vertical": true,
-     "size": 19
+     "size": 19,
+     "matched": true
     },
     {
      "gt": "所持金が足りません。",
      "pred": "所持金が足りません",
      "errors": 1,
      "is_vertical": true,
-     "size": 19
+     "size": 19,
+     "matched": true
     },
     {
      "gt": "遠くから鐘の音が聞こえてくる。",
-     "pred": "遠くからの音が聞こえてくる",
+     "pred": "遠くから経の音が聞こえてくる",
      "errors": 2,
      "is_vertical": true,
-     "size": 19
+     "size": 19,
+     "matched": true
     }
    ],
    "page_chars": 33,
    "page_errors": 4,
    "image": "000028.png",
-   "latency_ms": 151.1909999535419
+   "latency_ms": 142.50760001596063
   },
   {
    "gt_lines": 1,
@@ -1553,13 +1635,14 @@
      "pred": "ねえ、本当にそれでいいの?",
      "errors": 0,
      "is_vertical": false,
-     "size": 28
+     "size": 28,
+     "matched": true
     }
    ],
    "page_chars": 13,
    "page_errors": 0,
    "image": "000029.png",
-   "latency_ms": 107.4514000210911
+   "latency_ms": 118.5284000239335
   },
   {
    "gt_lines": 3,
@@ -1571,9 +1654,9 @@
    },
    "errors": {
     "h": 0,
-    "v": 4
+    "v": 3
    },
-   "exact": 1,
+   "exact": 2,
    "size_chars": {
     "small": 0,
     "medium": 0,
@@ -1582,37 +1665,40 @@
    "size_errors": {
     "small": 0,
     "medium": 0,
-    "large": 4
+    "large": 3
    },
    "orient_ok": 3,
    "fp_chars": 0,
    "lines": [
     {
      "gt": "雨が滂沱と降り注ぐ夜だった。",
-     "pred": "雨が済花と降り注ぐ夜だった",
+     "pred": "雨が済忙と降り注ぐ夜だった",
      "errors": 3,
      "is_vertical": true,
-     "size": 30
+     "size": 30,
+     "matched": true
     },
     {
      "gt": "セブしますか?",
      "pred": "セブしますか?",
      "errors": 0,
      "is_vertical": true,
-     "size": 28
+     "size": 28,
+     "matched": true
     },
     {
      "gt": "まさか、あなたが犯人だったなんて。",
-     "pred": "まさが、あなたが犯人だったなんて。",
-     "errors": 1,
+     "pred": "まさか、あなたが犯人だったなんて。",
+     "errors": 0,
      "is_vertical": true,
-     "size": 28
+     "size": 28,
+     "matched": true
     }
    ],
    "page_chars": 38,
-   "page_errors": 4,
+   "page_errors": 3,
    "image": "000030.png",
-   "latency_ms": 176.99579999316484
+   "latency_ms": 176.54179997043684
   },
   {
    "gt_lines": 4,
@@ -1645,34 +1731,38 @@
      "pred": "船は明日の正午に出港する予定です。",
      "errors": 0,
      "is_vertical": false,
-     "size": 28
+     "size": 28,
+     "matched": true
     },
     {
      "gt": "私の名前はアリス。よろしくね。",
      "pred": "私の名前はアリス。よろしくね。",
      "errors": 0,
      "is_vertical": false,
-     "size": 28
+     "size": 28,
+     "matched": true
     },
     {
      "gt": "図書館で古い日記を見つけた。",
      "pred": "図書館で古い日記を見つけた。",
      "errors": 0,
      "is_vertical": false,
-     "size": 28
+     "size": 28,
+     "matched": true
     },
     {
      "gt": "体力が回復した。",
      "pred": "体力が回復した。",
      "errors": 0,
      "is_vertical": false,
-     "size": 28
+     "size": 28,
+     "matched": true
     }
    ],
    "page_chars": 54,
    "page_errors": 0,
    "image": "000031.png",
-   "latency_ms": 168.33249997580424
+   "latency_ms": 183.3405999932438
   },
   {
    "gt_lines": 2,
@@ -1705,20 +1795,22 @@
      "pred": "冗談はさておき、本題に入ろう。",
      "errors": 0,
      "is_vertical": false,
-     "size": 22
+     "size": 22,
+     "matched": true
     },
     {
      "gt": "船は明日の正午に出港する予定です。",
      "pred": "船は明日の正午に出港する予定です。",
      "errors": 0,
      "is_vertical": false,
-     "size": 22
+     "size": 22,
+     "matched": true
     }
    ],
    "page_chars": 32,
    "page_errors": 0,
    "image": "000032.png",
-   "latency_ms": 153.56000000610948
+   "latency_ms": 123.55040002148598
   },
   {
    "gt_lines": 1,
@@ -1751,13 +1843,14 @@
      "pred": "誰かが呼んでいる気がする",
      "errors": 0,
      "is_vertical": true,
-     "size": 31
+     "size": 31,
+     "matched": true
     }
    ],
    "page_chars": 12,
    "page_errors": 0,
    "image": "000033.png",
-   "latency_ms": 95.92610003892332
+   "latency_ms": 119.75870002061129
   },
   {
    "gt_lines": 3,
@@ -1769,9 +1862,9 @@
    },
    "errors": {
     "h": 0,
-    "v": 5
+    "v": 7
    },
-   "exact": 1,
+   "exact": 0,
    "size_chars": {
     "small": 0,
     "medium": 0,
@@ -1780,7 +1873,7 @@
    "size_errors": {
     "small": 0,
     "medium": 0,
-    "large": 5
+    "large": 7
    },
    "orient_ok": 3,
    "fp_chars": 0,
@@ -1790,27 +1883,30 @@
      "pred": "い者は海決される運命にある。",
      "errors": 3,
      "is_vertical": true,
-     "size": 30
+     "size": 30,
+     "matched": true
     },
     {
      "gt": "明日の朝、駅の前で待ち合わせしよう。",
-     "pred": "明日の事、訳の前で待ち合わせしよう。",
-     "errors": 2,
+     "pred": "明日の事。訳の前で待ち合わせしよう。",
+     "errors": 3,
      "is_vertical": true,
-     "size": 30
+     "size": 30,
+     "matched": true
     },
     {
      "gt": "敵の気配を感じる。気をつけて。",
-     "pred": "敵の気配を感じる。気をつけて。",
-     "errors": 0,
+     "pred": "敵の気配を感じる。、気をつけて。",
+     "errors": 1,
      "is_vertical": true,
-     "size": 30
+     "size": 30,
+     "matched": true
     }
    ],
    "page_chars": 48,
-   "page_errors": 5,
+   "page_errors": 7,
    "image": "000034.png",
-   "latency_ms": 189.62670001201332
+   "latency_ms": 148.9712999900803
   },
   {
    "gt_lines": 4,
@@ -1843,34 +1939,38 @@
      "pred": "この扉を開けるには三つの宝石が必要だ。",
      "errors": 0,
      "is_vertical": false,
-     "size": 30
+     "size": 30,
+     "matched": true
     },
     {
      "gt": "冗談はさておき、本題に入ろう。",
      "pred": "冗談はさておき、本題に入ろう。",
      "errors": 0,
      "is_vertical": false,
-     "size": 30
+     "size": 30,
+     "matched": true
     },
     {
      "gt": "ふふっ、驚いた顔をしているわね。",
      "pred": "ふふっ、驚いた顔をしているわね。",
      "errors": 0,
      "is_vertical": false,
-     "size": 31
+     "size": 31,
+     "matched": true
     },
     {
      "gt": "扉には鍵がかかっている。",
      "pred": "扉には鍵がかかっている。",
      "errors": 0,
      "is_vertical": false,
-     "size": 31
+     "size": 31,
+     "matched": true
     }
    ],
    "page_chars": 62,
    "page_errors": 0,
    "image": "000035.png",
-   "latency_ms": 209.2751999734901
+   "latency_ms": 160.52809997927397
   },
   {
    "gt_lines": 1,
@@ -1903,13 +2003,14 @@
      "pred": "空が赤く染まり始めた。",
      "errors": 0,
      "is_vertical": false,
-     "size": 39
+     "size": 39,
+     "matched": true
     }
    ],
    "page_chars": 11,
    "page_errors": 0,
    "image": "000036.png",
-   "latency_ms": 122.82419996336102
+   "latency_ms": 110.73709995253012
   },
   {
    "gt_lines": 3,
@@ -1920,10 +2021,10 @@
     "v": 0
    },
    "errors": {
-    "h": 1,
+    "h": 0,
     "v": 0
    },
-   "exact": 2,
+   "exact": 3,
    "size_chars": {
     "small": 0,
     "medium": 3,
@@ -1932,37 +2033,40 @@
    "size_errors": {
     "small": 0,
     "medium": 0,
-    "large": 1
+    "large": 0
    },
    "orient_ok": 3,
    "fp_chars": 0,
    "lines": [
     {
      "gt": "この先は危険だ。準備はできているか?",
-     "pred": "この先は危険だ、準備はできているか?",
-     "errors": 1,
+     "pred": "この先は危険だ。準備はできているか?",
+     "errors": 0,
      "is_vertical": false,
-     "size": 25
+     "size": 25,
+     "matched": true
     },
     {
      "gt": "いいえ",
      "pred": "いいえ",
      "errors": 0,
      "is_vertical": false,
-     "size": 23
+     "size": 23,
+     "matched": true
     },
     {
      "gt": "あの日のことは今でも忘れられない。",
      "pred": "あの日のことは今でも忘れられない。",
      "errors": 0,
      "is_vertical": false,
-     "size": 25
+     "size": 25,
+     "matched": true
     }
    ],
    "page_chars": 38,
-   "page_errors": 1,
+   "page_errors": 0,
    "image": "000037.png",
-   "latency_ms": 191.0261000157334
+   "latency_ms": 157.28510002372786
   },
   {
    "gt_lines": 4,
@@ -1995,34 +2099,38 @@
      "pred": "図書館で古い日記を見つけた。",
      "errors": 0,
      "is_vertical": false,
-     "size": 32
+     "size": 32,
+     "matched": true
     },
     {
      "gt": "扉には鍵がかかっている。",
      "pred": "扉には鍵がかかっている。",
      "errors": 0,
      "is_vertical": false,
-     "size": 33
+     "size": 33,
+     "matched": true
     },
     {
      "gt": "明日の朝、駅の前で待ち合わせしよう。",
      "pred": "明日の朝、駅の前で待ち合わせしよう。",
      "errors": 0,
      "is_vertical": false,
-     "size": 32
+     "size": 32,
+     "matched": true
     },
     {
      "gt": "誰かが呼んでいる気がする......",
      "pred": "誰かが呼んでいる気がする......",
      "errors": 0,
      "is_vertical": false,
-     "size": 32
+     "size": 32,
+     "matched": true
     }
    ],
    "page_chars": 62,
    "page_errors": 0,
    "image": "000038.png",
-   "latency_ms": 188.86930000735447
+   "latency_ms": 159.65470002265647
   },
   {
    "gt_lines": 2,
@@ -2055,20 +2163,22 @@
      "pred": "まさか、あなたが犯人だったなんて。",
      "errors": 0,
      "is_vertical": false,
-     "size": 24
+     "size": 24,
+     "matched": true
     },
     {
      "gt": "ふふっ、驚いた顔をしているわね。",
      "pred": "ふふっ、驚いた顔をしているわね。",
      "errors": 0,
      "is_vertical": false,
-     "size": 24
+     "size": 24,
+     "matched": true
     }
    ],
    "page_chars": 33,
    "page_errors": 0,
    "image": "000039.png",
-   "latency_ms": 165.24349997052923
+   "latency_ms": 137.23559997742996
   },
   {
    "gt_lines": 3,
@@ -2101,27 +2211,30 @@
      "pred": "いいえ",
      "errors": 0,
      "is_vertical": true,
-     "size": 27
+     "size": 27,
+     "matched": true
     },
     {
      "gt": "その話、詳しく聞かせてくれないか。",
      "pred": "その話、詳しく聞かせてとれないか、",
      "errors": 2,
      "is_vertical": true,
-     "size": 30
+     "size": 30,
+     "matched": true
     },
     {
      "gt": "地図を確認してから出発しよう。",
      "pred": "地図を確認してから出発しよう。",
      "errors": 0,
      "is_vertical": true,
-     "size": 31
+     "size": 31,
+     "matched": true
     }
    ],
    "page_chars": 35,
    "page_errors": 2,
    "image": "000040.png",
-   "latency_ms": 167.18800005037338
+   "latency_ms": 142.82369997818023
   },
   {
    "gt_lines": 2,
@@ -2154,20 +2267,22 @@
      "pred": "この先は危険だ。準備はできているか?",
      "errors": 0,
      "is_vertical": false,
-     "size": 41
+     "size": 41,
+     "matched": true
     },
     {
      "gt": "セーブしますか?",
      "pred": "セーブしますか?",
      "errors": 0,
      "is_vertical": false,
-     "size": 42
+     "size": 42,
+     "matched": true
     }
    ],
    "page_chars": 26,
    "page_errors": 0,
    "image": "000041.png",
-   "latency_ms": 163.89739996520802
+   "latency_ms": 142.19829998910427
   },
   {
    "gt_lines": 1,
@@ -2178,7 +2293,7 @@
     "v": 0
    },
    "errors": {
-    "h": 1,
+    "h": 2,
     "v": 0
    },
    "exact": 0,
@@ -2190,23 +2305,24 @@
    "size_errors": {
     "small": 0,
     "medium": 0,
-    "large": 1
+    "large": 2
    },
    "orient_ok": 1,
    "fp_chars": 0,
    "lines": [
     {
      "gt": "空が赤く染まり始めた。",
-     "pred": "空が赤く逆まり始めた。",
-     "errors": 1,
+     "pred": "空が赤〈逆まり始めた。",
+     "errors": 2,
      "is_vertical": false,
-     "size": 24
+     "size": 24,
+     "matched": true
     }
    ],
    "page_chars": 11,
-   "page_errors": 1,
+   "page_errors": 2,
    "image": "000042.png",
-   "latency_ms": 126.48039998020977
+   "latency_ms": 108.388599997852
   },
   {
    "gt_lines": 3,
@@ -2239,27 +2355,30 @@
      "pred": "宝箱を開けた!ポーションを手に入れた。",
      "errors": 0,
      "is_vertical": false,
-     "size": 20
+     "size": 20,
+     "matched": true
     },
     {
      "gt": "誰かが呼んでいる気がする......",
      "pred": "誰かが呼んでいる気がする......",
      "errors": 0,
      "is_vertical": false,
-     "size": 20
+     "size": 20,
+     "matched": true
     },
     {
      "gt": "空が赤く染まり始めた。",
      "pred": "空が赤く染まり始めた。",
      "errors": 0,
      "is_vertical": false,
-     "size": 20
+     "size": 20,
+     "matched": true
     }
    ],
    "page_chars": 48,
    "page_errors": 0,
    "image": "000043.png",
-   "latency_ms": 153.2770000048913
+   "latency_ms": 152.56630000658333
   },
   {
    "gt_lines": 2,
@@ -2292,20 +2411,22 @@
      "pred": "空が赤く染まり始めた",
      "errors": 1,
      "is_vertical": true,
-     "size": 23
+     "size": 23,
+     "matched": true
     },
     {
      "gt": "弱い者は淘汰される運命にある。",
      "pred": "弱い者は海決される運命にある",
      "errors": 3,
      "is_vertical": true,
-     "size": 23
+     "size": 23,
+     "matched": true
     }
    ],
    "page_chars": 26,
    "page_errors": 4,
    "image": "000044.png",
-   "latency_ms": 146.35300001828
+   "latency_ms": 126.19620002806187
   },
   {
    "gt_lines": 2,
@@ -2338,20 +2459,22 @@
      "pred": "アイテム装備魔法・ステータス・設定",
      "errors": 2,
      "is_vertical": false,
-     "size": 36
+     "size": 36,
+     "matched": true
     },
     {
      "gt": "この扉を開けるには三つの宝石が必要だ。",
      "pred": "この扉を開けるには三つの宝石が必要だ。",
      "errors": 0,
      "is_vertical": false,
-     "size": 35
+     "size": 35,
+     "matched": true
     }
    ],
    "page_chars": 34,
    "page_errors": 2,
    "image": "000045.png",
-   "latency_ms": 171.3709000032395
+   "latency_ms": 126.58629997167736
   },
   {
    "gt_lines": 1,
@@ -2384,13 +2507,14 @@
      "pred": "この扉を開けるには三つの宝石が必要だ。",
      "errors": 0,
      "is_vertical": false,
-     "size": 17
+     "size": 17,
+     "matched": true
     }
    ],
    "page_chars": 19,
    "page_errors": 0,
    "image": "000046.png",
-   "latency_ms": 135.6108000036329
+   "latency_ms": 125.290900003165
   },
   {
    "gt_lines": 4,
@@ -2423,34 +2547,38 @@
      "pred": "冗談はさておき、本題に入ろう。",
      "errors": 0,
      "is_vertical": false,
-     "size": 32
+     "size": 32,
+     "matched": true
     },
     {
      "gt": "図書館で古い日記を見つけた。",
      "pred": "図書館で古い日記を見つけた。",
      "errors": 0,
      "is_vertical": false,
-     "size": 33
+     "size": 33,
+     "matched": true
     },
     {
      "gt": "はい",
      "pred": "はい",
      "errors": 0,
      "is_vertical": false,
-     "size": 29
+     "size": 29,
+     "matched": true
     },
     {
      "gt": "時間がない。急いで次の部屋へ向かおう。",
      "pred": "時間がない。急いで次の部屋へ向かおう。",
      "errors": 0,
      "is_vertical": false,
-     "size": 33
+     "size": 33,
+     "matched": true
     }
    ],
    "page_chars": 50,
    "page_errors": 0,
    "image": "000047.png",
-   "latency_ms": 209.83489998616278
+   "latency_ms": 212.33140002004802
   },
   {
    "gt_lines": 4,
@@ -2483,34 +2611,38 @@
      "pred": "空が赤く染まり始めた。",
      "errors": 0,
      "is_vertical": false,
-     "size": 45
+     "size": 45,
+     "matched": true
     },
     {
      "gt": "宝箱を開けた!ポーションを手に入れた。",
      "pred": "宝箱を開けた!ポーションを手に入れた。",
      "errors": 0,
      "is_vertical": false,
-     "size": 45
+     "size": 45,
+     "matched": true
     },
     {
      "gt": "ねえ、本当にそれでいいの?",
      "pred": "ねえ、本当にそれでいいの?",
      "errors": 0,
      "is_vertical": false,
-     "size": 45
+     "size": 45,
+     "matched": true
     },
     {
      "gt": "地図を確認してから出発しよう。",
      "pred": "地図を確認してから出発しよう。",
      "errors": 0,
      "is_vertical": false,
-     "size": 45
+     "size": 45,
+     "matched": true
     }
    ],
    "page_chars": 58,
    "page_errors": 0,
    "image": "000048.png",
-   "latency_ms": 193.90240003122017
+   "latency_ms": 165.18200002610683
   },
   {
    "gt_lines": 4,
@@ -2543,34 +2675,38 @@
      "pred": "セーブしますか?",
      "errors": 0,
      "is_vertical": false,
-     "size": 44
+     "size": 44,
+     "matched": true
     },
     {
      "gt": "この先は危険だ。準備はできているか?",
      "pred": "この先は危険だ。準備はできているか?",
      "errors": 0,
      "is_vertical": false,
-     "size": 46
+     "size": 46,
+     "matched": true
     },
     {
      "gt": "この村には昔から不思議な言い伝えがある。",
      "pred": "この村には昔から不思議な言い伝えがある。",
      "errors": 0,
      "is_vertical": false,
-     "size": 46
+     "size": 46,
+     "matched": true
     },
     {
      "gt": "おはようございます。今日もいい天気ですね。",
      "pred": "おはようございます。今日もいい天気ですね。",
      "errors": 0,
      "is_vertical": false,
-     "size": 46
+     "size": 46,
+     "matched": true
     }
    ],
    "page_chars": 67,
    "page_errors": 0,
    "image": "000049.png",
-   "latency_ms": 161.6844999953173
+   "latency_ms": 174.72070001531392
   },
   {
    "gt_lines": 2,
@@ -2603,20 +2739,22 @@
      "pred": "宝箱を開けた!ポーションを手に入れた。",
      "errors": 0,
      "is_vertical": false,
-     "size": 21
+     "size": 21,
+     "matched": true
     },
     {
      "gt": "雨が滂沱と降り注ぐ夜だった。",
      "pred": "雨が滂沱と降り注ぐ夜だった。",
      "errors": 0,
      "is_vertical": false,
-     "size": 21
+     "size": 21,
+     "matched": true
     }
    ],
    "page_chars": 33,
    "page_errors": 0,
    "image": "000050.png",
-   "latency_ms": 169.21560000628233
+   "latency_ms": 132.44960003066808
   },
   {
    "gt_lines": 1,
@@ -2649,13 +2787,14 @@
      "pred": "船は明日の正午に出港する予定です。",
      "errors": 0,
      "is_vertical": false,
-     "size": 39
+     "size": 39,
+     "matched": true
     }
    ],
    "page_chars": 17,
    "page_errors": 0,
    "image": "000051.png",
-   "latency_ms": 114.43459999281913
+   "latency_ms": 119.62509999284521
   },
   {
    "gt_lines": 3,
@@ -2688,27 +2827,30 @@
      "pred": "いいえ",
      "errors": 0,
      "is_vertical": true,
-     "size": 19
+     "size": 19,
+     "matched": true
     },
     {
      "gt": "いいえ",
      "pred": "いいえ",
      "errors": 0,
      "is_vertical": true,
-     "size": 19
+     "size": 19,
+     "matched": true
     },
     {
      "gt": "この扉を開けるには三つの宝石が必要だ。",
      "pred": "この扉を開けるには三つの宝石が必要だ。",
      "errors": 0,
      "is_vertical": true,
-     "size": 21
+     "size": 21,
+     "matched": true
     }
    ],
    "page_chars": 25,
    "page_errors": 0,
    "image": "000052.png",
-   "latency_ms": 170.84869998507202
+   "latency_ms": 119.11299999337643
   },
   {
    "gt_lines": 4,
@@ -2741,34 +2883,38 @@
      "pred": "この扉を開けるには三つの宝石が必要だ。",
      "errors": 0,
      "is_vertical": false,
-     "size": 22
+     "size": 22,
+     "matched": true
     },
     {
      "gt": "彼は傀儡に過ぎなかったのだ。",
      "pred": "彼は傀儡に過ぎなかったのだ。",
      "errors": 0,
      "is_vertical": false,
-     "size": 22
+     "size": 22,
+     "matched": true
     },
     {
      "gt": "いいえ",
      "pred": "いいえ",
      "errors": 0,
      "is_vertical": false,
-     "size": 20
+     "size": 20,
+     "matched": true
     },
     {
      "gt": "「待って!まだ話は終わっていないわ」",
      "pred": "「って!まだ話は終わっていないわ」",
      "errors": 1,
      "is_vertical": false,
-     "size": 22
+     "size": 22,
+     "matched": true
     }
    ],
    "page_chars": 54,
    "page_errors": 1,
    "image": "000053.png",
-   "latency_ms": 174.58230000920594
+   "latency_ms": 183.88769996818155
   },
   {
    "gt_lines": 2,
@@ -2801,20 +2947,22 @@
      "pred": "仲間になりたそうにこちらを見ている。",
      "errors": 0,
      "is_vertical": true,
-     "size": 33
+     "size": 33,
+     "matched": true
     },
     {
      "gt": "待って!まだ話は終わっていないわ",
      "pred": "待ってーまだ話は終わっていないわ",
      "errors": 1,
      "is_vertical": true,
-     "size": 35
+     "size": 35,
+     "matched": true
     }
    ],
    "page_chars": 34,
    "page_errors": 1,
    "image": "000054.png",
-   "latency_ms": 149.40560003742576
+   "latency_ms": 124.16589999338612
   },
   {
    "gt_lines": 4,
@@ -2847,34 +2995,38 @@
      "pred": "魔王の城は北の山の向こうにあるらしい。",
      "errors": 0,
      "is_vertical": false,
-     "size": 36
+     "size": 36,
+     "matched": true
     },
     {
      "gt": "地図を確認してから出発しよう。",
      "pred": "地図を確認してから出発しよう。",
      "errors": 0,
      "is_vertical": false,
-     "size": 36
+     "size": 36,
+     "matched": true
     },
     {
      "gt": "この扉を開けるには三つの宝石が必要だ。",
      "pred": "この扉を開けるには三つの宝石が必要だ。",
      "errors": 0,
      "is_vertical": false,
-     "size": 36
+     "size": 36,
+     "matched": true
     },
     {
      "gt": "この剣は伝説の鍛冶屋が打ったものだ。",
      "pred": "この剣は伝説の鍛冶屋が打ったものだ。",
      "errors": 0,
      "is_vertical": false,
-     "size": 37
+     "size": 37,
+     "matched": true
     }
    ],
    "page_chars": 71,
    "page_errors": 0,
    "image": "000055.png",
-   "latency_ms": 196.12259999848902
+   "latency_ms": 168.69949997635558
   },
   {
    "gt_lines": 2,
@@ -2907,20 +3059,22 @@
      "pred": "この先は危険だ。準備はできているか?",
      "errors": 0,
      "is_vertical": false,
-     "size": 22
+     "size": 22,
+     "matched": true
     },
     {
      "gt": "勇者よ、よくぞここまで辿り着いた。",
      "pred": "勇者よ、よくぞここまで辿り着いた。",
      "errors": 0,
      "is_vertical": false,
-     "size": 22
+     "size": 22,
+     "matched": true
     }
    ],
    "page_chars": 35,
    "page_errors": 0,
    "image": "000056.png",
-   "latency_ms": 131.0010000015609
+   "latency_ms": 143.2197000249289
   },
   {
    "gt_lines": 1,
@@ -2953,13 +3107,14 @@
      "pred": "弱い者は淘汰される運命にある。",
      "errors": 0,
      "is_vertical": false,
-     "size": 45
+     "size": 45,
+     "matched": true
     }
    ],
    "page_chars": 15,
    "page_errors": 0,
    "image": "000057.png",
-   "latency_ms": 188.16989997867495
+   "latency_ms": 112.3416000045836
   },
   {
    "gt_lines": 3,
@@ -2992,27 +3147,30 @@
      "pred": "私の名前はアリス。よろしくね。",
      "errors": 0,
      "is_vertical": false,
-     "size": 38
+     "size": 38,
+     "matched": true
     },
     {
      "gt": "この剣は伝説の鍛冶屋が打ったものだ。",
      "pred": "この剣は伝説の鍛冶屋が打ったものだ。",
      "errors": 0,
      "is_vertical": false,
-     "size": 38
+     "size": 38,
+     "matched": true
     },
     {
      "gt": "私たちは必ず生きて帰る。約束だ。",
      "pred": "私たちは必ず生きて帰る。約束だ。",
      "errors": 0,
      "is_vertical": false,
-     "size": 39
+     "size": 39,
+     "matched": true
     }
    ],
    "page_chars": 49,
    "page_errors": 0,
    "image": "000058.png",
-   "latency_ms": 175.10549997678027
+   "latency_ms": 149.76060000481084
   },
   {
    "gt_lines": 4,
@@ -3045,34 +3203,38 @@
      "pred": "地図を確認してから出発しよう。",
      "errors": 0,
      "is_vertical": false,
-     "size": 33
+     "size": 33,
+     "matched": true
     },
     {
      "gt": "時間がない。急いで次の部屋へ向かおう。",
      "pred": "時間がない。急いで次の部屋へ向かおう。",
      "errors": 0,
      "is_vertical": false,
-     "size": 33
+     "size": 33,
+     "matched": true
     },
     {
      "gt": "船は明日の正午に出港する予定です。",
      "pred": "船は明日の正午に出港する予定です。",
      "errors": 0,
      "is_vertical": false,
-     "size": 34
+     "size": 34,
+     "matched": true
     },
     {
      "gt": "この先は危険だ。準備はできているか?",
      "pred": "この先は危険だ。準備はできているか?",
      "errors": 0,
      "is_vertical": false,
-     "size": 34
+     "size": 34,
+     "matched": true
     }
    ],
    "page_chars": 69,
    "page_errors": 0,
    "image": "000059.png",
-   "latency_ms": 188.00119997467846
+   "latency_ms": 171.30369995720685
   },
   {
    "gt_lines": 2,
@@ -3105,20 +3267,22 @@
      "pred": "はい",
      "errors": 0,
      "is_vertical": false,
-     "size": 25
+     "size": 25,
+     "matched": true
     },
     {
      "gt": "まさか、あなたが犯人だったなんて。",
      "pred": "まさか、あなたが犯人だったなんて。",
      "errors": 0,
      "is_vertical": false,
-     "size": 27
+     "size": 27,
+     "matched": true
     }
    ],
    "page_chars": 19,
    "page_errors": 0,
    "image": "000060.png",
-   "latency_ms": 125.88270002743229
+   "latency_ms": 134.98879998223856
   },
   {
    "gt_lines": 2,
@@ -3151,20 +3315,22 @@
      "pred": "新しいクエストが追加されました。",
      "errors": 0,
      "is_vertical": true,
-     "size": 41
+     "size": 41,
+     "matched": true
     },
     {
      "gt": "いいえ",
      "pred": "いいえ",
      "errors": 0,
      "is_vertical": true,
-     "size": 36
+     "size": 36,
+     "matched": true
     }
    ],
    "page_chars": 19,
    "page_errors": 0,
    "image": "000061.png",
-   "latency_ms": 115.83260004408658
+   "latency_ms": 130.82500000018626
   },
   {
    "gt_lines": 3,
@@ -3197,27 +3363,30 @@
      "pred": "私たちは必ず生きて帰る。約束だ。",
      "errors": 0,
      "is_vertical": false,
-     "size": 28
+     "size": 28,
+     "matched": true
     },
     {
      "gt": "アイテム装備魔法ステータス設定",
      "pred": "アイテム装備魔法ステータス設定",
      "errors": 0,
      "is_vertical": false,
-     "size": 28
+     "size": 28,
+     "matched": true
     },
     {
      "gt": "レベルが上がった!攻撃力が3上がった。",
      "pred": "レベルが上がった!攻撃力が3上がった。",
      "errors": 0,
      "is_vertical": false,
-     "size": 27
+     "size": 27,
+     "matched": true
     }
    ],
    "page_chars": 50,
    "page_errors": 0,
    "image": "000062.png",
-   "latency_ms": 156.9638000219129
+   "latency_ms": 147.77459995821118
   },
   {
    "gt_lines": 4,
@@ -3250,34 +3419,38 @@
      "pred": "宝箱を開けた!ポーションを手に入れた。",
      "errors": 0,
      "is_vertical": false,
-     "size": 38
+     "size": 38,
+     "matched": true
     },
     {
      "gt": "弱い者は淘汰される運命にある。",
      "pred": "弱い者は淘汰される運命にある。",
      "errors": 0,
      "is_vertical": false,
-     "size": 38
+     "size": 38,
+     "matched": true
     },
     {
      "gt": "雨が滂沱と降り注ぐ夜だった。",
      "pred": "雨が滂沱と降り注ぐ夜だった。",
      "errors": 0,
      "is_vertical": false,
-     "size": 38
+     "size": 38,
+     "matched": true
     },
     {
      "gt": "地図を確認してから出発しよう。",
      "pred": "地図を確認してから出発しよう。",
      "errors": 0,
      "is_vertical": false,
-     "size": 38
+     "size": 38,
+     "matched": true
     }
    ],
    "page_chars": 63,
    "page_errors": 0,
    "image": "000063.png",
-   "latency_ms": 194.51679999474436
+   "latency_ms": 181.15939997369424
   },
   {
    "gt_lines": 4,
@@ -3310,34 +3483,38 @@
      "pred": null,
      "errors": 14,
      "is_vertical": false,
-     "size": 36
+     "size": 36,
+     "matched": false
     },
     {
      "gt": "この村には昔から不思議な言い伝えがある。",
      "pred": null,
      "errors": 20,
      "is_vertical": false,
-     "size": 37
+     "size": 37,
+     "matched": false
     },
     {
      "gt": "弱い者は淘汰される運命にある。",
      "pred": "弱い者は淘汰される運命にある。",
      "errors": 0,
      "is_vertical": false,
-     "size": 37
+     "size": 37,
+     "matched": true
     },
     {
      "gt": "明日の朝、駅の前で待ち合わせしよう。",
      "pred": "明日の朝、駅の前で待ち合わせしよう。",
      "errors": 0,
      "is_vertical": false,
-     "size": 37
+     "size": 37,
+     "matched": true
     }
    ],
    "page_chars": 67,
    "page_errors": 23,
    "image": "000064.png",
-   "latency_ms": 220.17980000237003
+   "latency_ms": 187.24810000276193
   },
   {
    "gt_lines": 1,
@@ -3370,13 +3547,14 @@
      "pred": "原王の城は北の山の向こうにあるらしい。",
      "errors": 1,
      "is_vertical": true,
-     "size": 32
+     "size": 32,
+     "matched": true
     }
    ],
    "page_chars": 19,
    "page_errors": 1,
    "image": "000065.png",
-   "latency_ms": 150.82790004089475
+   "latency_ms": 143.6695999582298
   },
   {
    "gt_lines": 3,
@@ -3406,30 +3584,33 @@
    "lines": [
     {
      "gt": "レベルが上がった!攻撃力が3上がった。",
-     "pred": "レペルが上がった、轟警力が3上がった。",
-     "errors": 4,
+     "pred": "レペルが上がった!轟警力が3上がった。",
+     "errors": 3,
      "is_vertical": false,
-     "size": 24
+     "size": 24,
+     "matched": true
     },
     {
      "gt": "図書館で古い日記を見つけた。",
-     "pred": "乙毛口でさい目配を見つけた。",
-     "errors": 6,
+     "pred": "区言口でさい目配をしつけた。",
+     "errors": 7,
      "is_vertical": false,
-     "size": 27
+     "size": 27,
+     "matched": true
     },
     {
      "gt": "仲間になりたそうにこちらを見ている。",
      "pred": "一間になりたそうにこちらをしている。",
      "errors": 2,
      "is_vertical": false,
-     "size": 24
+     "size": 24,
+     "matched": true
     }
    ],
    "page_chars": 51,
    "page_errors": 12,
    "image": "000066.png",
-   "latency_ms": 150.81059996737167
+   "latency_ms": 150.32580000115559
   },
   {
    "gt_lines": 3,
@@ -3462,27 +3643,30 @@
      "pred": "レベルが上がった!攻撃力が3上がった。",
      "errors": 0,
      "is_vertical": false,
-     "size": 32
+     "size": 32,
+     "matched": true
     },
     {
      "gt": "この村には昔から不思議な言い伝えがある。",
      "pred": "この村には昔から不思議な言い伝えがある。",
      "errors": 0,
      "is_vertical": false,
-     "size": 33
+     "size": 33,
+     "matched": true
     },
     {
      "gt": "扉には鍵がかかっている。",
      "pred": "扉には鍵がかかっている。",
      "errors": 0,
      "is_vertical": false,
-     "size": 32
+     "size": 32,
+     "matched": true
     }
    ],
    "page_chars": 51,
    "page_errors": 0,
    "image": "000067.png",
-   "latency_ms": 149.22979997936636
+   "latency_ms": 146.26209996640682
   },
   {
    "gt_lines": 4,
@@ -3515,34 +3699,38 @@
      "pred": "体力が回復した。",
      "errors": 0,
      "is_vertical": false,
-     "size": 29
+     "size": 29,
+     "matched": true
     },
     {
      "gt": "私たちは必ず生きて帰る。約束だ。",
      "pred": "私たちは必ず生きて帰る。約束だ。",
      "errors": 0,
      "is_vertical": false,
-     "size": 29
+     "size": 29,
+     "matched": true
     },
     {
      "gt": "おはようございます。今日もいい天気ですね。",
      "pred": "おはようございます。今日もいい天気ですね。",
      "errors": 0,
      "is_vertical": false,
-     "size": 29
+     "size": 29,
+     "matched": true
     },
     {
      "gt": "明日の朝、駅の前で待ち合わせしよう。",
      "pred": "明日の朝、駅の前で待ち合わせしよう。",
      "errors": 0,
      "is_vertical": false,
-     "size": 29
+     "size": 29,
+     "matched": true
     }
    ],
    "page_chars": 63,
    "page_errors": 0,
    "image": "000068.png",
-   "latency_ms": 184.37790003372356
+   "latency_ms": 159.64760002680123
   },
   {
    "gt_lines": 2,
@@ -3575,20 +3763,22 @@
      "pred": "船は明日の正午に出港する予定です。",
      "errors": 0,
      "is_vertical": false,
-     "size": 28
+     "size": 28,
+     "matched": true
     },
     {
      "gt": "勇者よ、よくぞここまで辿り着いた。",
      "pred": "勇者よ、よくぞここまで辿り着いた。",
      "errors": 0,
      "is_vertical": false,
-     "size": 29
+     "size": 29,
+     "matched": true
     }
    ],
    "page_chars": 34,
    "page_errors": 0,
    "image": "000069.png",
-   "latency_ms": 145.87700000265613
+   "latency_ms": 143.35329999448732
   },
   {
    "gt_lines": 2,
@@ -3621,20 +3811,22 @@
      "pred": "その話、詳しく聞かせてくれないか。",
      "errors": 0,
      "is_vertical": false,
-     "size": 26
+     "size": 26,
+     "matched": true
     },
     {
      "gt": "冗談はさておき、本題に入ろう。",
      "pred": "冗談はさておき、本題に入ろう。",
      "errors": 0,
      "is_vertical": false,
-     "size": 26
+     "size": 26,
+     "matched": true
     }
    ],
    "page_chars": 32,
    "page_errors": 0,
    "image": "000070.png",
-   "latency_ms": 135.32260002102703
+   "latency_ms": 157.76889998232946
   },
   {
    "gt_lines": 4,
@@ -3667,34 +3859,38 @@
      "pred": "明日の朝、駅の前で待ち合わせしよう。",
      "errors": 0,
      "is_vertical": true,
-     "size": 26
+     "size": 26,
+     "matched": true
     },
     {
      "gt": "魔王の城は北の山の向こうにあるらしい。",
      "pred": "魔王の城は北の山の向こうにあるらしい。",
      "errors": 0,
      "is_vertical": true,
-     "size": 27
+     "size": 27,
+     "matched": true
     },
     {
      "gt": "セブしますか?",
      "pred": "セプしますか?",
      "errors": 1,
      "is_vertical": true,
-     "size": 25
+     "size": 25,
+     "matched": true
     },
     {
      "gt": "時間がない。急いで次の部屋へ向かおう。",
      "pred": "時間がない。急いで次の部屋へ向かおう。",
      "errors": 0,
      "is_vertical": true,
-     "size": 26
+     "size": 26,
+     "matched": true
     }
    ],
    "page_chars": 63,
    "page_errors": 1,
    "image": "000071.png",
-   "latency_ms": 206.70679997419938
+   "latency_ms": 175.64980004681274
   },
   {
    "gt_lines": 4,
@@ -3727,34 +3923,38 @@
      "pred": "宿屋に泊まりますか?一泊50ゴールドです。",
      "errors": 0,
      "is_vertical": false,
-     "size": 33
+     "size": 33,
+     "matched": true
     },
     {
      "gt": "この剣は伝説の鍛冶屋が打ったものだ。",
      "pred": "この剣は伝説の鍛冶屋が打ったものだ。",
      "errors": 0,
      "is_vertical": false,
-     "size": 33
+     "size": 33,
+     "matched": true
     },
     {
      "gt": "弱い者は淘汰される運命にある。",
      "pred": "弱い者は淘汰される運命にある。",
      "errors": 0,
      "is_vertical": false,
-     "size": 33
+     "size": 33,
+     "matched": true
     },
     {
      "gt": "この扉を開けるには三つの宝石が必要だ。",
      "pred": "この扉を開けるには三つの宝石が必要だ。",
      "errors": 0,
      "is_vertical": false,
-     "size": 33
+     "size": 33,
+     "matched": true
     }
    ],
    "page_chars": 73,
    "page_errors": 0,
    "image": "000072.png",
-   "latency_ms": 151.93799999542534
+   "latency_ms": 182.84009996568784
   },
   {
    "gt_lines": 2,
@@ -3784,23 +3984,25 @@
    "lines": [
     {
      "gt": "弱い者は淘汰される運命にある。",
-     "pred": "弱い吉は海決される運令にある。",
+     "pred": "弱い音は海決される運令にある。",
      "errors": 4,
      "is_vertical": true,
-     "size": 30
+     "size": 30,
+     "matched": true
     },
     {
      "gt": "体力が回復した。",
      "pred": "体力が回侵した。",
      "errors": 1,
      "is_vertical": true,
-     "size": 30
+     "size": 30,
+     "matched": true
     }
    ],
    "page_chars": 23,
    "page_errors": 5,
    "image": "000073.png",
-   "latency_ms": 125.14530000044033
+   "latency_ms": 114.81659999117255
   },
   {
    "gt_lines": 2,
@@ -3830,23 +4032,25 @@
    "lines": [
     {
      "gt": "ふふっ、驚いた顔をしているわね。",
-     "pred": "ふぶっ、いた顔をしているね。",
+     "pred": "ふぶっ、騒いた顔をしているね。",
      "errors": 3,
      "is_vertical": true,
-     "size": 22
+     "size": 22,
+     "matched": true
     },
     {
      "gt": "ねえ、本当にそれでいいの?",
      "pred": "ねえ、本当にそれでいいの?",
      "errors": 0,
      "is_vertical": true,
-     "size": 22
+     "size": 22,
+     "matched": true
     }
    ],
    "page_chars": 29,
    "page_errors": 3,
    "image": "000074.png",
-   "latency_ms": 194.78960003471002
+   "latency_ms": 125.3292000037618
   },
   {
    "gt_lines": 4,
@@ -3879,34 +4083,38 @@
      "pred": "地図を確認してから出発しよう",
      "errors": 1,
      "is_vertical": false,
-     "size": 44
+     "size": 44,
+     "matched": true
     },
     {
      "gt": "空が赤く染まり始めた。",
      "pred": "空が赤く染まり始めた。",
      "errors": 0,
      "is_vertical": false,
-     "size": 44
+     "size": 44,
+     "matched": true
     },
     {
      "gt": "まさか、あなたが犯人だったなんて。",
      "pred": "まさか、あなたが犯人だったなんて。",
      "errors": 0,
      "is_vertical": false,
-     "size": 44
+     "size": 44,
+     "matched": true
     },
     {
      "gt": "彼は傀儡に過ぎなかったのだ。",
      "pred": "彼は傀儡に過ぎなかったのだ。",
      "errors": 0,
      "is_vertical": false,
-     "size": 44
+     "size": 44,
+     "matched": true
     }
    ],
    "page_chars": 57,
    "page_errors": 1,
    "image": "000075.png",
-   "latency_ms": 175.27269996935502
+   "latency_ms": 153.774100006558
   },
   {
    "gt_lines": 4,
@@ -3939,34 +4147,38 @@
      "pred": "空が赤く染まり始めた。",
      "errors": 0,
      "is_vertical": false,
-     "size": 26
+     "size": 26,
+     "matched": true
     },
     {
      "gt": "図書館で古い日記を見つけた。",
      "pred": "図書館で古い日記を見つけた。",
      "errors": 0,
      "is_vertical": false,
-     "size": 24
+     "size": 24,
+     "matched": true
     },
     {
      "gt": "私たちは必ず生きて帰る。約束だ。",
      "pred": "私たちは必ず生きて帰る。約束だ。",
      "errors": 0,
      "is_vertical": false,
-     "size": 25
+     "size": 25,
+     "matched": true
     },
     {
      "gt": "時間がない。急いで次の部屋へ向かおう。",
      "pred": "時間がない。急いで次の部屋へ向かおう。",
      "errors": 0,
      "is_vertical": false,
-     "size": 26
+     "size": 26,
+     "matched": true
     }
    ],
    "page_chars": 60,
    "page_errors": 0,
    "image": "000076.png",
-   "latency_ms": 210.30189999146387
+   "latency_ms": 198.86380003299564
   },
   {
    "gt_lines": 4,
@@ -3999,34 +4211,38 @@
      "pred": "時間がない。急いで次の部屋へ向かおう。",
      "errors": 0,
      "is_vertical": false,
-     "size": 15
+     "size": 15,
+     "matched": true
     },
     {
      "gt": "「待って!まだ話は終わっていないわ」",
      "pred": "「待って!まだ話は終わっていないわ」",
      "errors": 0,
      "is_vertical": false,
-     "size": 15
+     "size": 15,
+     "matched": true
     },
     {
      "gt": "仲間になりたそうにこちらを見ている。",
      "pred": "仲間になりたそうにこちらを見ている。",
      "errors": 0,
      "is_vertical": false,
-     "size": 15
+     "size": 15,
+     "matched": true
     },
     {
      "gt": "空が赤く染まり始めた。",
      "pred": "空が赤く染まり始めた。",
      "errors": 0,
      "is_vertical": false,
-     "size": 15
+     "size": 15,
+     "matched": true
     }
    ],
    "page_chars": 66,
    "page_errors": 0,
    "image": "000077.png",
-   "latency_ms": 199.72089998191223
+   "latency_ms": 162.44519996689633
   },
   {
    "gt_lines": 4,
@@ -4056,37 +4272,41 @@
    "lines": [
     {
      "gt": "アイテム装備魔法ステタス設定",
-     "pred": "アイテムー装備�法、ステタスー設定",
+     "pred": "アイテムー装備1魔法、ステタスー設定",
      "errors": 4,
      "is_vertical": true,
-     "size": 26
+     "size": 26,
+     "matched": true
     },
     {
      "gt": "いいえ",
      "pred": "いいえ",
      "errors": 0,
      "is_vertical": true,
-     "size": 24
+     "size": 24,
+     "matched": true
     },
     {
      "gt": "明日の朝、駅の前で待ち合わせしよう。",
      "pred": "明日の朝、駅の前で待ち合わせしよう。",
      "errors": 0,
      "is_vertical": true,
-     "size": 26
+     "size": 26,
+     "matched": true
     },
     {
      "gt": "私の名前はアリス。よろしくね。",
      "pred": "私の名前はアリス。よろしくね。",
      "errors": 0,
      "is_vertical": true,
-     "size": 26
+     "size": 26,
+     "matched": true
     }
    ],
    "page_chars": 50,
    "page_errors": 4,
    "image": "000078.png",
-   "latency_ms": 235.67460000049323
+   "latency_ms": 190.90400001732633
   },
   {
    "gt_lines": 3,
@@ -4098,7 +4318,7 @@
    },
    "errors": {
     "h": 0,
-    "v": 11
+    "v": 10
    },
    "exact": 0,
    "size_chars": {
@@ -4109,37 +4329,40 @@
    "size_errors": {
     "small": 0,
     "medium": 0,
-    "large": 11
+    "large": 10
    },
    "orient_ok": 3,
    "fp_chars": 0,
    "lines": [
     {
      "gt": "この村には昔から不思議な言い伝えがある。",
-     "pred": "この村には昔から不思室な言い伝えがある。",
+     "pred": "この村には昔から不思護な言い伝えがある。",
      "errors": 1,
      "is_vertical": true,
-     "size": 28
+     "size": 28,
+     "matched": true
     },
     {
      "gt": "レベルが上がった!攻撃力が3上がった。",
-     "pred": "レバルが上がった「・の�力が3上がった",
-     "errors": 6,
+     "pred": "レバルが上がった「!の雪力が3上がった",
+     "errors": 5,
      "is_vertical": true,
-     "size": 28
+     "size": 28,
+     "matched": true
     },
     {
      "gt": "私たちは必ず生きて帰る。約束だ。",
-     "pred": "私たちは必ず生きて帰る然東だ",
+     "pred": "私たちは必ず生きて帰る�然東だ",
      "errors": 4,
      "is_vertical": true,
-     "size": 28
+     "size": 28,
+     "matched": true
     }
    ],
    "page_chars": 55,
-   "page_errors": 11,
+   "page_errors": 10,
    "image": "000079.png",
-   "latency_ms": 204.55550000770018
+   "latency_ms": 157.89659996517003
   },
   {
    "gt_lines": 4,
@@ -4172,34 +4395,38 @@
      "pred": "敵の気配を感じる。気をつけて。",
      "errors": 0,
      "is_vertical": false,
-     "size": 32
+     "size": 32,
+     "matched": true
     },
     {
      "gt": "雨が滂沱と降り注ぐ夜だった。",
      "pred": "雨が滂沱と降り注ぐ夜だった。",
      "errors": 0,
      "is_vertical": false,
-     "size": 32
+     "size": 32,
+     "matched": true
     },
     {
      "gt": "この村には昔から不思議な言い伝えがある。",
      "pred": "この村には昔から不思議な言い伝えがある。",
      "errors": 0,
      "is_vertical": false,
-     "size": 32
+     "size": 32,
+     "matched": true
     },
     {
      "gt": "体力が回復した。",
      "pred": "体力が回復した。",
      "errors": 0,
      "is_vertical": false,
-     "size": 32
+     "size": 32,
+     "matched": true
     }
    ],
    "page_chars": 57,
    "page_errors": 0,
    "image": "000080.png",
-   "latency_ms": 210.16959997359663
+   "latency_ms": 181.3592000398785
   },
   {
    "gt_lines": 3,
@@ -4232,27 +4459,30 @@
      "pred": "ふふっ、驚いた顔をしているわね。",
      "errors": 0,
      "is_vertical": false,
-     "size": 39
+     "size": 39,
+     "matched": true
     },
     {
      "gt": "雨が滂沱と降り注ぐ夜だった。",
      "pred": "雨が滂沱と降り注ぐ夜だった。",
      "errors": 0,
      "is_vertical": false,
-     "size": 40
+     "size": 40,
+     "matched": true
     },
     {
      "gt": "新しいクエストが追加されました。",
      "pred": "新しいクエストが追加されました。",
      "errors": 0,
      "is_vertical": false,
-     "size": 40
+     "size": 40,
+     "matched": true
     }
    ],
    "page_chars": 46,
    "page_errors": 0,
    "image": "000081.png",
-   "latency_ms": 197.11469998583198
+   "latency_ms": 146.51580003555864
   },
   {
    "gt_lines": 3,
@@ -4285,27 +4515,30 @@
      "pred": "敵の気配を感じる。気をつけて。",
      "errors": 0,
      "is_vertical": false,
-     "size": 37
+     "size": 37,
+     "matched": true
     },
     {
      "gt": "空が赤く染まり始めた。",
      "pred": "空が赤く染まり始めた。",
      "errors": 0,
      "is_vertical": false,
-     "size": 38
+     "size": 38,
+     "matched": true
     },
     {
      "gt": "冗談はさておき、本題に入ろう。",
      "pred": "冗談はさておき、本題に入ろう。",
      "errors": 0,
      "is_vertical": false,
-     "size": 38
+     "size": 38,
+     "matched": true
     }
    ],
    "page_chars": 41,
    "page_errors": 0,
    "image": "000082.png",
-   "latency_ms": 144.29519994882867
+   "latency_ms": 152.4195999954827
   },
   {
    "gt_lines": 1,
@@ -4338,13 +4571,14 @@
      "pred": "空が赤く染まり始めた。",
      "errors": 0,
      "is_vertical": false,
-     "size": 15
+     "size": 15,
+     "matched": true
     }
    ],
    "page_chars": 11,
    "page_errors": 0,
    "image": "000083.png",
-   "latency_ms": 198.56599997729063
+   "latency_ms": 116.40219995751977
   },
   {
    "gt_lines": 3,
@@ -4377,27 +4611,30 @@
      "pred": "レベルが上がった!攻撃力が3上がった。",
      "errors": 0,
      "is_vertical": false,
-     "size": 44
+     "size": 44,
+     "matched": true
     },
     {
      "gt": "図書館で古い日記を見つけた。",
      "pred": "図書館で古い日記を見つけた。",
      "errors": 0,
      "is_vertical": false,
-     "size": 44
+     "size": 44,
+     "matched": true
     },
     {
      "gt": "雨が滂沱と降り注ぐ夜だった。",
      "pred": "雨が滂沱と降り注ぐ夜だった。",
      "errors": 0,
      "is_vertical": false,
-     "size": 45
+     "size": 45,
+     "matched": true
     }
    ],
    "page_chars": 47,
    "page_errors": 0,
    "image": "000084.png",
-   "latency_ms": 270.355999993626
+   "latency_ms": 190.22360001690686
   },
   {
    "gt_lines": 4,
@@ -4430,34 +4667,38 @@
      "pred": "敵の気配を感じる。気をつけて。",
      "errors": 0,
      "is_vertical": false,
-     "size": 40
+     "size": 40,
+     "matched": true
     },
     {
      "gt": "その話、詳しく聞かせてくれないか。",
      "pred": "その話、詳しく聞かせてくれないか。",
      "errors": 0,
      "is_vertical": false,
-     "size": 40
+     "size": 40,
+     "matched": true
     },
     {
      "gt": "この剣は伝説の鍛冶屋が打ったものだ。",
      "pred": "この剣は伝説の鍛冶屋が打ったものだ。",
      "errors": 0,
      "is_vertical": false,
-     "size": 40
+     "size": 40,
+     "matched": true
     },
     {
      "gt": "この先は危険だ。準備はできているか?",
      "pred": "この先は危険だ。準備はできているか?",
      "errors": 0,
      "is_vertical": false,
-     "size": 40
+     "size": 40,
+     "matched": true
     }
    ],
    "page_chars": 68,
    "page_errors": 0,
    "image": "000085.png",
-   "latency_ms": 293.24269999051467
+   "latency_ms": 171.4963000267744
   },
   {
    "gt_lines": 4,
@@ -4490,34 +4731,38 @@
      "pred": "雨が滂沱と降り注ぐ夜だった。",
      "errors": 0,
      "is_vertical": false,
-     "size": 23
+     "size": 23,
+     "matched": true
     },
     {
      "gt": "はい",
      "pred": "はい",
      "errors": 0,
      "is_vertical": false,
-     "size": 21
+     "size": 21,
+     "matched": true
     },
     {
      "gt": "私たちは必ず生きて帰る。約束だ。",
      "pred": "私たちは必ず生きて帰る。約束だ。",
      "errors": 0,
      "is_vertical": false,
-     "size": 24
+     "size": 24,
+     "matched": true
     },
     {
      "gt": "宿屋に泊まりますか?一泊50ゴールドです。",
      "pred": "宿屋に泊まりますか?一泊50ゴールドです。",
      "errors": 0,
      "is_vertical": false,
-     "size": 23
+     "size": 23,
+     "matched": true
     }
    ],
    "page_chars": 53,
    "page_errors": 0,
    "image": "000086.png",
-   "latency_ms": 193.58180003473535
+   "latency_ms": 169.65619998518378
   },
   {
    "gt_lines": 3,
@@ -4550,27 +4795,30 @@
      "pred": "この剣は伝説の鍛冶屋が打ったものだ。",
      "errors": 0,
      "is_vertical": false,
-     "size": 29
+     "size": 29,
+     "matched": true
     },
     {
      "gt": "レベルが上がった!攻撃力が3上がった。",
      "pred": "レベルが上がった!攻撃力が3上がった。",
      "errors": 0,
      "is_vertical": false,
-     "size": 29
+     "size": 29,
+     "matched": true
     },
     {
      "gt": "この村には昔から不思議な言い伝えがある。",
      "pred": "この村には昔から不思議な言い伝えがある。",
      "errors": 0,
      "is_vertical": false,
-     "size": 29
+     "size": 29,
+     "matched": true
     }
    ],
    "page_chars": 57,
    "page_errors": 0,
    "image": "000087.png",
-   "latency_ms": 173.54200000409037
+   "latency_ms": 206.42880001105368
   },
   {
    "gt_lines": 1,
@@ -4603,13 +4851,14 @@
      "pred": "この先は危険だ、準備はできているか?",
      "errors": 1,
      "is_vertical": false,
-     "size": 15
+     "size": 15,
+     "matched": true
     }
    ],
    "page_chars": 18,
    "page_errors": 1,
    "image": "000088.png",
-   "latency_ms": 129.69269999302924
+   "latency_ms": 123.46580001758412
   },
   {
    "gt_lines": 1,
@@ -4642,13 +4891,14 @@
      "pred": "明日の朝、駅の前で待ち合わせしよう。",
      "errors": 0,
      "is_vertical": false,
-     "size": 25
+     "size": 25,
+     "matched": true
     }
    ],
    "page_chars": 18,
    "page_errors": 0,
    "image": "000089.png",
-   "latency_ms": 123.29030002001673
+   "latency_ms": 117.20179999247193
   },
   {
    "gt_lines": 4,
@@ -4660,7 +4910,7 @@
    },
    "errors": {
     "h": 0,
-    "v": 16
+    "v": 17
    },
    "exact": 0,
    "size_chars": {
@@ -4671,7 +4921,7 @@
    "size_errors": {
     "small": 0,
     "medium": 0,
-    "large": 16
+    "large": 17
    },
    "orient_ok": 4,
    "fp_chars": 0,
@@ -4681,34 +4931,38 @@
      "pred": "前の気配を感じる�。気をつけて。",
      "errors": 2,
      "is_vertical": true,
-     "size": 30
+     "size": 30,
+     "matched": true
     },
     {
      "gt": "宝箱を開けた!ポションを手に入れた。",
      "pred": "宝箱を開けたーボンヨンを手に入れた。",
      "errors": 4,
      "is_vertical": true,
-     "size": 30
+     "size": 30,
+     "matched": true
     },
     {
      "gt": "アイテム装備魔法ステタス設定",
      "pred": "アイテム、豊情�障法ーステタスー設エ",
      "errors": 8,
      "is_vertical": true,
-     "size": 30
+     "size": 30,
+     "matched": true
     },
     {
      "gt": "セブしますか?",
-     "pred": "モプしますか?",
-     "errors": 2,
+     "pred": "モプレますか?",
+     "errors": 3,
      "is_vertical": true,
-     "size": 28
+     "size": 28,
+     "matched": true
     }
    ],
    "page_chars": 54,
-   "page_errors": 16,
+   "page_errors": 17,
    "image": "000090.png",
-   "latency_ms": 170.15030002221465
+   "latency_ms": 169.85920001752675
   },
   {
    "gt_lines": 3,
@@ -4741,27 +4995,30 @@
      "pred": "おはようございます。今日もいい天気ですね。",
      "errors": 0,
      "is_vertical": false,
-     "size": 15
+     "size": 15,
+     "matched": true
     },
     {
      "gt": "宿屋に泊まりますか?一泊50ゴールドです。",
      "pred": "宿屋に泊まりますか?一泊50ゴールドです。",
      "errors": 0,
      "is_vertical": false,
-     "size": 15
+     "size": 15,
+     "matched": true
     },
     {
      "gt": "はい",
      "pred": "はい",
      "errors": 0,
      "is_vertical": false,
-     "size": 13
+     "size": 13,
+     "matched": true
     }
    ],
    "page_chars": 44,
    "page_errors": 0,
    "image": "000091.png",
-   "latency_ms": 151.4912000275217
+   "latency_ms": 185.10149995563552
   },
   {
    "gt_lines": 2,
@@ -4772,10 +5029,10 @@
     "v": 0
    },
    "errors": {
-    "h": 1,
+    "h": 0,
     "v": 0
    },
-   "exact": 1,
+   "exact": 2,
    "size_chars": {
     "small": 0,
     "medium": 28,
@@ -4783,7 +5040,7 @@
    },
    "size_errors": {
     "small": 0,
-    "medium": 1,
+    "medium": 0,
     "large": 0
    },
    "orient_ok": 2,
@@ -4791,23 +5048,25 @@
    "lines": [
     {
      "gt": "ねえ、本当にそれでいいの?",
-     "pred": "ねえ、本当にそれでいいので",
-     "errors": 1,
+     "pred": "ねえ、本当にそれでいいの?",
+     "errors": 0,
      "is_vertical": false,
-     "size": 20
+     "size": 20,
+     "matched": true
     },
     {
      "gt": "アイテム装備魔法ステータス設定",
      "pred": "アイテム装備魔法ステータス設定",
      "errors": 0,
      "is_vertical": false,
-     "size": 18
+     "size": 18,
+     "matched": true
     }
    ],
    "page_chars": 28,
-   "page_errors": 1,
+   "page_errors": 0,
    "image": "000092.png",
-   "latency_ms": 132.19289999688044
+   "latency_ms": 157.53899997798726
   },
   {
    "gt_lines": 4,
@@ -4840,34 +5099,38 @@
      "pred": "この剣は伝説の鍛冶屋が打ったものだ。",
      "errors": 0,
      "is_vertical": false,
-     "size": 28
+     "size": 28,
+     "matched": true
     },
     {
      "gt": "誰かが呼んでいる気がする......",
      "pred": "誰かが呼んでいる気がする......",
      "errors": 0,
      "is_vertical": false,
-     "size": 27
+     "size": 27,
+     "matched": true
     },
     {
      "gt": "遠くから鐘の音が聞こえてくる。",
      "pred": "遠くから鐘の音が聞こえてくる。",
      "errors": 0,
      "is_vertical": false,
-     "size": 27
+     "size": 27,
+     "matched": true
     },
     {
      "gt": "新しいクエストが追加されました。",
      "pred": "新しいクエストが追加されました。",
      "errors": 0,
      "is_vertical": false,
-     "size": 27
+     "size": 27,
+     "matched": true
     }
    ],
    "page_chars": 67,
    "page_errors": 0,
    "image": "000093.png",
-   "latency_ms": 195.50139998318627
+   "latency_ms": 168.1700999615714
   },
   {
    "gt_lines": 1,
@@ -4900,13 +5163,14 @@
      "pred": "仲間になりたそうにこちらを見ている",
      "errors": 1,
      "is_vertical": true,
-     "size": 38
+     "size": 38,
+     "matched": true
     }
    ],
    "page_chars": 18,
    "page_errors": 1,
    "image": "000094.png",
-   "latency_ms": 114.46409998461604
+   "latency_ms": 118.87290002778172
   },
   {
    "gt_lines": 1,
@@ -4939,13 +5203,14 @@
      "pred": "私たちは必ず生きて帰る。約束だ。",
      "errors": 0,
      "is_vertical": false,
-     "size": 23
+     "size": 23,
+     "matched": true
     }
    ],
    "page_chars": 16,
    "page_errors": 0,
    "image": "000095.png",
-   "latency_ms": 101.12659999867901
+   "latency_ms": 126.59679999342188
   },
   {
    "gt_lines": 1,
@@ -4975,16 +5240,17 @@
    "lines": [
     {
      "gt": "雨が滂沱と降り注ぐ夜だった。",
-     "pred": "雨が残花と降り注ぐ夜だった。",
+     "pred": "雨が済花と降り注ぐ夜だった。",
      "errors": 2,
      "is_vertical": true,
-     "size": 29
+     "size": 29,
+     "matched": true
     }
    ],
    "page_chars": 14,
    "page_errors": 2,
    "image": "000096.png",
-   "latency_ms": 108.45930001232773
+   "latency_ms": 114.04100002255291
   },
   {
    "gt_lines": 3,
@@ -4996,7 +5262,7 @@
    },
    "errors": {
     "h": 0,
-    "v": 6
+    "v": 7
    },
    "exact": 0,
    "size_chars": {
@@ -5007,7 +5273,7 @@
    "size_errors": {
     "small": 0,
     "medium": 0,
-    "large": 6
+    "large": 7
    },
    "orient_ok": 3,
    "fp_chars": 0,
@@ -5017,27 +5283,30 @@
      "pred": "誰がが呼んでいる気がする",
      "errors": 1,
      "is_vertical": true,
-     "size": 30
+     "size": 30,
+     "matched": true
     },
     {
      "gt": "仲間になりたそうにこちらを見ている。",
-     "pred": "仲間に違りたそうにこちらを見ている",
-     "errors": 2,
+     "pred": "仲間に違りたそうにこちらを見てっいる",
+     "errors": 3,
      "is_vertical": true,
-     "size": 30
+     "size": 30,
+     "matched": true
     },
     {
      "gt": "魔王の城は北の山の向こうにあるらしい。",
      "pred": "原王の舟は北の山の向こうにあるおしい。",
      "errors": 3,
      "is_vertical": true,
-     "size": 30
+     "size": 30,
+     "matched": true
     }
    ],
    "page_chars": 49,
-   "page_errors": 6,
+   "page_errors": 7,
    "image": "000097.png",
-   "latency_ms": 178.15870000049472
+   "latency_ms": 182.09820002084598
   },
   {
    "gt_lines": 4,
@@ -5070,34 +5339,38 @@
      "pred": "あの日のことは今でも忘れられない。",
      "errors": 0,
      "is_vertical": true,
-     "size": 26
+     "size": 26,
+     "matched": true
     },
     {
      "gt": "この扉を開けるには三つの宝石が必要だ。",
      "pred": "この扉を開けるには三つの宝石が必喜だ",
      "errors": 2,
      "is_vertical": true,
-     "size": 26
+     "size": 26,
+     "matched": true
     },
     {
      "gt": "宝箱を開けた!ポションを手に入れた。",
      "pred": "宝福を開けた!ボンヨンを手に入れた、",
      "errors": 5,
      "is_vertical": true,
-     "size": 26
+     "size": 26,
+     "matched": true
     },
     {
      "gt": "誰かが呼んでいる気がする",
      "pred": "誰かが呼んでいる気がする",
      "errors": 0,
      "is_vertical": true,
-     "size": 26
+     "size": 26,
+     "matched": true
     }
    ],
    "page_chars": 66,
    "page_errors": 7,
    "image": "000098.png",
-   "latency_ms": 173.06920001283288
+   "latency_ms": 164.52120000030845
   },
   {
    "gt_lines": 1,
@@ -5130,13 +5403,14 @@
      "pred": "その話、詳しく「聞かせてくれないか。",
      "errors": 1,
      "is_vertical": true,
-     "size": 28
+     "size": 28,
+     "matched": true
     }
    ],
    "page_chars": 17,
    "page_errors": 1,
    "image": "000099.png",
-   "latency_ms": 130.34249999327585
+   "latency_ms": 127.68979999236763
   },
   {
    "gt_lines": 1,
@@ -5169,13 +5443,14 @@
      "pred": "この先は危険だ。準備はできているか?",
      "errors": 0,
      "is_vertical": true,
-     "size": 44
+     "size": 44,
+     "matched": true
     }
    ],
    "page_chars": 18,
    "page_errors": 0,
    "image": "000100.png",
-   "latency_ms": 118.36229998152703
+   "latency_ms": 112.28760000085458
   },
   {
    "gt_lines": 2,
@@ -5208,20 +5483,22 @@
      "pred": "この村には昔から不思議な言い伝えがある。",
      "errors": 0,
      "is_vertical": true,
-     "size": 30
+     "size": 30,
+     "matched": true
     },
     {
      "gt": "私たちは必ず生きて帰る。約束だ。",
      "pred": "私たちは必ず生きて帰る。約束だ。",
      "errors": 0,
      "is_vertical": true,
-     "size": 30
+     "size": 30,
+     "matched": true
     }
    ],
    "page_chars": 36,
    "page_errors": 0,
    "image": "000101.png",
-   "latency_ms": 156.5734000178054
+   "latency_ms": 136.3759000087157
   },
   {
    "gt_lines": 4,
@@ -5232,17 +5509,17 @@
     "v": 0
    },
    "errors": {
-    "h": 2,
+    "h": 0,
     "v": 0
    },
-   "exact": 3,
+   "exact": 4,
    "size_chars": {
     "small": 40,
     "medium": 18,
     "large": 0
    },
    "size_errors": {
-    "small": 2,
+    "small": 0,
     "medium": 0,
     "large": 0
    },
@@ -5254,34 +5531,38 @@
      "pred": "空が赤く染まり始めた。",
      "errors": 0,
      "is_vertical": false,
-     "size": 15
+     "size": 15,
+     "matched": true
     },
     {
      "gt": "この先は危険だ。準備はできているか?",
      "pred": "この先は危険だ。準備はできているか?",
      "errors": 0,
      "is_vertical": false,
-     "size": 16
+     "size": 16,
+     "matched": true
     },
     {
      "gt": "アイテム装備魔法ステータス設定",
-     "pred": "アイテム装備一魔法ステータス・設定",
-     "errors": 2,
+     "pred": "アイテム装備魔法ステータス設定",
+     "errors": 0,
      "is_vertical": false,
-     "size": 15
+     "size": 15,
+     "matched": true
     },
     {
      "gt": "彼は傀儡に過ぎなかったのだ。",
      "pred": "彼は傀儡に過ぎなかったのだ。",
      "errors": 0,
      "is_vertical": false,
-     "size": 15
+     "size": 15,
+     "matched": true
     }
    ],
    "page_chars": 58,
-   "page_errors": 2,
+   "page_errors": 0,
    "image": "000102.png",
-   "latency_ms": 207.32399995904416
+   "latency_ms": 166.2361000198871
   },
   {
    "gt_lines": 3,
@@ -5314,27 +5595,30 @@
      "pred": "仲間になりたそうにこちらを見ている",
      "errors": 1,
      "is_vertical": true,
-     "size": 26
+     "size": 26,
+     "matched": true
     },
     {
      "gt": "レベルが上がった!攻撃力が3上がった。",
      "pred": "レベルが上がった!攻率力が3上がった",
      "errors": 2,
      "is_vertical": true,
-     "size": 26
+     "size": 26,
+     "matched": true
     },
     {
      "gt": "この先は危険だ。準備はできているか?",
      "pred": "この先は危険だ。準備はできているか?",
      "errors": 0,
      "is_vertical": true,
-     "size": 28
+     "size": 28,
+     "matched": true
     }
    ],
    "page_chars": 55,
    "page_errors": 3,
    "image": "000103.png",
-   "latency_ms": 259.82809998095036
+   "latency_ms": 169.3955000373535
   },
   {
    "gt_lines": 2,
@@ -5367,20 +5651,22 @@
      "pred": "過は明日の正年に出港する予定です。",
      "errors": 2,
      "is_vertical": true,
-     "size": 48
+     "size": 48,
+     "matched": true
     },
     {
      "gt": "はい",
      "pred": null,
      "errors": 2,
      "is_vertical": true,
-     "size": 40
+     "size": 40,
+     "matched": false
     }
    ],
    "page_chars": 19,
    "page_errors": 4,
    "image": "000104.png",
-   "latency_ms": 182.6407999615185
+   "latency_ms": 127.74779996834695
   },
   {
    "gt_lines": 1,
@@ -5413,13 +5699,14 @@
      "pred": null,
      "errors": 15,
      "is_vertical": false,
-     "size": 23
+     "size": 23,
+     "matched": false
     }
    ],
    "page_chars": 15,
    "page_errors": 4,
    "image": "000105.png",
-   "latency_ms": 190.28169999364763
+   "latency_ms": 120.3656000434421
   },
   {
    "gt_lines": 3,
@@ -5452,27 +5739,30 @@
      "pred": "おはカマ東テ。今日カいい委系で",
      "errors": 13,
      "is_vertical": true,
-     "size": 26
+     "size": 26,
+     "matched": true
     },
     {
      "gt": "この剣は伝説の鍛冶屋が打ったものだ。",
      "pred": "白の糸時仁話の�e界打つたものだ",
      "errors": 11,
      "is_vertical": true,
-     "size": 28
+     "size": 28,
+     "matched": true
     },
     {
      "gt": "あの日のことは今でも忘れられない。",
      "pred": "あの月少ア帰行も時地られ",
      "errors": 12,
      "is_vertical": true,
-     "size": 26
+     "size": 26,
+     "matched": true
     }
    ],
    "page_chars": 56,
    "page_errors": 36,
    "image": "000106.png",
-   "latency_ms": 221.13780002109706
+   "latency_ms": 142.84639997640625
   },
   {
    "gt_lines": 1,
@@ -5505,13 +5795,14 @@
      "pred": "敵の気配を感じる。気をつけて。",
      "errors": 0,
      "is_vertical": true,
-     "size": 35
+     "size": 35,
+     "matched": true
     }
    ],
    "page_chars": 15,
    "page_errors": 0,
    "image": "000107.png",
-   "latency_ms": 156.480300007388
+   "latency_ms": 132.24449998233467
   },
   {
    "gt_lines": 3,
@@ -5544,27 +5835,30 @@
      "pred": "遠くから鐘の音が聞こえてくる。",
      "errors": 0,
      "is_vertical": false,
-     "size": 20
+     "size": 20,
+     "matched": true
     },
     {
      "gt": "弱い者は淘汰される運命にある。",
      "pred": "弱い者は淘汰される運命にある。",
      "errors": 0,
      "is_vertical": false,
-     "size": 20
+     "size": 20,
+     "matched": true
     },
     {
      "gt": "いいえ",
      "pred": "いいえ",
      "errors": 0,
      "is_vertical": false,
-     "size": 18
+     "size": 18,
+     "matched": true
     }
    ],
    "page_chars": 33,
    "page_errors": 0,
    "image": "000108.png",
-   "latency_ms": 195.63269999343902
+   "latency_ms": 163.16409996943548
   },
   {
    "gt_lines": 2,
@@ -5597,20 +5891,22 @@
      "pred": "レベルが上がった!攻撃力が3上がった。",
      "errors": 0,
      "is_vertical": false,
-     "size": 36
+     "size": 36,
+     "matched": true
     },
     {
      "gt": "私の名前はアリス。よろしくね。",
      "pred": "私の名前はアリス。よろしくね。",
      "errors": 0,
      "is_vertical": false,
-     "size": 36
+     "size": 36,
+     "matched": true
     }
    ],
    "page_chars": 34,
    "page_errors": 0,
    "image": "000109.png",
-   "latency_ms": 142.7405999857001
+   "latency_ms": 155.91760003007948
   },
   {
    "gt_lines": 2,
@@ -5640,23 +5936,25 @@
    "lines": [
     {
      "gt": "冗談はさておき、本題に入ろう。",
-     "pred": "談換偵さておき、本題に入ろう。",
+     "pred": "八換付さておき、本題に入ろう。",
      "errors": 3,
      "is_vertical": false,
-     "size": 18
+     "size": 18,
+     "matched": true
     },
     {
      "gt": "仲間になりたそうにこちらを見ている。",
      "pred": "仲山になりたそうにこちらを見ている。",
      "errors": 1,
      "is_vertical": false,
-     "size": 18
+     "size": 18,
+     "matched": true
     }
    ],
    "page_chars": 33,
    "page_errors": 4,
    "image": "000110.png",
-   "latency_ms": 157.6655000098981
+   "latency_ms": 133.12680000672117
   },
   {
    "gt_lines": 2,
@@ -5689,20 +5987,22 @@
      "pred": "船は明日の正午に出港する予定です",
      "errors": 1,
      "is_vertical": true,
-     "size": 35
+     "size": 35,
+     "matched": true
     },
     {
      "gt": "私の名前はアリス。よろしくね。",
      "pred": "私の名前はアリフス。よろしくね。",
      "errors": 1,
      "is_vertical": true,
-     "size": 35
+     "size": 35,
+     "matched": true
     }
    ],
    "page_chars": 32,
    "page_errors": 2,
    "image": "000111.png",
-   "latency_ms": 175.7911999593489
+   "latency_ms": 154.24300002632663
   },
   {
    "gt_lines": 1,
@@ -5735,13 +6035,14 @@
      "pred": "宝箱を開けた!ポーションを手に入れた。",
      "errors": 0,
      "is_vertical": false,
-     "size": 15
+     "size": 15,
+     "matched": true
     }
    ],
    "page_chars": 19,
    "page_errors": 0,
    "image": "000112.png",
-   "latency_ms": 184.3354000011459
+   "latency_ms": 117.12700000498444
   },
   {
    "gt_lines": 1,
@@ -5774,13 +6075,14 @@
      "pred": "この村には昔から不思議な言い伝えがある。",
      "errors": 0,
      "is_vertical": false,
-     "size": 20
+     "size": 20,
+     "matched": true
     }
    ],
    "page_chars": 20,
    "page_errors": 0,
    "image": "000113.png",
-   "latency_ms": 169.67480001039803
+   "latency_ms": 112.77800000971183
   },
   {
    "gt_lines": 2,
@@ -5813,20 +6115,22 @@
      "pred": "宝箱を開けた!ポーションを手に入れた。",
      "errors": 0,
      "is_vertical": false,
-     "size": 39
+     "size": 39,
+     "matched": true
     },
     {
      "gt": "まさか、あなたが犯人だったなんて。",
      "pred": "まさか、あなたが犯人だったなんて。",
      "errors": 0,
      "is_vertical": false,
-     "size": 37
+     "size": 37,
+     "matched": true
     }
    ],
    "page_chars": 36,
    "page_errors": 0,
    "image": "000114.png",
-   "latency_ms": 186.62719998974353
+   "latency_ms": 138.69990000966936
   },
   {
    "gt_lines": 1,
@@ -5859,13 +6163,14 @@
      "pred": "この先は危険だ。準備はできているか?",
      "errors": 0,
      "is_vertical": true,
-     "size": 36
+     "size": 36,
+     "matched": true
     }
    ],
    "page_chars": 18,
    "page_errors": 0,
    "image": "000115.png",
-   "latency_ms": 127.76810000650585
+   "latency_ms": 134.14599996758625
   },
   {
    "gt_lines": 3,
@@ -5898,27 +6203,30 @@
      "pred": "扉には鍵がかかっている。",
      "errors": 0,
      "is_vertical": false,
-     "size": 36
+     "size": 36,
+     "matched": true
     },
     {
      "gt": "船は明日の正午に出港する予定です。",
      "pred": "船は明日の正午に出港する予定です。",
      "errors": 0,
      "is_vertical": false,
-     "size": 36
+     "size": 36,
+     "matched": true
     },
     {
      "gt": "宝箱を開けた!ポーションを手に入れた。",
      "pred": "宝箱を開けた!ポーションを手に入れた。",
      "errors": 0,
      "is_vertical": false,
-     "size": 36
+     "size": 36,
+     "matched": true
     }
    ],
    "page_chars": 48,
    "page_errors": 0,
    "image": "000116.png",
-   "latency_ms": 182.00850003631786
+   "latency_ms": 153.62389996880665
   },
   {
    "gt_lines": 3,
@@ -5951,27 +6259,30 @@
      "pred": "宿屋に泊まりますか?一泊50ゴールドです。",
      "errors": 0,
      "is_vertical": false,
-     "size": 38
+     "size": 38,
+     "matched": true
     },
     {
      "gt": "はい",
      "pred": "はい",
      "errors": 0,
      "is_vertical": false,
-     "size": 35
+     "size": 35,
+     "matched": true
     },
     {
      "gt": "「待って!まだ話は終わっていないわ」",
      "pred": "待って!まだ話は終わっていないわ」",
      "errors": 1,
      "is_vertical": false,
-     "size": 38
+     "size": 38,
+     "matched": true
     }
    ],
    "page_chars": 41,
    "page_errors": 1,
    "image": "000117.png",
-   "latency_ms": 175.73920002905652
+   "latency_ms": 161.22400003951043
   },
   {
    "gt_lines": 4,
@@ -5983,9 +6294,9 @@
    },
    "errors": {
     "h": 0,
-    "v": 3
+    "v": 4
    },
-   "exact": 2,
+   "exact": 1,
    "size_chars": {
     "small": 0,
     "medium": 0,
@@ -5994,44 +6305,48 @@
    "size_errors": {
     "small": 0,
     "medium": 0,
-    "large": 3
+    "large": 4
    },
    "orient_ok": 4,
    "fp_chars": 0,
    "lines": [
     {
      "gt": "明日の朝、駅の前で待ち合わせしよう。",
-     "pred": "明日の朝、駅の前で待ち合わせしよう。",
-     "errors": 0,
+     "pred": "明日の朝、訳の前で待ち合わせしよう。",
+     "errors": 1,
      "is_vertical": true,
-     "size": 26
+     "size": 26,
+     "matched": true
     },
     {
      "gt": "私たちは必ず生きて帰る。約束だ。",
      "pred": "私たちは必ず生きて帰る。金束だ。",
      "errors": 1,
      "is_vertical": true,
-     "size": 28
+     "size": 28,
+     "matched": true
     },
     {
      "gt": "おはようございます。今日もいい天気ですね。",
      "pred": "おはようございます、・今日もいい天気ですね。",
      "errors": 2,
      "is_vertical": true,
-     "size": 26
+     "size": 26,
+     "matched": true
     },
     {
      "gt": "レベルが上がった!攻撃力が3上がった。",
      "pred": "レベルが上がった!攻撃力が3上がった。",
      "errors": 0,
      "is_vertical": true,
-     "size": 28
+     "size": 28,
+     "matched": true
     }
    ],
    "page_chars": 74,
-   "page_errors": 3,
+   "page_errors": 4,
    "image": "000118.png",
-   "latency_ms": 201.80599996820092
+   "latency_ms": 186.58569996478036
   },
   {
    "gt_lines": 1,
@@ -6064,13 +6379,14 @@
      "pred": "いいえ",
      "errors": 0,
      "is_vertical": false,
-     "size": 29
+     "size": 29,
+     "matched": true
     }
    ],
    "page_chars": 3,
    "page_errors": 0,
    "image": "000119.png",
-   "latency_ms": 121.6668999986723
+   "latency_ms": 136.0520000453107
   },
   {
    "gt_lines": 1,
@@ -6103,13 +6419,14 @@
      "pred": "空が赤く染まり始めた。",
      "errors": 0,
      "is_vertical": false,
-     "size": 43
+     "size": 43,
+     "matched": true
     }
    ],
    "page_chars": 11,
    "page_errors": 0,
    "image": "000120.png",
-   "latency_ms": 109.35270000481978
+   "latency_ms": 113.87699999613687
   },
   {
    "gt_lines": 3,
@@ -6142,27 +6459,30 @@
      "pred": "その話、詳しく聞かせてくれないか",
      "errors": 1,
      "is_vertical": false,
-     "size": 30
+     "size": 30,
+     "matched": true
     },
     {
      "gt": "私たちは必ず生きて帰る。約束だ。",
      "pred": "私たちはふす生きて帰る。",
      "errors": 6,
      "is_vertical": false,
-     "size": 33
+     "size": 33,
+     "matched": true
     },
     {
      "gt": "宿屋に泊まりますか?一泊50ゴールドです。",
      "pred": "宿屋に泊まりますか?一泊50ゴームドです。",
      "errors": 1,
      "is_vertical": false,
-     "size": 30
+     "size": 30,
+     "matched": true
     }
    ],
    "page_chars": 54,
    "page_errors": 8,
    "image": "000121.png",
-   "latency_ms": 166.406599979382
+   "latency_ms": 147.67549996031448
   },
   {
    "gt_lines": 2,
@@ -6195,20 +6515,22 @@
      "pred": "おはようございます。今日もいい天気ですね。",
      "errors": 0,
      "is_vertical": false,
-     "size": 33
+     "size": 33,
+     "matched": true
     },
     {
      "gt": "明日の朝、駅の前で待ち合わせしよう。",
      "pred": "明日の朝、駅の前で待ち合わせしよう。",
      "errors": 0,
      "is_vertical": false,
-     "size": 33
+     "size": 33,
+     "matched": true
     }
    ],
    "page_chars": 39,
    "page_errors": 0,
    "image": "000122.png",
-   "latency_ms": 137.93169998098165
+   "latency_ms": 119.02449995977804
   },
   {
    "gt_lines": 1,
@@ -6238,16 +6560,17 @@
    "lines": [
     {
      "gt": "宝箱を開けた!ポションを手に入れた。",
-     "pred": "三額を評げたーボションを手に入れた",
+     "pred": "三額を開げたー『ボションを手に入れた",
      "errors": 7,
      "is_vertical": true,
-     "size": 20
+     "size": 20,
+     "matched": true
     }
    ],
    "page_chars": 18,
    "page_errors": 7,
    "image": "000123.png",
-   "latency_ms": 120.1766999438405
+   "latency_ms": 117.23450000863522
   },
   {
    "gt_lines": 3,
@@ -6280,27 +6603,30 @@
      "pred": "宿屋に泊まりますか?一泊50ゴールドです。",
      "errors": 0,
      "is_vertical": false,
-     "size": 19
+     "size": 19,
+     "matched": true
     },
     {
      "gt": "敵の気配を感じる。気をつけて。",
      "pred": "敵の気配を感じる。気をつけて。",
      "errors": 0,
      "is_vertical": false,
-     "size": 19
+     "size": 19,
+     "matched": true
     },
     {
      "gt": "宿屋に泊まりますか?一泊50ゴールドです。",
      "pred": "宿屋に泊まりますか?一泊50ゴールドです。",
      "errors": 0,
      "is_vertical": false,
-     "size": 19
+     "size": 19,
+     "matched": true
     }
    ],
    "page_chars": 57,
    "page_errors": 0,
    "image": "000124.png",
-   "latency_ms": 179.9542999942787
+   "latency_ms": 152.96010003658012
   },
   {
    "gt_lines": 3,
@@ -6333,27 +6659,30 @@
      "pred": "船は明日の正午に出港する予定です。",
      "errors": 0,
      "is_vertical": false,
-     "size": 14
+     "size": 14,
+     "matched": true
     },
     {
      "gt": "彼は傀儡に過ぎなかったのだ。",
      "pred": "彼は傀儡に過ぎなかったのだ。",
      "errors": 0,
      "is_vertical": false,
-     "size": 14
+     "size": 14,
+     "matched": true
     },
     {
      "gt": "雨が滂沱と降り注ぐ夜だった。",
      "pred": "雨が滂沱と降り注ぐ夜だった。",
      "errors": 0,
      "is_vertical": false,
-     "size": 14
+     "size": 14,
+     "matched": true
     }
    ],
    "page_chars": 45,
    "page_errors": 0,
    "image": "000125.png",
-   "latency_ms": 212.72470004623756
+   "latency_ms": 147.0213999855332
   },
   {
    "gt_lines": 4,
@@ -6386,34 +6715,38 @@
      "pred": "まさか、あなたが犯人だったなんて。",
      "errors": 0,
      "is_vertical": false,
-     "size": 32
+     "size": 32,
+     "matched": true
     },
     {
      "gt": "雨が滂沱と降り注ぐ夜だった。",
      "pred": "雨が滂沱と降り注ぐ夜だった。",
      "errors": 0,
      "is_vertical": false,
-     "size": 32
+     "size": 32,
+     "matched": true
     },
     {
      "gt": "冗談はさておき、本題に入ろう。",
      "pred": "冗談はさておき、本題に入ろう。",
      "errors": 0,
      "is_vertical": false,
-     "size": 32
+     "size": 32,
+     "matched": true
     },
     {
      "gt": "この剣は伝説の鍛冶屋が打ったものだ。",
      "pred": "この剣は伝説の鍛冶屋が打ったものだ。",
      "errors": 0,
      "is_vertical": false,
-     "size": 32
+     "size": 32,
+     "matched": true
     }
    ],
    "page_chars": 64,
    "page_errors": 0,
    "image": "000126.png",
-   "latency_ms": 217.03269996214658
+   "latency_ms": 166.4257000084035
   },
   {
    "gt_lines": 2,
@@ -6446,20 +6779,22 @@
      "pred": "この先は危険だ。準備はできているか?",
      "errors": 0,
      "is_vertical": true,
-     "size": 31
+     "size": 31,
+     "matched": true
     },
     {
      "gt": "その話、詳しく聞かせてくれないか。",
      "pred": "その話、詳しく間かせてくれないか。",
      "errors": 1,
      "is_vertical": true,
-     "size": 31
+     "size": 31,
+     "matched": true
     }
    ],
    "page_chars": 35,
    "page_errors": 1,
    "image": "000127.png",
-   "latency_ms": 172.8434000397101
+   "latency_ms": 145.91439999639988
   },
   {
    "gt_lines": 1,
@@ -6492,13 +6827,14 @@
      "pred": "まさか、あなたが犯人だったなんて。",
      "errors": 0,
      "is_vertical": false,
-     "size": 23
+     "size": 23,
+     "matched": true
     }
    ],
    "page_chars": 17,
    "page_errors": 0,
    "image": "000128.png",
-   "latency_ms": 139.38229996711016
+   "latency_ms": 119.11379999946803
   },
   {
    "gt_lines": 4,
@@ -6531,34 +6867,38 @@
      "pred": "彼は伝信に過ぎなかったのだ。",
      "errors": 2,
      "is_vertical": true,
-     "size": 22
+     "size": 22,
+     "matched": true
     },
     {
      "gt": "セブしますか?",
      "pred": "セプしますか?",
      "errors": 1,
      "is_vertical": true,
-     "size": 20
+     "size": 20,
+     "matched": true
     },
     {
      "gt": "この先は危険だ。準備はできているか?",
      "pred": "この先は危険だ。準備はできでいるか?",
      "errors": 1,
      "is_vertical": true,
-     "size": 22
+     "size": 22,
+     "matched": true
     },
     {
      "gt": "私の名前はアリス。よろしくね。",
      "pred": "私の名前はアリス。よろしくね。",
      "errors": 0,
      "is_vertical": true,
-     "size": 22
+     "size": 22,
+     "matched": true
     }
    ],
    "page_chars": 54,
    "page_errors": 4,
    "image": "000129.png",
-   "latency_ms": 187.93700000969693
+   "latency_ms": 148.96279998356476
   },
   {
    "gt_lines": 3,
@@ -6570,7 +6910,7 @@
    },
    "errors": {
     "h": 0,
-    "v": 3
+    "v": 2
    },
    "exact": 2,
    "size_chars": {
@@ -6581,7 +6921,7 @@
    "size_errors": {
     "small": 0,
     "medium": 0,
-    "large": 3
+    "large": 2
    },
    "orient_ok": 3,
    "fp_chars": 0,
@@ -6591,27 +6931,30 @@
      "pred": "おはようございます。今日もいい天気ですね。",
      "errors": 0,
      "is_vertical": true,
-     "size": 29
+     "size": 29,
+     "matched": true
     },
     {
      "gt": "弱い者は淘汰される運命にある。",
-     "pred": "騙い者は海読される運命にある。",
-     "errors": 3,
+     "pred": "弱い者は海読される運命にある。",
+     "errors": 2,
      "is_vertical": true,
-     "size": 29
+     "size": 29,
+     "matched": true
     },
     {
      "gt": "この先は危険だ。準備はできているか?",
      "pred": "この先は危険だ。準備はできているか?",
      "errors": 0,
      "is_vertical": true,
-     "size": 29
+     "size": 29,
+     "matched": true
     }
    ],
    "page_chars": 54,
-   "page_errors": 3,
+   "page_errors": 2,
    "image": "000130.png",
-   "latency_ms": 198.89170001260936
+   "latency_ms": 154.53209995757788
   },
   {
    "gt_lines": 4,
@@ -6644,34 +6987,38 @@
      "pred": "地図を確認してから出発しよう。",
      "errors": 0,
      "is_vertical": false,
-     "size": 45
+     "size": 45,
+     "matched": true
     },
     {
      "gt": "時間がない。急いで次の部屋へ向かおう。",
      "pred": "時間がない。急いで次の部屋へ向かおう。",
      "errors": 0,
      "is_vertical": false,
-     "size": 45
+     "size": 45,
+     "matched": true
     },
     {
      "gt": "敵の気配を感じる。気をつけて。",
      "pred": "敵の気配を感じる。気をつけて。",
      "errors": 0,
      "is_vertical": false,
-     "size": 44
+     "size": 44,
+     "matched": true
     },
     {
      "gt": "あの日のことは今でも忘れられない。",
      "pred": "あの日のことは今でも忘れられない。",
      "errors": 0,
      "is_vertical": false,
-     "size": 45
+     "size": 45,
+     "matched": true
     }
    ],
    "page_chars": 66,
    "page_errors": 0,
    "image": "000131.png",
-   "latency_ms": 194.79320000391454
+   "latency_ms": 188.78729996504262
   },
   {
    "gt_lines": 1,
@@ -6682,7 +7029,7 @@
     "v": 0
    },
    "errors": {
-    "h": 3,
+    "h": 5,
     "v": 0
    },
    "exact": 0,
@@ -6694,23 +7041,24 @@
    "size_errors": {
     "small": 0,
     "medium": 0,
-    "large": 3
+    "large": 5
    },
    "orient_ok": 1,
    "fp_chars": 0,
    "lines": [
     {
      "gt": "弱い者は淘汰される運命にある。",
-     "pred": "弱い雪仕淘汰される工命にある。",
-     "errors": 3,
+     "pred": "弱い骨偵資決される工命にある。",
+     "errors": 5,
      "is_vertical": false,
-     "size": 24
+     "size": 24,
+     "matched": true
     }
    ],
    "page_chars": 15,
-   "page_errors": 3,
+   "page_errors": 5,
    "image": "000132.png",
-   "latency_ms": 136.3932999665849
+   "latency_ms": 112.04239999642596
   },
   {
    "gt_lines": 3,
@@ -6722,7 +7070,7 @@
    },
    "errors": {
     "h": 0,
-    "v": 6
+    "v": 5
    },
    "exact": 0,
    "size_chars": {
@@ -6732,7 +7080,7 @@
    },
    "size_errors": {
     "small": 0,
-    "medium": 6,
+    "medium": 5,
     "large": 0
    },
    "orient_ok": 3,
@@ -6743,27 +7091,30 @@
      "pred": "空が赤く空まり始めた。",
      "errors": 1,
      "is_vertical": true,
-     "size": 23
+     "size": 23,
+     "matched": true
     },
     {
      "gt": "遠くから鐘の音が聞こえてくる。",
-     "pred": "遠くから量の音が聞こえてくる",
+     "pred": "遠くから筆の音が聞こえてくる",
      "errors": 2,
      "is_vertical": true,
-     "size": 23
+     "size": 23,
+     "matched": true
     },
     {
      "gt": "時間がない。急いで次の部屋へ向かおう。",
-     "pred": "時間がないっ急いで次の部屋人向かおう、",
-     "errors": 3,
+     "pred": "時間がないっ急いで次の部屋へ向かおう、",
+     "errors": 2,
      "is_vertical": true,
-     "size": 22
+     "size": 22,
+     "matched": true
     }
    ],
    "page_chars": 45,
-   "page_errors": 6,
+   "page_errors": 5,
    "image": "000133.png",
-   "latency_ms": 188.6421000235714
+   "latency_ms": 176.73760000616312
   },
   {
    "gt_lines": 4,
@@ -6796,34 +7147,38 @@
      "pred": "冗談はさておき、本題に入ろう。",
      "errors": 0,
      "is_vertical": false,
-     "size": 39
+     "size": 39,
+     "matched": true
     },
     {
      "gt": "この先は危険だ。準備はできているか?",
      "pred": "この先は危険だ。準備はできているか?",
      "errors": 0,
      "is_vertical": false,
-     "size": 40
+     "size": 40,
+     "matched": true
     },
     {
      "gt": "雨が滂沱と降り注ぐ夜だった。",
      "pred": "雨が滂沱と降り注ぐ夜だった。",
      "errors": 0,
      "is_vertical": false,
-     "size": 40
+     "size": 40,
+     "matched": true
     },
     {
      "gt": "遠くから鐘の音が聞こえてくる。",
      "pred": "遠くから鐘の音が聞こえてくる。",
      "errors": 0,
      "is_vertical": false,
-     "size": 40
+     "size": 40,
+     "matched": true
     }
    ],
    "page_chars": 62,
    "page_errors": 0,
    "image": "000134.png",
-   "latency_ms": 186.98509997921064
+   "latency_ms": 166.48549999808893
   },
   {
    "gt_lines": 4,
@@ -6856,34 +7211,38 @@
      "pred": "まさか、あなたが犯人だったなんて。",
      "errors": 0,
      "is_vertical": false,
-     "size": 37
+     "size": 37,
+     "matched": true
     },
     {
      "gt": "仲間になりたそうにこちらを見ている。",
      "pred": "仲間になりたそうにこちらを見ている。",
      "errors": 0,
      "is_vertical": false,
-     "size": 38
+     "size": 38,
+     "matched": true
     },
     {
      "gt": "仲間になりたそうにこちらを見ている。",
      "pred": "仲間になりたそうにこちらを見ている。",
      "errors": 0,
      "is_vertical": false,
-     "size": 38
+     "size": 38,
+     "matched": true
     },
     {
      "gt": "彼は傀儡に過ぎなかったのだ。",
      "pred": "彼は傀儡に過ぎなかったのだ。",
      "errors": 0,
      "is_vertical": false,
-     "size": 39
+     "size": 39,
+     "matched": true
     }
    ],
    "page_chars": 67,
    "page_errors": 0,
    "image": "000135.png",
-   "latency_ms": 250.2434000489302
+   "latency_ms": 184.89029997726902
   },
   {
    "gt_lines": 1,
@@ -6916,13 +7275,14 @@
      "pred": "あの日のことは今でも忘れられない。",
      "errors": 0,
      "is_vertical": false,
-     "size": 18
+     "size": 18,
+     "matched": true
     }
    ],
    "page_chars": 17,
    "page_errors": 0,
    "image": "000136.png",
-   "latency_ms": 152.2032999782823
+   "latency_ms": 118.07529994985089
   },
   {
    "gt_lines": 2,
@@ -6952,23 +7312,25 @@
    "lines": [
     {
      "gt": "彼は傀儡に過ぎなかったのだ。",
-     "pred": "彼は備田に過ぎなかったのだ。",
+     "pred": "彼は使備に過ぎなかったのだ。",
      "errors": 2,
      "is_vertical": true,
-     "size": 16
+     "size": 16,
+     "matched": true
     },
     {
      "gt": "この扉を開けるには三つの宝石が必要だ。",
      "pred": "この扉を開けるには三つの宝石が必要だ",
      "errors": 1,
      "is_vertical": true,
-     "size": 16
+     "size": 16,
+     "matched": true
     }
    ],
    "page_chars": 33,
    "page_errors": 3,
    "image": "000137.png",
-   "latency_ms": 171.01590003585443
+   "latency_ms": 143.22620001621544
   },
   {
    "gt_lines": 2,
@@ -7001,20 +7363,22 @@
      "pred": "セーブしますか?",
      "errors": 0,
      "is_vertical": false,
-     "size": 23
+     "size": 23,
+     "matched": true
     },
     {
      "gt": "雨が滂沱と降り注ぐ夜だった。",
      "pred": "雨が滂沱と降り注ぐ夜だった。",
      "errors": 0,
      "is_vertical": false,
-     "size": 24
+     "size": 24,
+     "matched": true
     }
    ],
    "page_chars": 22,
    "page_errors": 0,
    "image": "000138.png",
-   "latency_ms": 171.01519997231662
+   "latency_ms": 140.23840002482757
   },
   {
    "gt_lines": 4,
@@ -7047,34 +7411,38 @@
      "pred": "船は明日の正午に出港する予定です。",
      "errors": 0,
      "is_vertical": false,
-     "size": 34
+     "size": 34,
+     "matched": true
     },
     {
      "gt": "その話、詳しく聞かせてくれないか。",
      "pred": "その話、詳しく聞かせてくれないか。",
      "errors": 0,
      "is_vertical": false,
-     "size": 34
+     "size": 34,
+     "matched": true
     },
     {
      "gt": "勇者よ、よくぞここまで辿り着いた。",
      "pred": "勇者よ、よくぞここまで辿り着いた。",
      "errors": 0,
      "is_vertical": false,
-     "size": 34
+     "size": 34,
+     "matched": true
     },
     {
      "gt": "遠くから鐘の音が聞こえてくる。",
      "pred": "遠くから鐘の音が聞こえてくる。",
      "errors": 0,
      "is_vertical": false,
-     "size": 34
+     "size": 34,
+     "matched": true
     }
    ],
    "page_chars": 66,
    "page_errors": 0,
    "image": "000139.png",
-   "latency_ms": 223.05100003723055
+   "latency_ms": 188.20580001920462
   },
   {
    "gt_lines": 3,
@@ -7104,30 +7472,33 @@
    "lines": [
     {
      "gt": "扉には鍵がかかっている。",
-     "pred": "扉には建がかかって、いる。",
+     "pred": "扉にに鍵がかかって、いる。",
      "errors": 2,
      "is_vertical": true,
-     "size": 32
+     "size": 32,
+     "matched": true
     },
     {
      "gt": "冗談はさておき、本題に入ろう。",
-     "pred": "冗談はさておき、本週に入ろう。",
-     "errors": 1,
+     "pred": "冗談はさておき、本週に入ろう、",
+     "errors": 2,
      "is_vertical": true,
-     "size": 32
+     "size": 32,
+     "matched": true
     },
     {
      "gt": "雨が滂沱と降り注ぐ夜だった。",
-     "pred": "雨が湾たと路り注ぐ夜だった。",
-     "errors": 3,
+     "pred": "雨が湾ルと降り注ぐ夜だった。",
+     "errors": 2,
      "is_vertical": true,
-     "size": 32
+     "size": 32,
+     "matched": true
     }
    ],
    "page_chars": 41,
    "page_errors": 6,
    "image": "000140.png",
-   "latency_ms": 218.32410001661628
+   "latency_ms": 148.97830004338175
   },
   {
    "gt_lines": 2,
@@ -7139,9 +7510,9 @@
    },
    "errors": {
     "h": 0,
-    "v": 2
+    "v": 0
    },
-   "exact": 1,
+   "exact": 2,
    "size_chars": {
     "small": 0,
     "medium": 28,
@@ -7149,7 +7520,7 @@
    },
    "size_errors": {
     "small": 0,
-    "medium": 2,
+    "medium": 0,
     "large": 0
    },
    "orient_ok": 2,
@@ -7160,20 +7531,22 @@
      "pred": "誰かが呼んでいる気がする",
      "errors": 0,
      "is_vertical": true,
-     "size": 16
+     "size": 16,
+     "matched": true
     },
     {
      "gt": "新しいクエストが追加されました。",
-     "pred": "チしいクエストが追がされました。",
-     "errors": 2,
+     "pred": "新しいクエストが追加されました。",
+     "errors": 0,
      "is_vertical": true,
-     "size": 18
+     "size": 18,
+     "matched": true
     }
    ],
    "page_chars": 28,
-   "page_errors": 2,
+   "page_errors": 0,
    "image": "000141.png",
-   "latency_ms": 164.01439998298883
+   "latency_ms": 122.6297999965027
   },
   {
    "gt_lines": 1,
@@ -7206,13 +7579,14 @@
      "pred": "その指、洋しく聞かせてくれないか。",
      "errors": 2,
      "is_vertical": false,
-     "size": 24
+     "size": 24,
+     "matched": true
     }
    ],
    "page_chars": 17,
    "page_errors": 2,
    "image": "000142.png",
-   "latency_ms": 121.63519999012351
+   "latency_ms": 111.2868000054732
   },
   {
    "gt_lines": 1,
@@ -7245,13 +7619,14 @@
      "pred": "遠くから「の音が間こえてくる",
      "errors": 3,
      "is_vertical": true,
-     "size": 36
+     "size": 36,
+     "matched": true
     }
    ],
    "page_chars": 15,
    "page_errors": 3,
    "image": "000143.png",
-   "latency_ms": 147.39459997508675
+   "latency_ms": 128.9715999737382
   },
   {
    "gt_lines": 2,
@@ -7284,20 +7659,22 @@
      "pred": "弱い者は淘汰される運命にある。",
      "errors": 0,
      "is_vertical": false,
-     "size": 40
+     "size": 40,
+     "matched": true
     },
     {
      "gt": "冗談はさておき、本題に入ろう。",
      "pred": "冗談はさておき、本題に入ろう。",
      "errors": 0,
      "is_vertical": false,
-     "size": 38
+     "size": 38,
+     "matched": true
     }
    ],
    "page_chars": 30,
    "page_errors": 0,
    "image": "000144.png",
-   "latency_ms": 173.29460004111752
+   "latency_ms": 130.72339998325333
   },
   {
    "gt_lines": 4,
@@ -7330,34 +7707,38 @@
      "pred": "宿屋に泊まりますか?一泊50ゴールドです。",
      "errors": 0,
      "is_vertical": false,
-     "size": 42
+     "size": 42,
+     "matched": true
     },
     {
      "gt": "この村には昔から不思議な言い伝えがある。",
      "pred": "この村には昔から不思議な言い伝えがある。",
      "errors": 0,
      "is_vertical": false,
-     "size": 43
+     "size": 43,
+     "matched": true
     },
     {
      "gt": "体力が回復した。",
      "pred": "体力が回復した。",
      "errors": 0,
      "is_vertical": false,
-     "size": 43
+     "size": 43,
+     "matched": true
     },
     {
      "gt": "時間がない。急いで次の部屋へ向かおう。",
      "pred": "時間がない。急いで次の部屋へ向かおう。",
      "errors": 0,
      "is_vertical": false,
-     "size": 42
+     "size": 42,
+     "matched": true
     }
    ],
    "page_chars": 68,
    "page_errors": 0,
    "image": "000145.png",
-   "latency_ms": 212.23250002367422
+   "latency_ms": 159.012200019788
   },
   {
    "gt_lines": 3,
@@ -7369,7 +7750,7 @@
    },
    "errors": {
     "h": 0,
-    "v": 1
+    "v": 2
    },
    "exact": 2,
    "size_chars": {
@@ -7379,7 +7760,7 @@
    },
    "size_errors": {
     "small": 0,
-    "medium": 1,
+    "medium": 2,
     "large": 0
    },
    "orient_ok": 3,
@@ -7387,30 +7768,33 @@
    "lines": [
     {
      "gt": "魔王の城は北の山の向こうにあるらしい。",
-     "pred": "魔王の城は北の山の向こうにあるらしい",
-     "errors": 1,
+     "pred": "魔王の成は北の山の向こうにあるらしい",
+     "errors": 2,
      "is_vertical": true,
-     "size": 22
+     "size": 22,
+     "matched": true
     },
     {
      "gt": "冗談はさておき、本題に入ろう。",
      "pred": "冗談はさておき、本題に入ろう。",
      "errors": 0,
      "is_vertical": true,
-     "size": 22
+     "size": 22,
+     "matched": true
     },
     {
      "gt": "体力が回復した。",
      "pred": "体力が回復した。",
      "errors": 0,
      "is_vertical": true,
-     "size": 22
+     "size": 22,
+     "matched": true
     }
    ],
    "page_chars": 42,
-   "page_errors": 1,
+   "page_errors": 2,
    "image": "000146.png",
-   "latency_ms": 187.11250001797453
+   "latency_ms": 135.54689998272806
   },
   {
    "gt_lines": 3,
@@ -7421,10 +7805,10 @@
     "v": 0
    },
    "errors": {
-    "h": 3,
+    "h": 4,
     "v": 0
    },
-   "exact": 2,
+   "exact": 1,
    "size_chars": {
     "small": 0,
     "medium": 50,
@@ -7432,7 +7816,7 @@
    },
    "size_errors": {
     "small": 0,
-    "medium": 3,
+    "medium": 4,
     "large": 0
    },
    "orient_ok": 3,
@@ -7440,30 +7824,33 @@
    "lines": [
     {
      "gt": "まさか、あなたが犯人だったなんて。",
-     "pred": "まさか、あなたが犯人だったなんて。",
-     "errors": 0,
+     "pred": "まさか、あなたか犯人だったなんて。",
+     "errors": 1,
      "is_vertical": false,
-     "size": 18
+     "size": 18,
+     "matched": true
     },
     {
      "gt": "彼は傀儡に過ぎなかったのだ。",
      "pred": "彼は保に過きなかったのだ。",
      "errors": 3,
      "is_vertical": false,
-     "size": 20
+     "size": 20,
+     "matched": true
     },
     {
      "gt": "宝箱を開けた!ポーションを手に入れた。",
      "pred": "宝箱を開けた!ポーションを手に入れた。",
      "errors": 0,
      "is_vertical": false,
-     "size": 18
+     "size": 18,
+     "matched": true
     }
    ],
    "page_chars": 50,
-   "page_errors": 3,
+   "page_errors": 4,
    "image": "000147.png",
-   "latency_ms": 189.82420000247657
+   "latency_ms": 215.08399996673688
   },
   {
    "gt_lines": 1,
@@ -7496,13 +7883,14 @@
      "pred": "明日の朝、駅の前で待ち合わせしよう。",
      "errors": 0,
      "is_vertical": false,
-     "size": 22
+     "size": 22,
+     "matched": true
     }
    ],
    "page_chars": 18,
    "page_errors": 0,
    "image": "000148.png",
-   "latency_ms": 152.78400003444403
+   "latency_ms": 125.39449997711927
   },
   {
    "gt_lines": 2,
@@ -7535,20 +7923,22 @@
      "pred": "あの日のことは今でも忘れられない。",
      "errors": 0,
      "is_vertical": false,
-     "size": 39
+     "size": 39,
+     "matched": true
     },
     {
      "gt": "まさか、あなたが犯人だったなんて。",
      "pred": "まさか、あなたが犯人だったなんて。",
      "errors": 0,
      "is_vertical": false,
-     "size": 39
+     "size": 39,
+     "matched": true
     }
    ],
    "page_chars": 34,
    "page_errors": 0,
    "image": "000149.png",
-   "latency_ms": 166.18910001125187
+   "latency_ms": 152.8542999876663
   },
   {
    "gt_lines": 1,
@@ -7581,13 +7971,14 @@
      "pred": "レベルが上がった!攻撃力が3上がった。",
      "errors": 0,
      "is_vertical": false,
-     "size": 18
+     "size": 18,
+     "matched": true
     }
    ],
    "page_chars": 19,
    "page_errors": 0,
    "image": "000150.png",
-   "latency_ms": 143.2548000011593
+   "latency_ms": 114.18550001690164
   },
   {
    "gt_lines": 1,
@@ -7620,13 +8011,14 @@
      "pred": "この剣は伝説の楽仁屋が打ったものだ",
      "errors": 3,
      "is_vertical": true,
-     "size": 26
+     "size": 26,
+     "matched": true
     }
    ],
    "page_chars": 18,
    "page_errors": 3,
    "image": "000151.png",
-   "latency_ms": 154.37930001644418
+   "latency_ms": 145.8334000199102
   },
   {
    "gt_lines": 2,
@@ -7659,20 +8051,22 @@
      "pred": "勇者よ、よくぞここまで辿り着いた、",
      "errors": 1,
      "is_vertical": true,
-     "size": 36
+     "size": 36,
+     "matched": true
     },
     {
      "gt": "私たちは必ず生きて帰る。約束だ。",
      "pred": "私たちは必ず生きて帰る。約束だ。",
      "errors": 0,
      "is_vertical": true,
-     "size": 36
+     "size": 36,
+     "matched": true
     }
    ],
    "page_chars": 33,
    "page_errors": 1,
    "image": "000152.png",
-   "latency_ms": 159.93789996718988
+   "latency_ms": 140.78580000204965
   },
   {
    "gt_lines": 2,
@@ -7684,9 +8078,9 @@
    },
    "errors": {
     "h": 0,
-    "v": 2
+    "v": 1
    },
-   "exact": 0,
+   "exact": 1,
    "size_chars": {
     "small": 0,
     "medium": 0,
@@ -7695,30 +8089,32 @@
    "size_errors": {
     "small": 0,
     "medium": 0,
-    "large": 2
+    "large": 1
    },
    "orient_ok": 2,
    "fp_chars": 0,
    "lines": [
     {
      "gt": "おはようございます。今日もいい天気ですね。",
-     "pred": "おはようございますっ今日もいい天気ですね。",
-     "errors": 1,
+     "pred": "おはようございます。今日もいい天気ですね。",
+     "errors": 0,
      "is_vertical": true,
-     "size": 28
+     "size": 28,
+     "matched": true
     },
     {
      "gt": "仲間になりたそうにこちらを見ている。",
      "pred": "仲間になりたそうにこちらを見ている",
      "errors": 1,
      "is_vertical": true,
-     "size": 26
+     "size": 26,
+     "matched": true
     }
    ],
    "page_chars": 39,
-   "page_errors": 2,
+   "page_errors": 1,
    "image": "000153.png",
-   "latency_ms": 147.2279000445269
+   "latency_ms": 140.7356999698095
   },
   {
    "gt_lines": 4,
@@ -7751,34 +8147,38 @@
      "pred": "その話、詳しく聞かせてくれないか。",
      "errors": 0,
      "is_vertical": false,
-     "size": 48
+     "size": 48,
+     "matched": true
     },
     {
      "gt": "冗談はさておき、本題に入ろう。",
      "pred": "冗談はさておき、本題に入ろう。",
      "errors": 0,
      "is_vertical": false,
-     "size": 47
+     "size": 47,
+     "matched": true
     },
     {
      "gt": "図書館で古い日記を見つけた。",
      "pred": "図書館で古い日記を見つけた。",
      "errors": 0,
      "is_vertical": false,
-     "size": 48
+     "size": 48,
+     "matched": true
     },
     {
      "gt": "扉には鍵がかかっている。",
      "pred": "扉には鍵がかかっている。",
      "errors": 0,
      "is_vertical": false,
-     "size": 48
+     "size": 48,
+     "matched": true
     }
    ],
    "page_chars": 58,
    "page_errors": 0,
    "image": "000154.png",
-   "latency_ms": 166.35029995813966
+   "latency_ms": 155.25479998905212
   },
   {
    "gt_lines": 3,
@@ -7811,27 +8211,30 @@
      "pred": "船は明日の正午に出港する予定です。",
      "errors": 0,
      "is_vertical": false,
-     "size": 43
+     "size": 43,
+     "matched": true
     },
     {
      "gt": "宿屋に泊まりますか?一泊50ゴールドです。",
      "pred": "宿屋に泊まりますか?一泊50ゴールドです。",
      "errors": 0,
      "is_vertical": false,
-     "size": 42
+     "size": 42,
+     "matched": true
     },
     {
      "gt": "空が赤く染まり始めた。",
      "pred": "空が赤く染まり始めた。",
      "errors": 0,
      "is_vertical": false,
-     "size": 43
+     "size": 43,
+     "matched": true
     }
    ],
    "page_chars": 49,
    "page_errors": 0,
    "image": "000155.png",
-   "latency_ms": 151.20579994982108
+   "latency_ms": 158.30840001581237
   },
   {
    "gt_lines": 1,
@@ -7864,13 +8267,14 @@
      "pred": "冗談はさておき、本題に入ろう。",
      "errors": 0,
      "is_vertical": false,
-     "size": 38
+     "size": 38,
+     "matched": true
     }
    ],
    "page_chars": 15,
    "page_errors": 0,
    "image": "000156.png",
-   "latency_ms": 150.71089996490628
+   "latency_ms": 114.83069998212159
   },
   {
    "gt_lines": 4,
@@ -7903,34 +8307,38 @@
      "pred": "雨が泊と降り注ぐ夜だった。",
      "errors": 2,
      "is_vertical": true,
-     "size": 35
+     "size": 35,
+     "matched": true
     },
     {
      "gt": "扉には鍵がかかっている。",
      "pred": "扉には鍵がかかっている。",
      "errors": 0,
      "is_vertical": true,
-     "size": 35
+     "size": 35,
+     "matched": true
     },
     {
      "gt": "雨が滂沱と降り注ぐ夜だった。",
      "pred": "雨が済泊と降り注ぐ夜だった。",
      "errors": 2,
      "is_vertical": true,
-     "size": 35
+     "size": 35,
+     "matched": true
     },
     {
      "gt": "雨が滂沱と降り注ぐ夜だった。",
      "pred": "雨が泊と降り注ぐ夜だった。",
      "errors": 2,
      "is_vertical": true,
-     "size": 35
+     "size": 35,
+     "matched": true
     }
    ],
    "page_chars": 54,
    "page_errors": 6,
    "image": "000157.png",
-   "latency_ms": 216.08639997430146
+   "latency_ms": 165.65519996220246
   },
   {
    "gt_lines": 3,
@@ -7963,27 +8371,30 @@
      "pred": "魔王の城は北の山の向こうにあるらしい。",
      "errors": 0,
      "is_vertical": false,
-     "size": 42
+     "size": 42,
+     "matched": true
     },
     {
      "gt": "所持金が足りません。",
      "pred": "所持金が足りません。",
      "errors": 0,
      "is_vertical": false,
-     "size": 42
+     "size": 42,
+     "matched": true
     },
     {
      "gt": "地図を確認してから出発しよう。",
      "pred": "地図を確認してから出発しよう。",
      "errors": 0,
      "is_vertical": false,
-     "size": 42
+     "size": 42,
+     "matched": true
     }
    ],
    "page_chars": 44,
    "page_errors": 0,
    "image": "000158.png",
-   "latency_ms": 197.70079996669665
+   "latency_ms": 145.3851999831386
   },
   {
    "gt_lines": 2,
@@ -8016,20 +8427,22 @@
      "pred": "レベルが上がった!攻雪力が3上がった。",
      "errors": 1,
      "is_vertical": true,
-     "size": 35
+     "size": 35,
+     "matched": true
     },
     {
      "gt": "その話、詳しく聞かせてくれないか。",
      "pred": "その話、詳しく間かせてくれないか。",
      "errors": 1,
      "is_vertical": true,
-     "size": 35
+     "size": 35,
+     "matched": true
     }
    ],
    "page_chars": 36,
    "page_errors": 2,
    "image": "000159.png",
-   "latency_ms": 175.6972000002861
+   "latency_ms": 146.39700000407174
   },
   {
    "gt_lines": 1,
@@ -8062,13 +8475,14 @@
      "pred": "勇者よ、よくぞここまで辿り着いた。",
      "errors": 0,
      "is_vertical": false,
-     "size": 39
+     "size": 39,
+     "matched": true
     }
    ],
    "page_chars": 17,
    "page_errors": 0,
    "image": "000160.png",
-   "latency_ms": 147.3615999566391
+   "latency_ms": 104.18289998779073
   },
   {
    "gt_lines": 4,
@@ -8101,34 +8515,38 @@
      "pred": "この先は危険だ。準備はできているか?",
      "errors": 0,
      "is_vertical": false,
-     "size": 39
+     "size": 39,
+     "matched": true
     },
     {
      "gt": "遠くから鐘の音が聞こえてくる。",
      "pred": "遠くから鐘の音が聞こえてくる。",
      "errors": 0,
      "is_vertical": false,
-     "size": 39
+     "size": 39,
+     "matched": true
     },
     {
      "gt": "この村には昔から不思議な言い伝えがある。",
      "pred": "この村には昔から不思議な言い伝えがある。",
      "errors": 0,
      "is_vertical": false,
-     "size": 39
+     "size": 39,
+     "matched": true
     },
     {
      "gt": "いいえ",
      "pred": "いいえ",
      "errors": 0,
      "is_vertical": false,
-     "size": 36
+     "size": 36,
+     "matched": true
     }
    ],
    "page_chars": 56,
    "page_errors": 0,
    "image": "000161.png",
-   "latency_ms": 245.69680000422522
+   "latency_ms": 153.37899996666238
   },
   {
    "gt_lines": 1,
@@ -8161,13 +8579,14 @@
      "pred": "敵の気配を感じる。気をつけて。",
      "errors": 0,
      "is_vertical": false,
-     "size": 35
+     "size": 35,
+     "matched": true
     }
    ],
    "page_chars": 15,
    "page_errors": 0,
    "image": "000162.png",
-   "latency_ms": 151.80079999845475
+   "latency_ms": 111.55129998223856
   },
   {
    "gt_lines": 4,
@@ -8179,9 +8598,9 @@
    },
    "errors": {
     "h": 0,
-    "v": 5
+    "v": 3
    },
-   "exact": 1,
+   "exact": 2,
    "size_chars": {
     "small": 0,
     "medium": 67,
@@ -8189,7 +8608,7 @@
    },
    "size_errors": {
     "small": 0,
-    "medium": 5,
+    "medium": 3,
     "large": 0
    },
    "orient_ok": 4,
@@ -8197,37 +8616,41 @@
    "lines": [
     {
      "gt": "明日の朝、駅の前で待ち合わせしよう。",
-     "pred": "明日の我、訳の前で待ち合わせしよう。",
-     "errors": 2,
+     "pred": "明日の朝、訳の前で待ち合わせしよう。",
+     "errors": 1,
      "is_vertical": true,
-     "size": 20
+     "size": 20,
+     "matched": true
     },
     {
      "gt": "誰かが呼んでいる気がする",
-     "pred": "誰かか呼んでいる気がする",
-     "errors": 1,
+     "pred": "誰かか呼んでいる気かする",
+     "errors": 2,
      "is_vertical": true,
-     "size": 20
+     "size": 20,
+     "matched": true
     },
     {
      "gt": "この村には昔から不思議な言い伝えがある。",
-     "pred": "このには吉から不思議な言い伝えがある。",
-     "errors": 2,
+     "pred": "この村には昔から不思議な言い伝えがある。",
+     "errors": 0,
      "is_vertical": true,
-     "size": 20
+     "size": 20,
+     "matched": true
     },
     {
      "gt": "その話、詳しく聞かせてくれないか。",
      "pred": "その話、詳しく聞かせてくれないか。",
      "errors": 0,
      "is_vertical": true,
-     "size": 20
+     "size": 20,
+     "matched": true
     }
    ],
    "page_chars": 67,
-   "page_errors": 5,
+   "page_errors": 3,
    "image": "000163.png",
-   "latency_ms": 235.2565000182949
+   "latency_ms": 206.10369998030365
   },
   {
    "gt_lines": 1,
@@ -8239,7 +8662,7 @@
    },
    "errors": {
     "h": 0,
-    "v": 4
+    "v": 3
    },
    "exact": 0,
    "size_chars": {
@@ -8249,7 +8672,7 @@
    },
    "size_errors": {
     "small": 0,
-    "medium": 4,
+    "medium": 3,
     "large": 0
    },
    "orient_ok": 1,
@@ -8257,16 +8680,17 @@
    "lines": [
     {
      "gt": "宝箱を開けた!ポションを手に入れた。",
-     "pred": "宝指を開たーポションを手に入れた",
-     "errors": 4,
+     "pred": "宝箱を開たーポションを手に入れた",
+     "errors": 3,
      "is_vertical": true,
-     "size": 22
+     "size": 22,
+     "matched": true
     }
    ],
    "page_chars": 18,
-   "page_errors": 4,
+   "page_errors": 3,
    "image": "000164.png",
-   "latency_ms": 140.58489998569712
+   "latency_ms": 114.27499999990687
   },
   {
    "gt_lines": 1,
@@ -8299,13 +8723,14 @@
      "pred": "この村には昔から不思議な言い伝えがある。",
      "errors": 0,
      "is_vertical": false,
-     "size": 25
+     "size": 25,
+     "matched": true
     }
    ],
    "page_chars": 20,
    "page_errors": 0,
    "image": "000165.png",
-   "latency_ms": 150.72939998935908
+   "latency_ms": 102.51599998446181
   },
   {
    "gt_lines": 1,
@@ -8338,13 +8763,14 @@
      "pred": "宝箱を開けた!ポーションを手に入れた。",
      "errors": 0,
      "is_vertical": false,
-     "size": 20
+     "size": 20,
+     "matched": true
     }
    ],
    "page_chars": 19,
    "page_errors": 0,
    "image": "000166.png",
-   "latency_ms": 147.36709999851882
+   "latency_ms": 109.13230001460761
   },
   {
    "gt_lines": 4,
@@ -8377,34 +8803,38 @@
      "pred": "レベルが上がった!攻撃力が3上がった。",
      "errors": 0,
      "is_vertical": false,
-     "size": 26
+     "size": 26,
+     "matched": true
     },
     {
      "gt": "その話、詳しく聞かせてくれないか。",
      "pred": "その話、詳しく聞かせてくれないか。",
      "errors": 0,
      "is_vertical": false,
-     "size": 26
+     "size": 26,
+     "matched": true
     },
     {
      "gt": "船は明日の正午に出港する予定です。",
      "pred": "船は明日の正午に出港する予定です。",
      "errors": 0,
      "is_vertical": false,
-     "size": 26
+     "size": 26,
+     "matched": true
     },
     {
      "gt": "宿屋に泊まりますか?一泊50ゴールドです。",
      "pred": "宿屋に泊まりますか?一泊50ゴールドです。",
      "errors": 0,
      "is_vertical": false,
-     "size": 26
+     "size": 26,
+     "matched": true
     }
    ],
    "page_chars": 74,
    "page_errors": 0,
    "image": "000167.png",
-   "latency_ms": 200.6126999622211
+   "latency_ms": 183.21930000092834
   },
   {
    "gt_lines": 4,
@@ -8437,34 +8867,38 @@
      "pred": "あの日のことは今でも忘れられない。",
      "errors": 0,
      "is_vertical": false,
-     "size": 22
+     "size": 22,
+     "matched": true
     },
     {
      "gt": "まさか、あなたが犯人だったなんて。",
      "pred": "まさか、あなたが犯人だったなんて。",
      "errors": 0,
      "is_vertical": false,
-     "size": 22
+     "size": 22,
+     "matched": true
     },
     {
      "gt": "冗談はさておき、本題に入ろう。",
      "pred": "冗談はさておき、本題に入ろう。",
      "errors": 0,
      "is_vertical": false,
-     "size": 22
+     "size": 22,
+     "matched": true
     },
     {
      "gt": "弱い者は淘汰される運命にある。",
      "pred": "弱い者は淘汰される運命にある。",
      "errors": 0,
      "is_vertical": false,
-     "size": 22
+     "size": 22,
+     "matched": true
     }
    ],
    "page_chars": 64,
    "page_errors": 0,
    "image": "000168.png",
-   "latency_ms": 216.87869995366782
+   "latency_ms": 150.77409998048097
   },
   {
    "gt_lines": 2,
@@ -8497,20 +8931,22 @@
      "pred": "宿屋に泊まりますか?一泊50ゴールドです。",
      "errors": 0,
      "is_vertical": false,
-     "size": 33
+     "size": 33,
+     "matched": true
     },
     {
      "gt": "その話、詳しく聞かせてくれないか。",
      "pred": "その話、詳しく聞かせてくれないか。",
      "errors": 0,
      "is_vertical": false,
-     "size": 31
+     "size": 31,
+     "matched": true
     }
    ],
    "page_chars": 38,
    "page_errors": 0,
    "image": "000169.png",
-   "latency_ms": 175.02970003988594
+   "latency_ms": 137.79200002318248
   },
   {
    "gt_lines": 1,
@@ -8543,13 +8979,14 @@
      "pred": "ねえ、本当にそれでいいの",
      "errors": 1,
      "is_vertical": true,
-     "size": 45
+     "size": 45,
+     "matched": true
     }
    ],
    "page_chars": 13,
    "page_errors": 1,
    "image": "000170.png",
-   "latency_ms": 141.77409996045753
+   "latency_ms": 115.01910001970828
   },
   {
    "gt_lines": 4,
@@ -8582,34 +9019,38 @@
      "pred": "者は淘汰される運命にある。",
      "errors": 2,
      "is_vertical": false,
-     "size": 33
+     "size": 33,
+     "matched": true
     },
     {
      "gt": "おはようございます。今日もいい天気ですね。",
      "pred": "おにょうございます。今日もいい天気ですね",
      "errors": 3,
      "is_vertical": false,
-     "size": 36
+     "size": 36,
+     "matched": true
     },
     {
      "gt": "時間がない。急いで次の部屋へ向かおう。",
      "pred": "時間がない。急いで次の部屋へ向かおう。",
      "errors": 0,
      "is_vertical": false,
-     "size": 33
+     "size": 33,
+     "matched": true
     },
     {
      "gt": "仲間になりたそうにこちらを見ている。",
      "pred": "仲間になりてそうにこららを見ている。",
      "errors": 2,
      "is_vertical": false,
-     "size": 33
+     "size": 33,
+     "matched": true
     }
    ],
    "page_chars": 73,
    "page_errors": 7,
    "image": "000171.png",
-   "latency_ms": 174.40409999107942
+   "latency_ms": 179.302699980326
   },
   {
    "gt_lines": 1,
@@ -8642,13 +9083,14 @@
      "pred": "凶書館で台い日記を見つー",
      "errors": 5,
      "is_vertical": true,
-     "size": 32
+     "size": 32,
+     "matched": true
     }
    ],
    "page_chars": 14,
    "page_errors": 5,
    "image": "000172.png",
-   "latency_ms": 110.78260000795126
+   "latency_ms": 108.44630002975464
   },
   {
    "gt_lines": 4,
@@ -8660,9 +9102,9 @@
    },
    "errors": {
     "h": 0,
-    "v": 4
+    "v": 3
    },
-   "exact": 1,
+   "exact": 2,
    "size_chars": {
     "small": 0,
     "medium": 0,
@@ -8671,7 +9113,7 @@
    "size_errors": {
     "small": 0,
     "medium": 0,
-    "large": 4
+    "large": 3
    },
    "orient_ok": 4,
    "fp_chars": 0,
@@ -8681,34 +9123,38 @@
      "pred": "遠くから館の音が聞こえてくる",
      "errors": 2,
      "is_vertical": true,
-     "size": 33
+     "size": 33,
+     "matched": true
     },
     {
      "gt": "魔王の城は北の山の向こうにあるらしい。",
-     "pred": "王の城は北の山の向こうにあるらしい。",
-     "errors": 1,
+     "pred": "魔王の城は北の山の向こうにあるらしい。",
+     "errors": 0,
      "is_vertical": true,
-     "size": 33
+     "size": 33,
+     "matched": true
     },
     {
      "gt": "地図を確認してから出発しよう。",
      "pred": "地図を確認してから出発しよう。",
      "errors": 0,
      "is_vertical": true,
-     "size": 33
+     "size": 33,
+     "matched": true
     },
     {
      "gt": "私の名前はアリス。よろしくね。",
      "pred": "私の名前はアリス。よろしくね",
      "errors": 1,
      "is_vertical": true,
-     "size": 32
+     "size": 32,
+     "matched": true
     }
    ],
    "page_chars": 64,
-   "page_errors": 4,
+   "page_errors": 3,
    "image": "000173.png",
-   "latency_ms": 170.2573000220582
+   "latency_ms": 163.10230002272874
   },
   {
    "gt_lines": 4,
@@ -8738,37 +9184,41 @@
    "lines": [
     {
      "gt": "時間がない。急いで次の部屋へ向かおう。",
-     "pred": "、がない、愛いて欠の餓屋へ〕かおう",
-     "errors": 9,
+     "pred": "、がない、愛いて欠の餓屋へ向かおう",
+     "errors": 8,
      "is_vertical": false,
-     "size": 27
+     "size": 27,
+     "matched": true
     },
     {
      "gt": "この剣は伝説の鍛冶屋が打ったものだ。",
-     "pred": "この割信峠の謄光屋が打ったものだ",
+     "pred": "この割信峠の屋が打ったものだ",
      "errors": 7,
      "is_vertical": false,
-     "size": 27
+     "size": 27,
+     "matched": true
     },
     {
      "gt": "はい",
      "pred": "けい",
      "errors": 1,
      "is_vertical": false,
-     "size": 21
+     "size": 21,
+     "matched": true
     },
     {
      "gt": "アイテム装備魔法ステータス設定",
-     "pred": "アイテム、表価買持ステータス設定",
-     "errors": 5,
+     "pred": "アイテム、表員買持ステータス上定",
+     "errors": 6,
      "is_vertical": false,
-     "size": 27
+     "size": 27,
+     "matched": true
     }
    ],
    "page_chars": 54,
    "page_errors": 22,
    "image": "000174.png",
-   "latency_ms": 184.58239996107295
+   "latency_ms": 177.9446000000462
   },
   {
    "gt_lines": 4,
@@ -8801,34 +9251,38 @@
      "pred": "誰かが呼んでいる気がする......",
      "errors": 0,
      "is_vertical": false,
-     "size": 14
+     "size": 14,
+     "matched": true
     },
     {
      "gt": "「待って!まだ話は終わっていないわ」",
      "pred": "「って!まだ話は終わっていないわ」",
      "errors": 1,
      "is_vertical": false,
-     "size": 13
+     "size": 13,
+     "matched": true
     },
     {
      "gt": "新しいクエストが追加されました。",
      "pred": "新しいクエストが追加されました。",
      "errors": 0,
      "is_vertical": false,
-     "size": 14
+     "size": 14,
+     "matched": true
     },
     {
      "gt": "弱い者は淘汰される運命にある。",
      "pred": "弱い者は淘汰される運命にある。",
      "errors": 0,
      "is_vertical": false,
-     "size": 13
+     "size": 13,
+     "matched": true
     }
    ],
    "page_chars": 67,
    "page_errors": 1,
    "image": "000175.png",
-   "latency_ms": 186.27740000374615
+   "latency_ms": 178.98070003138855
   },
   {
    "gt_lines": 4,
@@ -8861,34 +9315,38 @@
      "pred": "あの日のことは今でも忘れられない。",
      "errors": 0,
      "is_vertical": true,
-     "size": 32
+     "size": 32,
+     "matched": true
     },
     {
      "gt": "空が赤く染まり始めた。",
      "pred": "空が赤く染まり始めた。",
      "errors": 0,
      "is_vertical": true,
-     "size": 34
+     "size": 34,
+     "matched": true
     },
     {
      "gt": "体力が回復した。",
      "pred": "体力が回復した。",
      "errors": 0,
      "is_vertical": true,
-     "size": 34
+     "size": 34,
+     "matched": true
     },
     {
      "gt": "勇者よ、よくぞここまで辿り着いた。",
      "pred": "勇者よ、よくぞここまで辿り着いた。",
      "errors": 0,
      "is_vertical": true,
-     "size": 34
+     "size": 34,
+     "matched": true
     }
    ],
    "page_chars": 53,
    "page_errors": 0,
    "image": "000176.png",
-   "latency_ms": 174.54079998424277
+   "latency_ms": 155.87299998151138
   },
   {
    "gt_lines": 1,
@@ -8921,13 +9379,14 @@
      "pred": "はい",
      "errors": 0,
      "is_vertical": false,
-     "size": 33
+     "size": 33,
+     "matched": true
     }
    ],
    "page_chars": 2,
    "page_errors": 0,
    "image": "000177.png",
-   "latency_ms": 129.04749996960163
+   "latency_ms": 136.75549998879433
   },
   {
    "gt_lines": 2,
@@ -8939,7 +9398,7 @@
    },
    "errors": {
     "h": 0,
-    "v": 6
+    "v": 5
    },
    "exact": 0,
    "size_chars": {
@@ -8950,30 +9409,32 @@
    "size_errors": {
     "small": 0,
     "medium": 0,
-    "large": 6
+    "large": 5
    },
    "orient_ok": 2,
    "fp_chars": 0,
    "lines": [
     {
      "gt": "宿屋に泊まりますか?一泊50ゴルドです。",
-     "pred": "宿屋に泊まりますか?一一泊5〇ゴルドです、",
+     "pred": "宿屋に泊まりますか?一一泊5のゴルドです",
      "errors": 3,
      "is_vertical": true,
-     "size": 32
+     "size": 32,
+     "matched": true
     },
     {
      "gt": "船は明日の正午に出港する予定です。",
-     "pred": "船は明日の正年に出港する予、定です",
-     "errors": 3,
+     "pred": "船は明日の正年に出港する予定です",
+     "errors": 2,
      "is_vertical": true,
-     "size": 32
+     "size": 32,
+     "matched": true
     }
    ],
    "page_chars": 37,
-   "page_errors": 6,
+   "page_errors": 5,
    "image": "000178.png",
-   "latency_ms": 154.70800001639873
+   "latency_ms": 172.65949997818097
   },
   {
    "gt_lines": 2,
@@ -9006,20 +9467,22 @@
      "pred": "船は明日の正午に出港する予定です。",
      "errors": 0,
      "is_vertical": false,
-     "size": 39
+     "size": 39,
+     "matched": true
     },
     {
      "gt": "おはようございます。今日もいい天気ですね。",
      "pred": "おはようございます。今日もいい天気ですね。",
      "errors": 0,
      "is_vertical": false,
-     "size": 39
+     "size": 39,
+     "matched": true
     }
    ],
    "page_chars": 38,
    "page_errors": 0,
    "image": "000179.png",
-   "latency_ms": 134.12899995455518
+   "latency_ms": 160.94959998736158
   },
   {
    "gt_lines": 2,
@@ -9052,20 +9515,22 @@
      "pred": "あの日のことは今でも忘れられない。",
      "errors": 0,
      "is_vertical": false,
-     "size": 18
+     "size": 18,
+     "matched": true
     },
     {
      "gt": "空が赤く染まり始めた。",
      "pred": "空が赤く染まり始めた。",
      "errors": 0,
      "is_vertical": false,
-     "size": 18
+     "size": 18,
+     "matched": true
     }
    ],
    "page_chars": 28,
    "page_errors": 0,
    "image": "000180.png",
-   "latency_ms": 153.29369995743036
+   "latency_ms": 153.85619999142364
   },
   {
    "gt_lines": 4,
@@ -9077,7 +9542,7 @@
    },
    "errors": {
     "h": 0,
-    "v": 3
+    "v": 5
    },
    "exact": 1,
    "size_chars": {
@@ -9088,7 +9553,7 @@
    "size_errors": {
     "small": 0,
     "medium": 0,
-    "large": 3
+    "large": 5
    },
    "orient_ok": 4,
    "fp_chars": 0,
@@ -9098,34 +9563,38 @@
      "pred": "私の名前はアリス。よろしくね。",
      "errors": 0,
      "is_vertical": true,
-     "size": 26
+     "size": 26,
+     "matched": true
     },
     {
      "gt": "勇者よ、よくぞここまで辿り着いた。",
-     "pred": "勇者よ、よくぞここまで辿り着いた",
-     "errors": 1,
+     "pred": "勇者よ、よくぞこ」こまで辿り着いた",
+     "errors": 2,
      "is_vertical": true,
-     "size": 26
+     "size": 26,
+     "matched": true
     },
     {
      "gt": "私の名前はアリス。よろしくね。",
-     "pred": "私の名前はアリス。・よろしくね。",
+     "pred": "私の名前はアリス。、よろしくね。",
      "errors": 1,
      "is_vertical": true,
-     "size": 26
+     "size": 26,
+     "matched": true
     },
     {
      "gt": "ふふっ、驚いた顔をしているわね。",
-     "pred": "ふふつ、驚いた顔をしているわね。",
-     "errors": 1,
+     "pred": "ふぶつ、驚いた顔をしているわね。",
+     "errors": 2,
      "is_vertical": true,
-     "size": 26
+     "size": 26,
+     "matched": true
     }
    ],
    "page_chars": 63,
-   "page_errors": 3,
+   "page_errors": 5,
    "image": "000181.png",
-   "latency_ms": 190.5916000250727
+   "latency_ms": 193.45489999977872
   },
   {
    "gt_lines": 3,
@@ -9158,27 +9627,30 @@
      "pred": null,
      "errors": 16,
      "is_vertical": false,
-     "size": 44
+     "size": 44,
+     "matched": false
     },
     {
      "gt": "私の名前はアリス。よろしくね。",
      "pred": "私の名前はアリス。よろしくね・",
      "errors": 1,
      "is_vertical": false,
-     "size": 43
+     "size": 43,
+     "matched": true
     },
     {
      "gt": "ねえ、本当にそれでいいの?",
      "pred": "ねえ、本当にそれでいいの",
      "errors": 1,
      "is_vertical": false,
-     "size": 41
+     "size": 41,
+     "matched": true
     }
    ],
    "page_chars": 44,
    "page_errors": 11,
    "image": "000182.png",
-   "latency_ms": 144.4300999864936
+   "latency_ms": 171.69379995903
   },
   {
    "gt_lines": 1,
@@ -9211,13 +9683,14 @@
      "pred": "誰かが呼んでいる気がする......",
      "errors": 0,
      "is_vertical": false,
-     "size": 30
+     "size": 30,
+     "matched": true
     }
    ],
    "page_chars": 18,
    "page_errors": 0,
    "image": "000183.png",
-   "latency_ms": 121.82509998092428
+   "latency_ms": 113.14700002549216
   },
   {
    "gt_lines": 1,
@@ -9250,13 +9723,14 @@
      "pred": "時間がない。急いで次の部屋へ向かおう。",
      "errors": 0,
      "is_vertical": false,
-     "size": 21
+     "size": 21,
+     "matched": true
     }
    ],
    "page_chars": 19,
    "page_errors": 0,
    "image": "000184.png",
-   "latency_ms": 126.06709997635335
+   "latency_ms": 116.0832000314258
   },
   {
    "gt_lines": 1,
@@ -9289,13 +9763,14 @@
      "pred": "ねえ、本当にそれでいいの?",
      "errors": 0,
      "is_vertical": false,
-     "size": 41
+     "size": 41,
+     "matched": true
     }
    ],
    "page_chars": 13,
    "page_errors": 0,
    "image": "000185.png",
-   "latency_ms": 131.57480000518262
+   "latency_ms": 110.24720000568777
   },
   {
    "gt_lines": 4,
@@ -9307,9 +9782,9 @@
    },
    "errors": {
     "h": 0,
-    "v": 4
+    "v": 5
    },
-   "exact": 1,
+   "exact": 0,
    "size_chars": {
     "small": 0,
     "medium": 0,
@@ -9318,7 +9793,7 @@
    "size_errors": {
     "small": 0,
     "medium": 0,
-    "large": 4
+    "large": 5
    },
    "orient_ok": 4,
    "fp_chars": 0,
@@ -9328,34 +9803,38 @@
      "pred": "弱い者は海決される運命にある。",
      "errors": 2,
      "is_vertical": true,
-     "size": 27
+     "size": 27,
+     "matched": true
     },
     {
      "gt": "時間がない。急いで次の部屋へ向かおう。",
-     "pred": "時間がない。急いで次の部屋へ向かおう。",
-     "errors": 0,
+     "pred": "時間がない。急いで次の部屋へ、向かおう。",
+     "errors": 1,
      "is_vertical": true,
-     "size": 26
+     "size": 26,
+     "matched": true
     },
     {
      "gt": "この扉を開けるには三つの宝石が必要だ。",
      "pred": "この扉を開けるには三つの宝石が必要だ",
      "errors": 1,
      "is_vertical": true,
-     "size": 26
+     "size": 26,
+     "matched": true
     },
     {
      "gt": "この扉を開けるには三つの宝石が必要だ。",
      "pred": "この扉を開けるには三つの宝石が必要だ",
      "errors": 1,
      "is_vertical": true,
-     "size": 26
+     "size": 26,
+     "matched": true
     }
    ],
    "page_chars": 72,
-   "page_errors": 4,
+   "page_errors": 5,
    "image": "000186.png",
-   "latency_ms": 189.4670000183396
+   "latency_ms": 207.03920000232756
   },
   {
    "gt_lines": 1,
@@ -9388,13 +9867,14 @@
      "pred": "はい",
      "errors": 0,
      "is_vertical": false,
-     "size": 26
+     "size": 26,
+     "matched": true
     }
    ],
    "page_chars": 2,
    "page_errors": 0,
    "image": "000187.png",
-   "latency_ms": 122.03630001749843
+   "latency_ms": 112.77399997925386
   },
   {
    "gt_lines": 4,
@@ -9427,34 +9907,38 @@
      "pred": "仲間になりたそうにこちらを見ている。",
      "errors": 0,
      "is_vertical": false,
-     "size": 31
+     "size": 31,
+     "matched": true
     },
     {
      "gt": "図書館で古い日記を見つけた。",
      "pred": "図書館で古い日記を見つけた。",
      "errors": 0,
      "is_vertical": false,
-     "size": 31
+     "size": 31,
+     "matched": true
     },
     {
      "gt": "仲間になりたそうにこちらを見ている。",
      "pred": "仲間になりたそうにこちらを見ている。",
      "errors": 0,
      "is_vertical": false,
-     "size": 31
+     "size": 31,
+     "matched": true
     },
     {
      "gt": "誰かが呼んでいる気がする......",
      "pred": "誰かが呼んでいる気がする......",
      "errors": 0,
      "is_vertical": false,
-     "size": 32
+     "size": 32,
+     "matched": true
     }
    ],
    "page_chars": 68,
    "page_errors": 0,
    "image": "000188.png",
-   "latency_ms": 191.55989994760603
+   "latency_ms": 178.84670000057667
   },
   {
    "gt_lines": 3,
@@ -9466,7 +9950,7 @@
    },
    "errors": {
     "h": 0,
-    "v": 10
+    "v": 11
    },
    "exact": 0,
    "size_chars": {
@@ -9477,37 +9961,40 @@
    "size_errors": {
     "small": 0,
     "medium": 0,
-    "large": 10
+    "large": 11
    },
    "orient_ok": 3,
    "fp_chars": 0,
    "lines": [
     {
      "gt": "ねえ、本当にそれでいいの?",
-     "pred": "ねえ、空当にもれでいいの?",
+     "pred": "ねえ、空当にモれでいいの?",
      "errors": 2,
      "is_vertical": true,
-     "size": 30
+     "size": 30,
+     "matched": true
     },
     {
      "gt": "この村には昔から不思議な言い伝えがある。",
      "pred": "この村には昔から不画調な言い伝えがさ",
      "errors": 5,
      "is_vertical": true,
-     "size": 30
+     "size": 30,
+     "matched": true
     },
     {
      "gt": "船は明日の正午に出港する予定です。",
-     "pred": "監は明日の正午に出おする予定ですっ",
-     "errors": 3,
+     "pred": "監は明日の正中に出樹する予定です",
+     "errors": 4,
      "is_vertical": true,
-     "size": 30
+     "size": 30,
+     "matched": true
     }
    ],
    "page_chars": 50,
-   "page_errors": 10,
+   "page_errors": 11,
    "image": "000189.png",
-   "latency_ms": 163.27749995980412
+   "latency_ms": 178.75240003922954
   },
   {
    "gt_lines": 4,
@@ -9540,34 +10027,38 @@
      "pred": "雨が滂沱と降り注ぐ夜だった。",
      "errors": 0,
      "is_vertical": false,
-     "size": 25
+     "size": 25,
+     "matched": true
     },
     {
      "gt": "おはようございます。今日もいい天気ですね。",
      "pred": "おはようございます。今日もいい天気ですね。",
      "errors": 0,
      "is_vertical": false,
-     "size": 25
+     "size": 25,
+     "matched": true
     },
     {
      "gt": "おはようございます。今日もいい天気ですね。",
      "pred": "おはようございます。今日もいい天気ですね。",
      "errors": 0,
      "is_vertical": false,
-     "size": 25
+     "size": 25,
+     "matched": true
     },
     {
      "gt": "敵の気配を感じる。気をつけて。",
      "pred": "敵の気配を感じる。気をつけて。",
      "errors": 0,
      "is_vertical": false,
-     "size": 25
+     "size": 25,
+     "matched": true
     }
    ],
    "page_chars": 71,
    "page_errors": 0,
    "image": "000190.png",
-   "latency_ms": 170.6232000142336
+   "latency_ms": 175.15379999531433
   },
   {
    "gt_lines": 2,
@@ -9600,20 +10091,22 @@
      "pred": "遠くから鐘の音が聞こえてくる。",
      "errors": 0,
      "is_vertical": false,
-     "size": 32
+     "size": 32,
+     "matched": true
     },
     {
      "gt": "仲間になりたそうにこちらを見ている。",
      "pred": "仲間になりたそうにこちらを見ている。",
      "errors": 0,
      "is_vertical": false,
-     "size": 30
+     "size": 30,
+     "matched": true
     }
    ],
    "page_chars": 33,
    "page_errors": 0,
    "image": "000191.png",
-   "latency_ms": 122.65449995175004
+   "latency_ms": 134.20610001776367
   },
   {
    "gt_lines": 3,
@@ -9646,27 +10139,30 @@
      "pred": "私の名前はアリス・・よろしくね",
      "errors": 3,
      "is_vertical": true,
-     "size": 32
+     "size": 32,
+     "matched": true
     },
     {
      "gt": "新しいクエストが追加されました。",
      "pred": null,
      "errors": 16,
      "is_vertical": true,
-     "size": 32
+     "size": 32,
+     "matched": false
     },
     {
      "gt": "明日の朝、駅の前で待ち合わせしよう。",
      "pred": null,
      "errors": 18,
      "is_vertical": true,
-     "size": 32
+     "size": 32,
+     "matched": false
     }
    ],
    "page_chars": 49,
    "page_errors": 37,
    "image": "000192.png",
-   "latency_ms": 110.68640003213659
+   "latency_ms": 105.38659995654598
   },
   {
    "gt_lines": 3,
@@ -9699,27 +10195,30 @@
      "pred": "明日の朝、駅の前で待ち合わせしよう。",
      "errors": 0,
      "is_vertical": false,
-     "size": 27
+     "size": 27,
+     "matched": true
     },
     {
      "gt": "まさか、あなたが犯人だったなんて。",
      "pred": "まさか、あなたが犯人だったなんて。",
      "errors": 0,
      "is_vertical": false,
-     "size": 27
+     "size": 27,
+     "matched": true
     },
     {
      "gt": "勇者よ、よくぞここまで辿り着いた。",
      "pred": "勇者よ、よくぞここまで辿り着いた。",
      "errors": 0,
      "is_vertical": false,
-     "size": 27
+     "size": 27,
+     "matched": true
     }
    ],
    "page_chars": 52,
    "page_errors": 0,
    "image": "000193.png",
-   "latency_ms": 183.57759999344125
+   "latency_ms": 240.03330001141876
   },
   {
    "gt_lines": 2,
@@ -9752,20 +10251,22 @@
      "pred": "所持金が足りません。",
      "errors": 0,
      "is_vertical": true,
-     "size": 38
+     "size": 38,
+     "matched": true
     },
     {
      "gt": "はい",
      "pred": "はい",
      "errors": 0,
      "is_vertical": true,
-     "size": 36
+     "size": 36,
+     "matched": true
     }
    ],
    "page_chars": 12,
    "page_errors": 0,
    "image": "000194.png",
-   "latency_ms": 146.14630001597106
+   "latency_ms": 133.2593000261113
   },
   {
    "gt_lines": 4,
@@ -9798,34 +10299,38 @@
      "pred": "この剣は伝説の鍛冶屋が打ったものだ。",
      "errors": 0,
      "is_vertical": false,
-     "size": 40
+     "size": 40,
+     "matched": true
     },
     {
      "gt": "まさか、あなたが犯人だったなんて。",
      "pred": "まさか、あなたが犯人だったなんて。",
      "errors": 0,
      "is_vertical": false,
-     "size": 38
+     "size": 38,
+     "matched": true
     },
     {
      "gt": "宝箱を開けた!ポーションを手に入れた。",
      "pred": "宝箱を開けた!ポーションを手に入れた。",
      "errors": 0,
      "is_vertical": false,
-     "size": 40
+     "size": 40,
+     "matched": true
     },
     {
      "gt": "宝箱を開けた!ポーションを手に入れた。",
      "pred": "宝箱を開けた!ポーションを手に入れた。",
      "errors": 0,
      "is_vertical": false,
-     "size": 40
+     "size": 40,
+     "matched": true
     }
    ],
    "page_chars": 73,
    "page_errors": 0,
    "image": "000195.png",
-   "latency_ms": 179.58609998458996
+   "latency_ms": 164.31740002008155
   },
   {
    "gt_lines": 4,
@@ -9858,34 +10363,38 @@
      "pred": "アイテム装備魔法ステータス設定",
      "errors": 0,
      "is_vertical": false,
-     "size": 36
+     "size": 36,
+     "matched": true
     },
     {
      "gt": "アイテム装備魔法ステータス設定",
      "pred": null,
      "errors": 15,
      "is_vertical": false,
-     "size": 36
+     "size": 36,
+     "matched": false
     },
     {
      "gt": "新しいクエストが追加されました。",
      "pred": "新しいクエストが追加されました。",
      "errors": 0,
      "is_vertical": false,
-     "size": 36
+     "size": 36,
+     "matched": true
     },
     {
      "gt": "時間がない。急いで次の部屋へ向かおう。",
      "pred": "時間がない。急いで次の部屋へ向かおう。",
      "errors": 0,
      "is_vertical": false,
-     "size": 37
+     "size": 37,
+     "matched": true
     }
    ],
    "page_chars": 65,
    "page_errors": 13,
    "image": "000196.png",
-   "latency_ms": 170.22789997281507
+   "latency_ms": 149.66920000733808
   },
   {
    "gt_lines": 2,
@@ -9897,7 +10406,7 @@
    },
    "errors": {
     "h": 0,
-    "v": 7
+    "v": 6
    },
    "exact": 0,
    "size_chars": {
@@ -9907,7 +10416,7 @@
    },
    "size_errors": {
     "small": 0,
-    "medium": 7,
+    "medium": 6,
     "large": 0
    },
    "orient_ok": 2,
@@ -9915,23 +10424,25 @@
    "lines": [
     {
      "gt": "冗談はさておき、本題に入ろう。",
-     "pred": "冗談はさておき、本重に入つコ",
-     "errors": 4,
+     "pred": "冗談はさておき、本題に入つコ",
+     "errors": 3,
      "is_vertical": true,
-     "size": 22
+     "size": 22,
+     "matched": true
     },
     {
      "gt": "おはようございます。今日もいい天気ですね。",
-     "pred": "おはようございます。今日もいい天気で・",
+     "pred": "おはようございます。今日もいい天気でー",
      "errors": 3,
      "is_vertical": true,
-     "size": 22
+     "size": 22,
+     "matched": true
     }
    ],
    "page_chars": 36,
-   "page_errors": 7,
+   "page_errors": 6,
    "image": "000197.png",
-   "latency_ms": 137.64459994854406
+   "latency_ms": 139.6303999936208
   },
   {
    "gt_lines": 1,
@@ -9943,7 +10454,7 @@
    },
    "errors": {
     "h": 0,
-    "v": 8
+    "v": 5
    },
    "exact": 0,
    "size_chars": {
@@ -9953,7 +10464,7 @@
    },
    "size_errors": {
     "small": 0,
-    "medium": 8,
+    "medium": 5,
     "large": 0
    },
    "orient_ok": 1,
@@ -9961,16 +10472,17 @@
    "lines": [
     {
      "gt": "船は明日の正午に出港する予定です。",
-     "pred": "船は明日の正「に出間っさ工正でャ",
-     "errors": 8,
+     "pred": "船は明日の正「に出間するテ正です",
+     "errors": 5,
      "is_vertical": true,
-     "size": 22
+     "size": 22,
+     "matched": true
     }
    ],
    "page_chars": 17,
-   "page_errors": 8,
+   "page_errors": 5,
    "image": "000198.png",
-   "latency_ms": 103.31209999276325
+   "latency_ms": 107.6821000315249
   },
   {
    "gt_lines": 2,
@@ -10003,20 +10515,22 @@
      "pred": "弱い者は淘汰される運命にある。",
      "errors": 0,
      "is_vertical": false,
-     "size": 36
+     "size": 36,
+     "matched": true
     },
     {
      "gt": "ねえ、本当にそれでいいの?",
      "pred": "ねえ、太当にそれでいいの?",
      "errors": 1,
      "is_vertical": false,
-     "size": 36
+     "size": 36,
+     "matched": true
     }
    ],
    "page_chars": 28,
    "page_errors": 1,
    "image": "000199.png",
-   "latency_ms": 132.23859999561682
+   "latency_ms": 134.17000003391877
   }
  ]
 }

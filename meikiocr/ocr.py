@@ -73,6 +73,11 @@ SWAPPED_PAIRS = {
     "哭慟": "慟哭",
 }
 
+def _crop_interpolation(src_h, dst_h):
+    """Bicubic when a recognizer crop is enlarged (small text: sharper strokes, lower CER), else bilinear."""
+    return cv2.INTER_CUBIC if dst_h > src_h else cv2.INTER_LINEAR
+
+
 def _vrec_crop_box(bbox, adjust=VREC_SEG_CROP):
     """The crop the vertical recognizer reads for a segmentation detector's box (see VREC_SEG_CROP)."""
     x1, y1, x2, y2 = bbox
@@ -849,7 +854,7 @@ class MeikiOCR:
                         new_w = INPUT_REC_WIDTH
                         new_h = int(round(new_h * scale_w))
 
-                    resized = cv2.resize(piece, (new_w, new_h), interpolation=cv2.INTER_LINEAR)
+                    resized = cv2.resize(piece, (new_w, new_h), interpolation=_crop_interpolation(piece.shape[0], new_h))
                     pad_w, pad_h = INPUT_REC_WIDTH - new_w, INPUT_REC_HEIGHT - new_h
                     padded = np.pad(resized, ((0, pad_h), (0, pad_w), (0, 0)), constant_values=0)
 
@@ -876,7 +881,8 @@ class MeikiOCR:
                     if seg_h <= 0: continue
 
                     seg_new_h = min(int(round(seg_h * scale)), max_h_scaled)
-                    resized = cv2.resize(segment_crop, (INPUT_VREC_WIDTH, seg_new_h), interpolation=cv2.INTER_LINEAR)
+                    resized = cv2.resize(segment_crop, (INPUT_VREC_WIDTH, seg_new_h),
+                                         interpolation=_crop_interpolation(seg_h, seg_new_h))
 
                     pad_h = INPUT_VREC_HEIGHT - seg_new_h
                     padded = np.pad(resized, ((0, pad_h), (0, 0), (0, 0)), constant_values=0)
