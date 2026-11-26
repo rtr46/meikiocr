@@ -98,3 +98,11 @@ dmypy.json
 
 # Ruff
 .ruff_cache/
+# benchmark data is generated (tools/synth) or private (real screenshots)
+bench/data/
+# local scratch outputs
+demo_result.jpg
+# synthetic-data inputs supplied locally (size / licences / copyright)
+tools/synth/jmdict.sqlite
+tools/synth/fonts/
+tools/synth/corpus/
