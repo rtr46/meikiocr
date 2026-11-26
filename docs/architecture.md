@@ -45,6 +45,17 @@ image (BGR)
 - Drop duplicates (module-level `_suppress_contained_boxes`): the detector sometimes returns the same line twice, as a near-copy or as a fragment inside the full box. Visiting boxes largest first, a box is dropped when more than 80% of its area (`DET_CONTAINMENT_THRESHOLD`) lies inside an already kept box of about the same thickness (shorter side less than 1.5x its own, `DET_THICKNESS_RATIO`). A much thicker box is a bad detection spanning several lines, and the real line inside it is kept.
 - Sort into reading order (module-level `_reading_order`, ported from Hotaru): a box taller than wide is a column. Columns that overlap vertically and stand less than 1.5 column widths apart form a block, read right to left. Rows and blocks are placed by their top edge, then their left edge.
 
+### Segmentation detector
+
+A detector model with a single 4-D output (`det_model=`, e.g. one exported by `training/det/export.py`) is a segmentation detector (`self.det_kind == 'seg'`). `run_detection` then takes `_run_seg_detection`:
+
+1. Scale the screen so its long side is at most 1600 (`DET_SEG_MAX_SIDE`), never enlarging it, with both sides rounded to multiples of 32 (`_seg_input_size`). Area interpolation when shrinking. No letterbox and no box limit.
+2. The model returns the text-kernel probability map `[1, 1, H/stride, W/stride]`: each line shrunk by 0.2 of its thickness per side (`SEG_SHRINK`).
+3. `_boxes_from_text_map`: cells above 0.3 (`SEG_BIN_THRESHOLD`) form 4-connected components; components under 2 cells (`SEG_MIN_AREA`) or with a mean probability under `det_threshold` are dropped; each is grown back by `_unshrink` (each side by kernel thickness x 0.2 / 0.6) and mapped to image pixels.
+4. `_suppress_contained_boxes` and `_reading_order` as above.
+
+In recognition, a seg detector's vertical boxes are cropped a little narrower and further left (`_vrec_crop_box`, `VREC_SEG_CROP`), the geometry the vertical recognizer reads best (see [benchmark.md](benchmark.md#segmentation-detector)). The boxes `run_detection` returns are not changed.
+
 ## 2. Orientation split
 
 In `run_ocr`, each box with `h > w` is **vertical** and the rest are **horizontal**. Square boxes count as horizontal. Boxes with zero or negative width or height are skipped and keep an empty result. Each group goes through `_process_recognition_pipeline` separately, because the two orientations use different models and input shapes.

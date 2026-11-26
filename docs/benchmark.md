@@ -226,6 +226,31 @@ None is accepted:
 - INT8 barely speeds anything up (these models are small, and much of their time goes to non-MatMul ops), the vertical recognizer breaks under it, and the detector loses small text. Static INT8 with calibration data might do better, but the gain to win is small.
 - FP16 is even slightly more accurate, but on the CPU it's 40% slower (few float16 kernels). It's only worth trying on a GPU with fast float16; the user's GTX 1070 (Pascal) runs float16 far slower than float32, so not there either.
 
+## Segmentation detector
+
+The first trained detector (`small-s2-20k`, see [training.md](training.md#the-segmentation-detector)), loaded with `--det-model`, against the default D-FINE detector. Both runs use bicubic crops and were taken in the same session:
+
+| | synth-v2 D-FINE | synth-v2 seg | synth D-FINE | synth seg | synth-long D-FINE | synth-long seg |
+| --- | --- | --- | --- | --- | --- | --- |
+| det_f1 | 0.9411 | **0.9965** | 0.9843 | **0.9990** | 0.9884 | **0.9974** |
+| det_recall_small | 0.8754 | **0.9939** | 1.0000 | 1.0000 | 0.9956 | **1.0000** |
+| line_cer | 0.1833 | **0.0936** | 0.0708 | **0.0502** | 0.0740 | **0.0693** |
+| line_cer_horizontal | 0.0647 | **0.0227** | 0.0318 | **0.0128** | 0.0717 | **0.0690** |
+| line_cer_vertical | 0.3643 | **0.2357** | 0.1264 | **0.1153** | - | - |
+| line_cer_small | 0.2566 | **0.1251** | 0.0102 | **0.0077** | **0.0337** | 0.0427 |
+| line_cer_large | 0.1202 | **0.0824** | 0.0706 | **0.0509** | 0.1729 | 0.1741 |
+| line_exact | 0.5080 | **0.6483** | 0.6830 | **0.6908** | **0.4473** | 0.4370 |
+| latency p50 (ms) | 135 | 135 | 147 | **117** | 187 | **171** |
+| latency p95 (ms) | **177** | 209 | 190 | 193 | 245 | 249 |
+
+What made the difference beyond the model:
+
+- **Detection resolution** (`DET_SEG_MAX_SIDE`). The screen is scaled to a long side of at most 1600 and never enlarged. At 1280, stacked 9-12 px lines on a 2560x1440 screen merge (synth-long det_recall_small 0.974, line_cer 0.0995). 1600 fixes that, and native resolution adds almost nothing but costs 400 ms on 2560x1440 screens. Enlarging screens smaller than 1280 was mixed (worse on 800x600) and slower. On 1280-wide or smaller screens the seg detector costs ~35-70 ms less than D-FINE; on larger screens 1600 costs it about the same.
+- **Vertical crop geometry** (`VREC_SEG_CROP`). Fed ground-truth boxes, the vertical recognizer scores CER 0.367; shifted left by 0.14 of the column width, 0.248. Wider or narrower than ground truth is much worse (0.55). D-FINE's columns already sit there; seg boxes are centred and 20% wider, so the vertical crop is moved and narrowed (vertical CER 0.419 -> 0.267 at the time). The horizontal recognizer is the opposite: it reads best from centred boxes ~0.1 thickness taller per side, which is what the seg boxes are, and trimming them cost a lot (0.033 -> 0.124).
+- **Recognition is not what limits horizontal small text.** On ground-truth boxes, horizontal CER is 0.02-0.03 at 9-15 px; the remaining small-text error was detection and box placement. Vertical 9-12 px text stays at 0.37-0.40 even on ground-truth boxes, which is the vertical recognizer's limit.
+
+Not the default yet: the seg detector is only trained on synthetic screens, and false positives on real game art have to be checked first (see below).
+
 ## Real screenshots
 
 Put screenshots in `bench/data/real/` (git-ignored, they're private), then pre-fill their labels from the current pipeline and correct them by hand:

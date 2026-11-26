@@ -52,5 +52,8 @@ Layout rule: `meikiocr/` stays a lightweight inference package (numpy, opencv, o
 - [x] Inspect the ONNX graphs to confirm the architecture: D-FINE-style, 3.2-4.6 M parameters each (see [models.md](models.md#architecture))
 - [x] Constructor option to load local model files (to test experimental models without uploading): `det_model` / `rec_model` / `vrec_model`, and `--det-model` / `--rec-model` / `--vrec-model` in `bench/evaluate.py`
 - [ ] Training data: synthetic (exact labels) plus teacher pseudo-labels on unlabeled game screenshots
-- [ ] Train a smaller student detector first (it's simpler, and its 64-box limit is a bottleneck), then the recognizers, in `training/`. The vertical recognizer must not drop the first character of a column (37% of vertical lines on synth, 6% on synth-v2)
+- [x] Training setup on the local GTX 1070 (`training/`, `.venv-train`), synthetic full screens (`tools/synth/screens.py`) and a live run display (see [training.md](training.md))
+- [x] First detector: a 0.98 M-parameter segmentation detector (MobileNetV3-Small) with no box limit, read at up to 1600 px. On synth-v2: line CER 0.183 -> 0.094, small-text detection recall 0.875 -> 0.994 (see [benchmark.md](benchmark.md#segmentation-detector))
+- [ ] Make it the default: check false positives on real screenshots, ship the model (Hugging Face), port the connected-components postprocessing to Hotaru's `meiki.ts`. Maybe a longer run or MobileNetV3-Large first
+- [ ] Train the recognizers next, in `training/`. The vertical recognizer must not drop the first character of a column (37% of vertical lines on synth, 6% on synth-v2)
 - [ ] Export with the identical ONNX I/O contract. Accept it only if CER stays within an agreed tolerance and it's measurably faster or better on vertical text
