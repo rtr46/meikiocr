@@ -39,7 +39,7 @@ Layout rule: `meikiocr/` stays a lightweight inference package (numpy, opencv, o
 **Pop-up dictionary use** (new additive API, also exposed in the CLI):
 - [x] `region=(x1, y1, x2, y2)` on `run_ocr`: crop before detection, so small text is detected at a higher effective resolution
 - [x] `ocr_at_point(image, x, y)`: returns the line and character index under a cursor
-- [ ] Frame cache: skip detection when the frame is unchanged, and re-recognize only changed boxes
+- [x] Frame cache: skip detection when the frame is unchanged, and re-recognize only changed boxes (`FrameCache`; identical frame ~2 ms instead of ~188, a changed frame saves little)
 - [x] Optional warm-up at construction (`warmup=True` / `warmup()`)
 
 **Cheap speedups:**

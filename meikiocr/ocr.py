@@ -1,5 +1,6 @@
 # ./meikiocr/ocr.py
 
+import copy
 import os
 import cv2
 import numpy as np
@@ -428,15 +429,16 @@ class MeikiOCR:
 
         text_boxes = self.run_detection(image, det_threshold)
         logger.debug(f"Detection found {len(text_boxes)} text boxes.")
+        return self._recognize_boxes(image, text_boxes, rec_threshold, punct_conf_factor)
 
-        if not text_boxes:
-            return []
-
+    def _recognize_boxes(self, image, text_boxes, rec_threshold, punct_conf_factor, indices=None):
+        """Recognizes text_boxes[i] for i in `indices` (default: all). Other entries stay empty."""
         results = [{'text': '', 'chars': [], 'is_vertical': False} for _ in range(len(text_boxes))]
 
         h_indices = []
         v_indices = []
-        for i, tb in enumerate(text_boxes):
+        for i in (range(len(text_boxes)) if indices is None else indices):
+            tb = text_boxes[i]
             x1, y1, x2, y2 = tb['bbox']
             w, h = x2 - x1, y2 - y1
             if w <= 0 or h <= 0:
@@ -460,6 +462,10 @@ class MeikiOCR:
             )
 
         return results
+
+    def frame_cache(self):
+        """Returns a FrameCache over this instance, for repeated reads of a mostly static screen."""
+        return FrameCache(self)
 
     def ocr_at_point(self, image, x, y, window=None, **kwargs):
         """
@@ -752,3 +758,62 @@ class MeikiOCR:
 
             logger.debug(f"--- FINAL TEXT BOX {orig_idx}: {text} ---")
             results[orig_idx] = {'text': text, 'chars': result_chars, 'is_vertical': is_vertical}
+
+
+class FrameCache:
+    """Repeated reads of a mostly static screen (e.g. a game waiting on the same dialogue box).
+
+    `run_ocr` returns the same results as MeikiOCR.run_ocr, but:
+    - an identical frame (same pixels, same thresholds) returns the previous
+      results without running any model;
+    - on a changed frame, detection runs again, and only boxes that are new or
+      whose pixels changed are recognized; the rest reuse the previous lines.
+
+    Holds a copy of the last frame. Not thread-safe; use one cache per stream.
+    `stats` counts 'frames', 'unchanged_frames', 'reused_lines' and
+    'recognized_lines'.
+    """
+
+    def __init__(self, ocr):
+        self.ocr = ocr
+        self.clear()
+
+    def clear(self):
+        """Forgets the cached frame."""
+        self._frame = self._key = self._boxes = self._results = None
+        self.stats = {'frames': 0, 'unchanged_frames': 0, 'reused_lines': 0, 'recognized_lines': 0}
+
+    def run_ocr(self, image, det_threshold=0.5, rec_threshold=0.1, punct_conf_factor=1.0):
+        """Like MeikiOCR.run_ocr (without `region`), reusing what it can from the previous frame."""
+        image = _to_bgr(image)
+        key = (float(det_threshold), float(rec_threshold), float(punct_conf_factor))
+        self.stats['frames'] += 1
+        prev = self._frame if (self._frame is not None and key == self._key
+                               and self._frame.shape == image.shape) else None
+
+        if prev is not None and np.array_equal(prev, image):
+            self.stats['unchanged_frames'] += 1
+            self.stats['reused_lines'] += len(self._results)
+            return copy.deepcopy(self._results)
+
+        boxes = self.ocr.run_detection(image, det_threshold)
+        previous = {} if prev is None else {tuple(b['bbox']): j for j, b in enumerate(self._boxes)}
+        reuse, todo = {}, []
+        for i, b in enumerate(boxes):
+            j = previous.get(tuple(b['bbox']))
+            x1, y1, x2, y2 = b['bbox']
+            if j is not None and np.array_equal(prev[y1:y2, x1:x2], image[y1:y2, x1:x2]):
+                reuse[i] = j
+            else:
+                todo.append(i)
+
+        results = self.ocr._recognize_boxes(image, boxes, rec_threshold, punct_conf_factor, indices=todo)
+        for i, j in reuse.items():
+            results[i] = copy.deepcopy(self._results[j])
+        self.stats['reused_lines'] += len(reuse)
+        self.stats['recognized_lines'] += len(todo)
+
+        self._frame, self._key = image.copy(), key
+        self._boxes, self._results = boxes, copy.deepcopy(results)
+        return results
+

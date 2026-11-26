@@ -52,6 +52,17 @@ Reads the text line under a point, such as a pop-up dictionary's cursor. `kwargs
 
 **Returns:** `{"line": <line dict>, "index": i}`, where `line["chars"][i]` is the character under the point, or `None` if no line is there. A character box containing the point wins (the smallest, if several do). In a gap between characters, the nearest character along the reading axis of the line whose box contains the point is used.
 
+## `frame_cache()` and `FrameCache`
+
+`ocr.frame_cache()` (or `FrameCache(ocr)`) wraps an instance for repeated reads of a mostly static screen. Its `run_ocr(image, det_threshold=0.5, rec_threshold=0.1, punct_conf_factor=1.0)` returns exactly what `MeikiOCR.run_ocr` would, but:
+
+- an **identical frame** (same pixels and thresholds) returns the previous results without running any model;
+- on a **changed frame**, detection runs again, and only boxes that are new or whose pixels changed are recognized. A box is reused only when its coordinates are identical to a previous box.
+
+Measured on 30 synth-v2 screens (CPU): an identical frame takes ~2 ms instead of ~188 ms. A frame with one line changed saves little (~167 vs ~171 ms), because detection dominates and the remaining lines are recognized in one batch anyway.
+
+The cache keeps a copy of the last frame and isn't thread-safe; use one per video stream. `stats` counts `frames`, `unchanged_frames`, `reused_lines` and `recognized_lines`, and `clear()` resets it.
+
 ## `run_detection(image, conf_threshold=0.5, region=None)`
 
 `region` works as in `run_ocr`.

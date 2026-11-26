@@ -115,3 +115,27 @@ def test_ocr_at_point(ocr, synth_samples):
         hit = ocr.ocr_at_point(image, (x1 + x2) // 2, (y1 + y2) // 2, window=window)
         assert hit is not None and hit["line"]["chars"][hit["index"]]["char"] == target["char"]
     assert ocr.ocr_at_point(np.zeros((300, 300, 3), np.uint8), 10, 10) is None
+
+
+def test_frame_cache_matches_fresh_reads(ocr, synth_samples):
+    image = max((img for img, _ in synth_samples), key=lambda img: len(ocr.run_detection(img)))
+    cache = ocr.frame_cache()
+    first = cache.run_ocr(image)
+    assert len(first) >= 2
+    assert first == ocr.run_ocr(image)
+    assert cache.run_ocr(image.copy()) == first
+    assert cache.stats["unchanged_frames"] == 1
+
+    # a frame changed away from the text: detection reruns, every line is reused
+    corner = image.copy()
+    corner[:2, :2] = 255 - corner[:2, :2]
+    before = dict(cache.stats)
+    assert cache.run_ocr(corner) == ocr.run_ocr(corner)
+    if [b["bbox"] for b in ocr.run_detection(corner)] == [b["bbox"] for b in ocr.run_detection(image)]:
+        assert cache.stats["recognized_lines"] == before["recognized_lines"]
+
+    # paint over one line: results still match a fresh read (other boxes may shift, so may be re-read)
+    changed = image.copy()
+    x1, y1, x2, y2 = ocr.run_detection(image)[0]["bbox"]
+    changed[y1:y2, x1:x2] = 0
+    assert cache.run_ocr(changed) == ocr.run_ocr(changed)
