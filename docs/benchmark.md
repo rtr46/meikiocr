@@ -122,7 +122,7 @@ Hotaru is horizontal-only, so it reads vertical columns as sideways garbage. A C
 With `ocrVertical` off, output is byte-identical to before. WebGPU output is byte-identical to the CPU's. With gray input, vertical CER is 0.233. Page CER beats the Python package because Hotaru orders columns right-to-left.
 
 Findings from this work (both pipelines):
-- The detector sometimes returns the **same column twice** (2-3 pairs in 200 images), so the line is output twice. No duplicate-box suppression exists yet.
+- The detector sometimes returns the **same column twice** (2-3 pairs in 200 images), so the line is output twice. The Python package now drops a box that lies mostly inside a larger one (`_suppress_contained_boxes`): det precision 0.981 → 0.986 on synth and 0.949 → 0.954 on synth-v2, nothing else worse.
 - Vertical lines often lose their **first character** even when the detected box covers it. That's the vertical recognizer, not the detector, so it's a model-side target.
 - The spurious horizontal boxes across column tops (see development.md) did not occur on this set, with either stretch or letterbox preprocessing.
 

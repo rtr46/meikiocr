@@ -31,6 +31,9 @@ INPUT_VREC_HEIGHT = 480
 VREC_MAX_CONTENT_HEIGHT = 420  # Height of segments when a split is forced
 VREC_OVERLAP_PX = 64  # Overlap strictly by 64px in the scaled space
 
+# A detected line box mostly inside a larger one is the same line found twice
+DET_CONTAINMENT_THRESHOLD = 0.8
+
 X_OVERLAP_THRESHOLD = 0.3
 Y_OVERLAP_THRESHOLD = 0.3
 EPSILON = 1e-6
@@ -115,6 +118,37 @@ def _map_char_box(box, meta, is_vertical):
     if is_vertical and gy2_char <= gy1_char:
         return None
     return [gx1_char, gy1_char, gx2_char, gy2_char]
+
+
+def _suppress_contained_boxes(text_boxes, threshold=DET_CONTAINMENT_THRESHOLD):
+    """Drops detection boxes that duplicate a larger one.
+
+    The detector sometimes returns the same line twice, either as a near-copy
+    or as a fragment inside the full box. Boxes are visited largest first (ties
+    by confidence); one is dropped when more than `threshold` of its area lies
+    inside an already kept box. Returns the kept boxes in their input order.
+    """
+    def area(b):
+        return max(0, b[2] - b[0]) * max(0, b[3] - b[1])
+
+    order = sorted(range(len(text_boxes)),
+                   key=lambda i: (area(text_boxes[i]['bbox']), text_boxes[i].get('conf', 0.0)), reverse=True)
+    kept = []
+    for i in order:
+        b = text_boxes[i]['bbox']
+        a = area(b)
+        duplicate = False
+        for k in kept:
+            kb = text_boxes[k]['bbox']
+            iw = min(b[2], kb[2]) - max(b[0], kb[0])
+            ih = min(b[3], kb[3]) - max(b[1], kb[1])
+            if iw > 0 and ih > 0 and a > 0 and iw * ih / a > threshold:
+                duplicate = True
+                logger.debug(f"[DET SUPPRESS] {b} lies inside {kb}")
+                break
+        if not duplicate:
+            kept.append(i)
+    return [text_boxes[i] for i in sorted(kept)]
 
 
 def _nms_1d(candidates, overlap_threshold):
@@ -402,6 +436,7 @@ class MeikiOCR:
         clamped_boxes = np.clip(confident_boxes, 0, max_bounds).astype(np.int32)
         text_boxes = [{'bbox': box.tolist(), 'conf': float(score)}
                       for box, score in zip(clamped_boxes, confident_scores)]
+        text_boxes = _suppress_contained_boxes(text_boxes)
         text_boxes.sort(key=lambda tb: tb['bbox'][1])
         return text_boxes
 

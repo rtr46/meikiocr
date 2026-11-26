@@ -14,6 +14,7 @@ from meikiocr.ocr import (
     _map_char_box,
     _nms_1d,
     _plan_vertical_segments,
+    _suppress_contained_boxes,
     _to_bgr,
 )
 
@@ -201,3 +202,34 @@ class TestToBgr:
     def test_bad_shape(self):
         with pytest.raises(ValueError):
             _to_bgr(np.zeros((4, 5, 2), np.uint8))
+
+
+# --- _suppress_contained_boxes -----------------------------------------------------
+
+def det(bbox, conf=0.9):
+    return {"bbox": bbox, "conf": conf}
+
+
+class TestSuppressContainedBoxes:
+    def test_exact_duplicate_keeps_higher_confidence(self):
+        boxes = [det([509, 66, 537, 390], 0.53), det([509, 66, 537, 390], 0.84)]
+        assert _suppress_contained_boxes(boxes) == [boxes[1]]
+
+    def test_near_duplicate_column(self):
+        boxes = [det([802, 103, 821, 434], 0.83), det([801, 104, 822, 434], 0.76)]
+        assert len(_suppress_contained_boxes(boxes)) == 1
+
+    def test_fragment_inside_full_line_dropped(self):
+        full, frag = det([454, 50, 477, 414], 0.57), det([454, 51, 475, 138], 0.78)
+        assert _suppress_contained_boxes([frag, full]) == [full]
+
+    def test_neighbouring_columns_kept(self):
+        boxes = [det([1333, 977, 1360, 1196]), det([1319, 980, 1340, 1123])]
+        assert _suppress_contained_boxes(boxes) == boxes
+
+    def test_order_preserved(self):
+        boxes = [det([0, 50, 100, 60]), det([0, 0, 100, 10]), det([0, 0, 50, 10])]
+        assert _suppress_contained_boxes(boxes) == boxes[:2]
+
+    def test_empty(self):
+        assert _suppress_contained_boxes([]) == []
