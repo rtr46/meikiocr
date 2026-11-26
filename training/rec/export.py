@@ -48,8 +48,18 @@ def main():
                       dynamic_axes={"images": {0: "N"}, "char_codes": {0: "N"}, "boxes": {0: "N"}, "scores": {0: "N"}},
                       opset_version=args.opset, dynamo=False)
 
+    import onnx
+    m = onnx.load(str(args.out))
+    meta = {"meikiocr.student": f"training/rec {args.checkpoint.parent.name} iter {ck.get('iter')}"}
+    if vertical:  # trained on segmentation-detector boxes: read them as they are (meikiocr/ocr.py VREC_SEG_CROP)
+        meta["meikiocr.vrec_seg_crop"] = "0,0"
+    for k, v in meta.items():
+        m.metadata_props.add(key=k, value=v)
+    onnx.save(m, str(args.out))
+
     import onnxruntime as ort
     sess = ort.InferenceSession(str(args.out), providers=["CPUExecutionProvider"])
+    assert sess.get_modelmeta().custom_metadata_map.get("meikiocr.student")
     worst, mismatched = 0.0, 0
     for n in (1, 5):
         x = torch.rand(n, 3, h, w) * (torch.rand(n, 1, 1, 1) > 0.5)

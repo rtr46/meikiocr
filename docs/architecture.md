@@ -54,7 +54,7 @@ A detector model with a single 4-D output (`det_model=`, e.g. one exported by `t
 3. `_boxes_from_text_map`: cells above 0.3 (`SEG_BIN_THRESHOLD`) form 4-connected components; components under 2 cells (`SEG_MIN_AREA`) or with a mean probability under `det_threshold` are dropped; each is grown back by `_unshrink` (each side by kernel thickness x 0.2 / 0.6) and mapped to image pixels.
 4. `_suppress_contained_boxes` and `_reading_order` as above.
 
-In recognition, a seg detector's vertical boxes are cropped a little narrower and further left (`_vrec_crop_box`, `VREC_SEG_CROP`), the geometry the vertical recognizer reads best (see [benchmark.md](benchmark.md#segmentation-detector)). The boxes `run_detection` returns are not changed.
+In recognition, a seg detector's vertical boxes are cropped a little narrower and further left (`_vrec_crop_box`, `VREC_SEG_CROP`), the geometry the vertical recognizer reads best (see [benchmark.md](benchmark.md#segmentation-detector)). The boxes `run_detection` returns are not changed. A vertical model can override the adjustment with the ONNX custom metadata `meikiocr.vrec_seg_crop` (`"x1,x2"`). The students from `training/rec/` set it to `0,0`: they're trained on seg-detector boxes as they are, and the shift costs them (synth-v2 vertical CER 0.080 without it, 0.102 with it, at 5k iterations).
 
 ## 2. Orientation split
 

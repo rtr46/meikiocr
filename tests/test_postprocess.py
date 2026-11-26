@@ -16,6 +16,8 @@ from meikiocr.ocr import (
     _seg_input_size,
     _unshrink,
     _vrec_crop_box,
+    _vrec_seg_crop,
+    VREC_SEG_CROP,
     group_blocks,
     _fix_swapped_pairs,
     _map_char_box,
@@ -457,3 +459,15 @@ class TestVrecCropBox:
 
     def test_degenerate_box_unchanged(self):
         assert _vrec_crop_box([10, 0, 11, 30], adjust=(0.0, -1.0)) == [10, 0, 11, 30]
+
+
+class TestVrecSegCrop:
+    def test_default_without_metadata(self):
+        assert _vrec_seg_crop({}) == VREC_SEG_CROP and _vrec_seg_crop(None) == VREC_SEG_CROP
+
+    def test_model_states_its_own(self):
+        assert _vrec_seg_crop({"meikiocr.vrec_seg_crop": "0,0"}) == (0.0, 0.0)
+        assert _vrec_seg_crop({"meikiocr.vrec_seg_crop": "-0.1, 0.05"}) == (-0.1, 0.05)
+
+    def test_malformed_falls_back(self):
+        assert _vrec_seg_crop({"meikiocr.vrec_seg_crop": "left"}) == VREC_SEG_CROP

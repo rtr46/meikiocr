@@ -56,7 +56,10 @@ DET_SEG_MAX_SIDE = 1600   # a segmentation detector reads the screen scaled to a
 # The vertical recognizer reads best from a column a bit narrower than a segmentation box and offset to
 # its left (the geometry D-FINE's boxes have): x1 and x2 move by these fractions of the box width before
 # cropping. Tuned on synth-v2 (vertical CER 0.42 -> 0.27); the detection boxes themselves are not changed.
+# A vertical model can state its own preference in its ONNX metadata (VREC_CROP_METADATA = "x1,x2"); the
+# students from training/rec/ are trained on segmentation-detector boxes and say "0,0".
 VREC_SEG_CROP = (-0.07, -0.17)
+VREC_CROP_METADATA = "meikiocr.vrec_seg_crop"
 
 X_OVERLAP_THRESHOLD = 0.3
 Y_OVERLAP_THRESHOLD = 0.3
@@ -76,6 +79,19 @@ SWAPPED_PAIRS = {
 def _crop_interpolation(src_h, dst_h):
     """Bicubic when a recognizer crop is enlarged (small text: sharper strokes, lower CER), else bilinear."""
     return cv2.INTER_CUBIC if dst_h > src_h else cv2.INTER_LINEAR
+
+
+def _vrec_seg_crop(metadata):
+    """The vertical crop adjustment for a vertical model with this ONNX custom metadata (see VREC_SEG_CROP)."""
+    value = (metadata or {}).get(VREC_CROP_METADATA)
+    if value is None:
+        return VREC_SEG_CROP
+    try:
+        x1, x2 = (float(v) for v in value.split(","))
+    except ValueError:
+        logger.warning(f"ignoring malformed {VREC_CROP_METADATA} metadata: {value!r}")
+        return VREC_SEG_CROP
+    return (x1, x2)
 
 
 def _vrec_crop_box(bbox, adjust=VREC_SEG_CROP):
@@ -575,6 +591,7 @@ class MeikiOCR:
         # a single 4-D output (a text-kernel map) means a segmentation detector; else D-FINE boxes
         det_outputs = self.det_session.get_outputs()
         self.det_kind = 'seg' if len(det_outputs) == 1 and len(det_outputs[0].shape) == 4 else 'dfine'
+        self.vrec_seg_crop = _vrec_seg_crop(self.vrec_session.get_modelmeta().custom_metadata_map)
         self.max_batch_size = max_batch_size
         logger.info(f"meikiocr initialized on: {self.active_provider}; max_batch_size = {self.max_batch_size}")
         if warmup:
@@ -647,10 +664,10 @@ class MeikiOCR:
         if v_indices:
             logger.debug(f"Processing {len(v_indices)} vertical boxes.")
             v_boxes = text_boxes
-            if self.det_kind == 'seg':
+            if self.det_kind == 'seg' and any(self.vrec_seg_crop):
                 v_boxes = list(text_boxes)
                 for i in v_indices:
-                    v_boxes[i] = dict(v_boxes[i], bbox=_vrec_crop_box(v_boxes[i]['bbox']))
+                    v_boxes[i] = dict(v_boxes[i], bbox=_vrec_crop_box(v_boxes[i]['bbox'], self.vrec_seg_crop))
             self._process_recognition_pipeline(
                 image, v_boxes, v_indices, results, rec_threshold, punct_conf_factor, True
             )
