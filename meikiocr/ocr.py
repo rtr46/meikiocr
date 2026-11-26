@@ -52,6 +52,7 @@ DET_THICKNESS_RATIO = 1.5
 SEG_SHRINK = 0.2
 SEG_BIN_THRESHOLD = 0.3   # kernel pixels: probability above this
 SEG_MIN_AREA = 2          # kernels smaller than this many map cells are noise
+DET_SEG_MAX_SIDE = 1280   # a segmentation detector reads the screen scaled to at most this long side
 
 X_OVERLAP_THRESHOLD = 0.3
 Y_OVERLAP_THRESHOLD = 0.3
@@ -552,6 +553,9 @@ class MeikiOCR:
         self.vrec_session = ort.InferenceSession(vrec_model_path, sess_options=sess_opts, providers=chosen_providers)
 
         self.active_provider = self.det_session.get_providers()[0]
+        # a single 4-D output (a text-kernel map) means a segmentation detector; else D-FINE boxes
+        det_outputs = self.det_session.get_outputs()
+        self.det_kind = 'seg' if len(det_outputs) == 1 and len(det_outputs[0].shape) == 4 else 'dfine'
         self.max_batch_size = max_batch_size
         logger.info(f"meikiocr initialized on: {self.active_provider}; max_batch_size = {self.max_batch_size}")
         if warmup:
@@ -559,8 +563,7 @@ class MeikiOCR:
 
     def warmup(self):
         """Runs the detector and both recognizers once on blank inputs (see `warmup` in __init__)."""
-        det_input, scale = self._preprocess_for_detection(np.zeros((INPUT_DET_HEIGHT, INPUT_DET_WIDTH, 3), np.uint8))
-        self._run_detection_inference(det_input, scale)
+        self.run_detection(np.zeros((INPUT_DET_HEIGHT, INPUT_DET_WIDTH, 3), np.uint8))
         self._run_recognition_inference(np.zeros((1, 3, INPUT_REC_HEIGHT, INPUT_REC_WIDTH), np.float32), False)
         self._run_recognition_inference(np.zeros((1, 3, INPUT_VREC_HEIGHT, INPUT_VREC_WIDTH), np.float32), True)
 
@@ -688,6 +691,8 @@ class MeikiOCR:
                 tb['bbox'] = _shift_box(tb['bbox'], x1, y1)
             return text_boxes
 
+        if self.det_kind == 'seg':
+            return self._run_seg_detection(image, conf_threshold)
         det_input, scale = self._preprocess_for_detection(image)
         det_raw = self._run_detection_inference(det_input, scale)
         text_boxes = self._postprocess_detection_results(det_raw, image, conf_threshold)
@@ -747,6 +752,15 @@ class MeikiOCR:
         tensor = np.transpose(tensor, (2, 0, 1))
         tensor = np.expand_dims(tensor, axis=0)
         return tensor, scale
+
+    def _run_seg_detection(self, image, conf_threshold):
+        h, w = image.shape[:2]
+        iw, ih = _seg_input_size(w, h, DET_SEG_MAX_SIDE)
+        resized = cv2.resize(image, (iw, ih), interpolation=cv2.INTER_AREA if iw < w else cv2.INTER_LINEAR)
+        tensor = (resized.astype(np.float32) / 255.0).transpose(2, 0, 1)[None]
+        prob = self.det_session.run(None, {self.det_session.get_inputs()[0].name: tensor})[0][0, 0]
+        boxes = _boxes_from_text_map(prob, w / prob.shape[1], h / prob.shape[0], w, h, conf_threshold)
+        return _reading_order(_suppress_contained_boxes(boxes))
 
     def _run_detection_inference(self, tensor: np.ndarray, scale):
         inputs = {

@@ -149,3 +149,31 @@ def test_local_model_files(ocr, synth_samples):
     assert local.run_ocr(image) == ocr.run_ocr(image)
     with pytest.raises(FileNotFoundError):
         MeikiOCR(det_model="does/not/exist.onnx")
+
+
+def _tiny_seg_detector(path):
+    """An ONNX 'segmentation detector' whose kernel map is the image's mean brightness at stride 2."""
+    onnx = pytest.importorskip("onnx")
+    from onnx import TensorProto, helper
+    graph = helper.make_graph(
+        [helper.make_node("ReduceMean", ["images"], ["gray"], axes=[1], keepdims=1),
+         helper.make_node("AveragePool", ["gray"], ["prob"], kernel_shape=[2, 2], strides=[2, 2])],
+        "tiny", [helper.make_tensor_value_info("images", TensorProto.FLOAT, ["N", 3, "H", "W"])],
+        [helper.make_tensor_value_info("prob", TensorProto.FLOAT, ["N", 1, "h", "w"])])
+    onnx.save(helper.make_model(graph, opset_imports=[helper.make_opsetid("", 13)]), str(path))
+
+
+def test_segmentation_detector_path(ocr, tmp_path):
+    from meikiocr import MeikiOCR
+    _tiny_seg_detector(tmp_path / "seg.onnx")
+    seg = MeikiOCR(provider="CPUExecutionProvider", det_model=str(tmp_path / "seg.onnx"),
+                   rec_model=ocr.model_paths["rec"], vrec_model=ocr.model_paths["vrec"])
+    assert seg.det_kind == "seg" and ocr.det_kind == "dfine"
+    image = np.zeros((200, 400, 3), np.uint8)
+    image[44:56, 100:300] = 255  # a white "kernel" 200x12 -> the line it was shrunk from
+    (det,) = seg.run_detection(image)  # read at 416x192 (multiples of 32), so edges blur a little
+    x1, y1, x2, y2 = det["bbox"]
+    assert abs(x1 - 96) <= 5 and abs(y1 - 40) <= 5 and abs(x2 - 304) <= 5 and abs(y2 - 60) <= 5
+    assert det["conf"] > 0.9
+    assert len(seg.run_ocr(image)) == 1
+    seg.warmup()
