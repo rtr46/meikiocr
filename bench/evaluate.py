@@ -1,0 +1,250 @@
+# ./bench/evaluate.py
+"""
+Score meikiocr against a ground-truth dataset (e.g. from tools/synth/generate.py).
+
+Usage:
+    python bench/evaluate.py --data bench/data/synth --out bench/results/baseline.json
+    python bench/evaluate.py --data bench/data/synth --compare bench/results/baseline.json
+
+Each image in --data needs a sibling <stem>.json in the ground-truth schema
+documented in tools/synth/generate.py (only "lines[].text", "lines[].bbox" and
+"lines[].is_vertical" are required, so hand-labeled real screenshots work too).
+
+Metrics (see docs/benchmark.md):
+    det_precision / det_recall / det_f1   line boxes matched at IoU >= --iou
+    line_cer (+ _horizontal / _vertical)  char errors / GT chars over GT lines;
+                                          unmatched GT lines count as all-deleted,
+                                          unmatched predicted lines as all-inserted
+    line_exact                            fraction of GT lines recognized exactly
+    page_cer                              CER of all lines concatenated in output
+                                          order (sensitive to reading order)
+    orientation_acc                       is_vertical agreement on matched lines
+    latency_ms_p50 / _p95                 wall time of one run_ocr call
+
+Text is NFKC-normalized on both sides before comparison by default (the model
+emits half-width "?" / "50" where games often use full-width), so width
+variants don't count as errors. Pass --no-normalize to score raw strings.
+"""
+
+import argparse
+import datetime
+import json
+import os
+import subprocess
+import sys
+import time
+import unicodedata
+from pathlib import Path
+
+import cv2
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from metrics import edit_distance, match_boxes, percentile  # noqa: E402
+from meikiocr import MeikiOCR, __version__  # noqa: E402
+from meikiocr import ocr as ocr_module  # noqa: E402
+
+IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".bmp", ".webp"}
+
+# Summary keys where lower is better (used to colour --compare output).
+LOWER_IS_BETTER = {"line_cer", "line_cer_horizontal", "line_cer_vertical", "page_cer",
+                   "latency_ms_p50", "latency_ms_p95", "latency_ms_mean"}
+
+
+def git_commit():
+    try:
+        out = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True,
+                             cwd=Path(__file__).resolve().parent.parent)
+        dirty = subprocess.run(["git", "status", "--porcelain", "--", "meikiocr"], capture_output=True, text=True,
+                               cwd=Path(__file__).resolve().parent.parent)
+        return out.stdout.strip() + ("-dirty" if dirty.stdout.strip() else "")
+    except OSError:
+        return None
+
+
+def display_path(path):
+    """Repo-relative path when possible, so committed reports don't leak local directories."""
+    root = Path(__file__).resolve().parent.parent
+    try:
+        return Path(path).resolve().relative_to(root).as_posix()
+    except ValueError:
+        return Path(path).name
+
+
+def load_dataset(data_dir):
+    items = []
+    for p in sorted(Path(data_dir).iterdir()):
+        if p.suffix.lower() in IMAGE_EXTS:
+            gt_path = p.with_suffix(".json")
+            if gt_path.exists():
+                with open(gt_path, encoding="utf-8") as f:
+                    items.append((p, json.load(f)))
+    return items
+
+
+def normalize_text(text):
+    return unicodedata.normalize("NFKC", text)
+
+
+def evaluate_image(gt, results, det_boxes, iou_threshold, normalize=True):
+    norm = normalize_text if normalize else (lambda t: t)
+    gt_lines = [dict(l, text=norm(l["text"])) for l in gt["lines"]]
+    results = [dict(r, text=norm(r["text"])) for r in results]
+    pred_boxes = [b["bbox"] for b in det_boxes]
+    matched = match_boxes([l["bbox"] for l in gt_lines], pred_boxes, iou_threshold)
+    matched_preds = set(matched.values())
+
+    stats = {"gt_lines": len(gt_lines), "pred_lines": len(pred_boxes), "matched": len(matched),
+             "chars": {"h": 0, "v": 0}, "errors": {"h": 0, "v": 0}, "exact": 0,
+             "orient_ok": 0, "fp_chars": 0, "lines": []}
+
+    for gi, line in enumerate(gt_lines):
+        key = "v" if line["is_vertical"] else "h"
+        if gi in matched:
+            pred = results[matched[gi]]
+            err = edit_distance(line["text"], pred["text"])
+            stats["exact"] += int(err == 0)
+            stats["orient_ok"] += int(pred["is_vertical"] == line["is_vertical"])
+            pred_text = pred["text"]
+        else:
+            err = len(line["text"])
+            pred_text = None
+        stats["chars"][key] += len(line["text"])
+        stats["errors"][key] += err
+        stats["lines"].append({"gt": line["text"], "pred": pred_text, "errors": err, "is_vertical": line["is_vertical"]})
+
+    for pi, r in enumerate(results):
+        if pi not in matched_preds:
+            stats["fp_chars"] += len(r["text"])
+
+    gt_page = "".join(l["text"] for l in gt_lines)
+    pred_page = "".join(r["text"] for r in results)
+    stats["page_chars"] = len(gt_page)
+    stats["page_errors"] = edit_distance(gt_page, pred_page)
+    return stats
+
+
+def summarize(per_image, latencies):
+    tot = lambda k: sum(s[k] for s in per_image)  # noqa: E731
+    gt_lines, pred_lines, matched = tot("gt_lines"), tot("pred_lines"), tot("matched")
+    ch = {k: sum(s["chars"][k] for s in per_image) for k in ("h", "v")}
+    er = {k: sum(s["errors"][k] for s in per_image) for k in ("h", "v")}
+    fp_chars = tot("fp_chars")
+    total_chars = ch["h"] + ch["v"]
+
+    p = matched / pred_lines if pred_lines else 0.0
+    r = matched / gt_lines if gt_lines else 0.0
+    div = lambda a, b: (a / b) if b else None  # noqa: E731
+    return {
+        "images": len(per_image),
+        "gt_lines": gt_lines,
+        "gt_lines_vertical": sum(1 for s in per_image for l in s["lines"] if l["is_vertical"]),
+        "det_precision": p,
+        "det_recall": r,
+        "det_f1": div(2 * p * r, p + r),
+        "line_cer": div(er["h"] + er["v"] + fp_chars, total_chars),
+        "line_cer_horizontal": div(er["h"], ch["h"]),
+        "line_cer_vertical": div(er["v"], ch["v"]),
+        "line_exact": div(tot("exact"), gt_lines),
+        "page_cer": div(tot("page_errors"), tot("page_chars")),
+        "orientation_acc": div(tot("orient_ok"), matched),
+        "latency_ms_mean": div(sum(latencies), len(latencies)),
+        "latency_ms_p50": percentile(latencies, 50),
+        "latency_ms_p95": percentile(latencies, 95),
+    }
+
+
+def print_summary(summary, baseline=None):
+    print(f"{'metric':<22}{'value':>12}" + (f"{'baseline':>12}{'delta':>12}" if baseline else ""))
+    for k, v in summary.items():
+        fmt = (lambda x: "-" if x is None else (f"{x:.4f}" if isinstance(x, float) else str(x)))
+        line = f"{k:<22}{fmt(v):>12}"
+        if baseline is not None:
+            b = baseline.get(k)
+            line += f"{fmt(b):>12}"
+            if isinstance(v, (int, float)) and isinstance(b, (int, float)) and k != "images":
+                d = v - b
+                better = (d < 0) if k in LOWER_IS_BETTER else (d > 0)
+                mark = "" if abs(d) < 1e-9 else (" +" if better else " -")
+                line += f"{d:>+12.4f}{mark}"
+        print(line)
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--data", required=True, help="Directory of images + ground-truth JSON")
+    ap.add_argument("--out", help="Write the full JSON report here")
+    ap.add_argument("--compare", help="Baseline report JSON to diff the summary against")
+    ap.add_argument("--provider", default=None, help="e.g. CPUExecutionProvider / CUDAExecutionProvider")
+    ap.add_argument("--det-threshold", type=float, default=0.5)
+    ap.add_argument("--rec-threshold", type=float, default=0.1)
+    ap.add_argument("--punct-factor", type=float, default=1.0)
+    ap.add_argument("--iou", type=float, default=0.5, help="IoU threshold for line matching")
+    ap.add_argument("--no-normalize", action="store_true", help="Don't NFKC-normalize text before scoring")
+    ap.add_argument("--dump-predictions", help="Also write raw run_ocr output per image to this JSON file")
+    ap.add_argument("--limit", type=int, default=None, help="Only use the first N images")
+    ap.add_argument("--warmup", type=int, default=3)
+    args = ap.parse_args()
+
+    items = load_dataset(args.data)[: args.limit]
+    if not items:
+        sys.exit(f"error: no images with ground truth found in {args.data}")
+
+    ocr = MeikiOCR(provider=args.provider)
+    first = cv2.imread(str(items[0][0]), cv2.IMREAD_COLOR)
+    for _ in range(args.warmup):
+        ocr.run_ocr(first)
+
+    per_image, latencies, predictions = [], [], {}
+    for path, gt in items:
+        image = cv2.imread(str(path), cv2.IMREAD_COLOR)
+        t0 = time.perf_counter()
+        results = ocr.run_ocr(image, det_threshold=args.det_threshold, rec_threshold=args.rec_threshold,
+                              punct_conf_factor=args.punct_factor)
+        latencies.append((time.perf_counter() - t0) * 1000)
+        # run_ocr results are index-aligned with run_detection's boxes (same deterministic detector call)
+        det_boxes = ocr.run_detection(image, conf_threshold=args.det_threshold)
+        if args.dump_predictions:
+            predictions[path.name] = results
+        stats = evaluate_image(gt, results, det_boxes, args.iou, normalize=not args.no_normalize)
+        stats["image"] = path.name
+        stats["latency_ms"] = latencies[-1]
+        per_image.append(stats)
+
+    summary = summarize(per_image, latencies)
+    report = {
+        "meta": {
+            "date": datetime.datetime.now().isoformat(timespec="seconds"),
+            "meikiocr_version": __version__,
+            "git_commit": git_commit(),
+            "provider": ocr.active_provider,
+            "data": display_path(args.data),
+            "models": [ocr_module.DET_MODEL_NAME, ocr_module.REC_MODEL_NAME, ocr_module.VREC_MODEL_NAME],
+            "params": {"det_threshold": args.det_threshold, "rec_threshold": args.rec_threshold,
+                       "punct_conf_factor": args.punct_factor, "iou": args.iou,
+                       "normalize": "none" if args.no_normalize else "NFKC"},
+        },
+        "summary": summary,
+        "per_image": per_image,
+    }
+
+    baseline = None
+    if args.compare:
+        with open(args.compare, encoding="utf-8") as f:
+            baseline = json.load(f)["summary"]
+    print_summary(summary, baseline)
+
+    if args.dump_predictions:
+        with open(args.dump_predictions, "w", encoding="utf-8") as f:
+            json.dump(predictions, f, ensure_ascii=False)
+
+    if args.out:
+        os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
+        with open(args.out, "w", encoding="utf-8") as f:
+            json.dump(report, f, ensure_ascii=False, indent=1)
+        print(f"\nreport written to {args.out}")
+
+
+if __name__ == "__main__":
+    main()
