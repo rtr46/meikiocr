@@ -249,6 +249,20 @@ What made the difference beyond the model:
 - **Vertical crop geometry** (`VREC_SEG_CROP`). Fed ground-truth boxes, the vertical recognizer scores CER 0.367; shifted left by 0.14 of the column width, 0.248. Wider or narrower than ground truth is much worse (0.55). D-FINE's columns already sit there; seg boxes are centred and 20% wider, so the vertical crop is moved and narrowed (vertical CER 0.419 -> 0.267 at the time). The horizontal recognizer is the opposite: it reads best from centred boxes ~0.1 thickness taller per side, which is what the seg boxes are, and trimming them cost a lot (0.033 -> 0.124).
 - **Recognition is not what limits horizontal small text.** On ground-truth boxes, horizontal CER is 0.02-0.03 at 9-15 px; the remaining small-text error was detection and box placement. Vertical 9-12 px text stays at 0.37-0.40 even on ground-truth boxes, which is the vertical recognizer's limit.
 
+**In Hotaru** (branches `feat/meiki-bicubic-pieces` then `feat/meiki-seg-detector`; synth-v2, CPU, vertical text on; `bench/results/v2-hotaru-bicubic.json`, `v2-hotaru-seg.json`):
+
+| | main | + bicubic pieces | + seg detector as `detect.onnx` |
+| --- | --- | --- | --- |
+| det_f1 | 0.958 | 0.958 | **0.998** |
+| line_cer | 0.167 | 0.158 | **0.100** |
+| line_cer_horizontal | 0.064 | 0.055 | **0.034** |
+| line_cer_vertical | 0.327 | 0.321 | **0.235** |
+| line_cer_small | 0.223 | 0.205 | **0.138** |
+| line_cer_large | 0.113 | 0.115 | **0.088** |
+| page_cer | 0.141 | 0.133 | **0.099** |
+
+Hotaru picks the detector kind from the model's outputs. With the shipped detector, its predictions are byte-identical before and after the seg-detector change. Bicubic costs ~1.3 ms more per line piece; the end-to-end latency difference was within noise (measured with training running).
+
 Not the default yet: the seg detector is only trained on synthetic screens, and false positives on real game art have to be checked first (see below).
 
 ## Real screenshots
