@@ -125,7 +125,10 @@ With `ocrVertical` off, output is byte-identical to before. WebGPU output is byt
 
 Findings from this work (both pipelines):
 - The detector sometimes returns the **same column twice** (2-3 pairs in 200 images), so the line is output twice. The Python package now drops a box that lies mostly inside a larger one (`_suppress_contained_boxes`): det precision 0.981 → 0.986 on synth and 0.949 → 0.954 on synth-v2, nothing else worse. A line inside a much thicker box (a bad box across several columns) is kept. Ported to Hotaru (branch `fix/meiki-duplicate-lines`, `dropDuplicateLines`), where it matters more because Hotaru's detection threshold is 0.4: on synth-v2, det precision 0.916 → 0.957, line CER 0.209 → 0.187, page CER 0.179 → 0.160, no metric worse (`bench/results/v2-hotaru-vertical-dedup.json`).
-- Vertical lines often lose their **first character** even when the detected box covers it. That's the vertical recognizer, not the detector, so it's a model-side target.
+- Vertical lines often lose their **first character** even when the detected box covers it. That's the vertical recognizer, not the detector, so it's a model-side target. Measured in the Python package, it hits 37% of matched vertical lines on synth and 6% on synth-v2. Pipeline workarounds tried (none accepted):
+  - *Black rows above the column in the tensor* (8/16/32 model px): vertical CER on synth 0.223 → 0.260 / 0.280 / 0.411. The model reads columns as starting at the tensor's top.
+  - *Real image context above the column* (0.25-1 column width): recovers the first character (loss 37% → 4% at 1 width), but the model reads the space or panel border above as a junk glyph (`一`, `「`, `・`), so CER gets worse.
+  - *Context plus dropping characters centred above the detected box*: synth vertical CER 0.223 → 0.219 at 1 width, but synth-v2 (the standard set) gets worse, 0.430 → 0.445. Rejected.
 - The spurious horizontal boxes across column tops (see development.md) did not occur on this set, with either stretch or letterbox preprocessing.
 
 ## synth-v2: real text, more fonts, mostly small text

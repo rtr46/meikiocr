@@ -26,7 +26,7 @@ Layout rule: `meikiocr/` stays a lightweight inference package (numpy, opencv, o
 - [x] In Hotaru: vertical recognizer, near-square boxes follow their neighbors, columns read right-to-left (Hotaru branch `feat/meiki-vertical`; vertical CER 1.48 → 0.25, page CER 0.68 → 0.12)
 - [x] Duplicate detection boxes (the same column twice): suppress them here (`_suppress_contained_boxes`; det precision +0.005 on both sets)
 - [x] Port duplicate-box suppression to Hotaru (branch `fix/meiki-duplicate-lines`; synth-v2 page CER 0.179 → 0.160)
-- [ ] Vertical recognizer drops the first character of a column: model-side (Phase 3), or try extra top padding
+- [x] Vertical recognizer drops the first character of a column: tried extra top padding and top context, none helps on synth-v2 (see [benchmark.md](benchmark.md)), so it's left to Phase 3
 - [ ] Spurious horizontal boxes across tightly packed column tops: not seen on the current set; revisit if real screenshots show it
 - [ ] Port right-to-left column order to the Python package (reference only)
 - [ ] Retune `VREC_MAX_CONTENT_HEIGHT` / `VREC_OVERLAP_PX` on the benchmark
@@ -49,5 +49,5 @@ Layout rule: `meikiocr/` stays a lightweight inference package (numpy, opencv, o
 - [ ] Inspect the ONNX graphs to confirm the architecture (the I/O contract matches the RT-DETR / D-FINE family)
 - [ ] Constructor option to load local model files (to test experimental models without uploading)
 - [ ] Training data: synthetic (exact labels) plus teacher pseudo-labels on unlabeled game screenshots
-- [ ] Train a smaller student detector first (it's simpler, and its 64-box limit is a bottleneck), then the recognizers, in `training/`
+- [ ] Train a smaller student detector first (it's simpler, and its 64-box limit is a bottleneck), then the recognizers, in `training/`. The vertical recognizer must not drop the first character of a column (37% of vertical lines on synth, 6% on synth-v2)
 - [ ] Export with the identical ONNX I/O contract. Accept it only if CER stays within an agreed tolerance and it's measurably faster or better on vertical text
