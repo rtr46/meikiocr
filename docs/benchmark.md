@@ -185,7 +185,7 @@ Columns taller than the vertical recognizer's input are read in overlapping segm
 | **320** | **320** | **64** | **0.127** | **0.371** |
 | 240 | 240 | 64 | 0.123 | 0.370 |
 
-The recognizer reads short inputs much better than ones that fill its 480 pixels, both for the segments and for whole columns between 320 and 480. 240 is barely better than 320 and costs more segments (latency p50 on synth 152 vs 139 ms), so 320 was chosen. The overlap makes no difference. Over the whole sets, line CER went 0.106 → 0.071 on synth and 0.209 → 0.191 on synth-v2 (small text 0.281 → 0.270), with horizontal text unchanged.
+The recognizer reads short inputs much better than ones that fill its 480 pixels, both for the segments and for whole columns between 320 and 480. 240 is barely better than 320 and costs more segments (latency p50 on synth 152 vs 139 ms), so 320 was chosen. The overlap makes no difference. Ported to Hotaru (branch `feat/meiki-vertical-segments`, stacked on the duplicate-line fix): synth-v2 vertical CER 0.387 → 0.327, page CER 0.160 → 0.141, horizontal unchanged (`bench/results/v2-hotaru-vertical-seg320.json`); latency +20 ms on synth, whose columns are tall. In the Python package, over the whole sets, line CER went 0.106 → 0.071 on synth and 0.209 → 0.191 on synth-v2 (small text 0.281 → 0.270), with horizontal text unchanged.
 
 ## synth-long: long horizontal lines
 
