@@ -1,0 +1,49 @@
+# Roadmap
+
+Planned work for this fork, in order. Each item should be a small, separately reviewable change with before/after numbers from the [benchmark](benchmark.md). Agents: pick the first unchecked item in the earliest unfinished phase, unless told otherwise.
+
+Layout rule: `meikiocr/` stays a lightweight inference package (numpy, opencv, onnxruntime, huggingface-hub). Tests, benchmark, data tools and training code live in `tests/`, `bench/`, `tools/` and `training/`, which aren't shipped to PyPI.
+
+## Phase 1: Foundations
+
+- [x] Extract pure helpers from `ocr.py` (`_nms_1d`, `_map_char_box`, `_plan_vertical_segments`, `_fix_swapped_pairs`) and unit-test them (`tests/`)
+- [x] Synthetic data generator (`tools/synth/`)
+- [x] Scorer with detection P/R, CER, page CER, latency (`bench/evaluate.py`), plus a committed baseline
+- [ ] Real-screenshot set in `bench/data/real/`, 50-100 images including vertical text. Add a labeling helper that pre-fills ground-truth JSON from `run_ocr` output for hand correction
+- [ ] Record a CUDA baseline (`pip install onnxruntime-gpu`)
+
+## Phase 2: Pipeline refinement (no training)
+
+**Known quirks** (see [development.md](development.md#known-quirks-and-sharp-edges)):
+- [ ] Over-wide horizontal lines: scale y by `effective_h`, not `INPUT_REC_HEIGHT` (`_map_char_box`)
+- [ ] `SWAPPED_PAIRS`: fix every occurrence, not just the first
+- [ ] Warn when the requested provider is unavailable
+- [ ] Accept grayscale and BGRA images
+- [ ] `run_detection`: include `conf`
+
+**Vertical text:**
+- [ ] Orientation from context: suppress or re-assign the spurious horizontal boxes the detector emits across the tops of vertical column blocks. This is the biggest vertical-CER item in the baseline
+- [ ] Reading order: group lines into blocks, with vertical columns right-to-left (improves `page_cer`)
+- [ ] Better handling of near-square (1-2 char) boxes
+- [ ] Retune `VREC_MAX_CONTENT_HEIGHT` / `VREC_OVERLAP_PX` on the benchmark
+- [ ] Optional `blocks` output, additive to the existing per-line schema
+
+**Long horizontal lines:**
+- [ ] Split lines beyond the ~48-char recognizer limit into overlapping segments, as vertical columns already are
+
+**Pop-up dictionary use** (new additive API, also exposed in the CLI):
+- [ ] `region=(x1, y1, x2, y2)` on `run_ocr`: crop before detection, so small text is detected at a higher effective resolution
+- [ ] `ocr_at_point(image, x, y)`: returns the line and character index under a cursor
+- [ ] Frame cache: skip detection when the frame is unchanged, and re-recognize only changed boxes
+- [ ] Optional warm-up at construction
+
+**Cheap speedups:**
+- [ ] FP16 / INT8 (`onnxruntime.quantization`) variants and the TensorRT EP, each benchmarked for CER vs latency
+
+## Phase 3: Distillation / model replacement (GPU)
+
+- [ ] Inspect the ONNX graphs to confirm the architecture (the I/O contract matches the RT-DETR / D-FINE family)
+- [ ] Constructor option to load local model files (to test experimental models without uploading)
+- [ ] Training data: synthetic (exact labels) plus teacher pseudo-labels on unlabeled game screenshots
+- [ ] Train a smaller student detector first (it's simpler, and its 64-box limit is a bottleneck), then the recognizers, in `training/`
+- [ ] Export with the identical ONNX I/O contract. Accept it only if CER stays within an agreed tolerance and it's measurably faster or better on vertical text

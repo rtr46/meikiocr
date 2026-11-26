@@ -1,0 +1,86 @@
+# Python API reference
+
+```python
+from meikiocr import MeikiOCR
+```
+
+`MeikiOCR` is the only public class. Images are always **OpenCV-style NumPy arrays**: `uint8`, shape `(H, W, 3)`, **BGR** channel order, as returned by `cv2.imread(path, cv2.IMREAD_COLOR)`. Grayscale (2D) or BGRA (4-channel) arrays are not converted for you; convert them with `cv2.cvtColor` first.
+
+Coordinates in results are integer pixels in the input image's coordinate space, as `[x1, y1, x2, y2]` with `(x1, y1)` the top-left corner.
+
+## `MeikiOCR(provider=None, max_batch_size=8)`
+
+Loads the three ONNX models and creates one ONNX Runtime session for each. This is the expensive step (model download on first use, then session creation), so create one instance and reuse it.
+
+| Parameter | Meaning |
+| --- | --- |
+| `provider` | Name of an ONNX Runtime execution provider. Used only if it is in `onnxruntime.get_available_providers()`; otherwise ignored without a warning. |
+| `max_batch_size` | Maximum number of line crops sent to the recognition model in one inference call. Lower it to reduce peak memory use, raise it for throughput on GPUs. Only `run_ocr` uses it. |
+
+**Provider selection order:** the requested `provider` if available, then `CUDAExecutionProvider`, then `CPUExecutionProvider`, then whatever providers ONNX Runtime reports. Only one provider is passed to each session.
+
+**Attributes set after construction:**
+
+| Attribute | Meaning |
+| --- | --- |
+| `active_provider` | Provider the detection session actually uses (for example `"CPUExecutionProvider"`) |
+| `max_batch_size` | As passed in |
+| `det_session`, `rec_session`, `vrec_session` | The underlying `onnxruntime.InferenceSession` objects (detection, horizontal recognition, vertical recognition) |
+
+**Side effects:** calls `onnxruntime.set_default_logger_severity(3)`, which silences ONNX Runtime warnings for the **whole process**, not just this instance.
+
+**Errors:** raises whatever `huggingface_hub.hf_hub_download` raises if a model is neither cached nor downloadable, or whatever ONNX Runtime raises if a session cannot be created.
+
+## `run_ocr(image, det_threshold=0.5, rec_threshold=0.1, punct_conf_factor=1.0)`
+
+Runs the full pipeline: detection, then recognition of every detected line.
+
+| Parameter | Meaning |
+| --- | --- |
+| `image` | BGR image array |
+| `det_threshold` | Minimum detection score for a line box to be kept (strictly greater than) |
+| `rec_threshold` | Minimum score for a character candidate (candidates below it are discarded) |
+| `punct_conf_factor` | Multiplier for the confidence of punctuation characters (Unicode category `P*`) before overlap resolution. `< 1.0` makes punctuation lose ties to overlapping letters or kana. The adjusted confidence is the one reported in the output. |
+
+**Returns:** a list of line dicts, one per detected box, ordered by the box's top edge. See [output-format.md](output-format.md). Returns `[]` if nothing is detected. A detected box can still produce a line with empty `text` (for example a zero-size box or one where no character passed the threshold); filter on `line["text"]` if you only want lines with text.
+
+## `run_detection(image, conf_threshold=0.5)`
+
+Runs only the detection model. Faster than `run_ocr` when you only need line positions.
+
+**Returns:** a list of `{"bbox": [x1, y1, x2, y2]}` dicts sorted by `y1`. There is no confidence value in the result (the method's docstring mentions a `conf` key, but none is returned).
+
+> The top-level README shows `run_detection(self, image, det_threshold=..., rec_threshold=...)`. That is not the real signature: the only threshold argument is `conf_threshold`, and `self` should not be passed.
+
+## `run_recognition(text_line_images, conf_threshold=0.1, punct_conf_factor=1.0)`
+
+Runs only recognition, on images that are already cropped to a single text line each.
+
+| Parameter | Meaning |
+| --- | --- |
+| `text_line_images` | List of BGR arrays, one text line each |
+| `conf_threshold` | Same as `rec_threshold` in `run_ocr` |
+| `punct_conf_factor` | Same as in `run_ocr` |
+
+**Returns:** a list with one line dict per input image, in input order. Character boxes are in each crop's own coordinate space. Orientation is decided per image (`height > width` means vertical).
+
+Differences from `run_ocr`:
+
+- Each image is run through the model in its own inference call; there is no batching across images and `max_batch_size` isn't used.
+- Tall vertical crops are still split into overlapping segments, but all segments of one image go through the model in a single call.
+
+## Logging
+
+The module logs to `logging.getLogger("meikiocr.ocr")`, which has a `NullHandler` attached, so nothing is printed unless you configure logging:
+
+```python
+import logging
+logging.basicConfig(level=logging.INFO)    # shows the chosen provider and batch size
+logging.basicConfig(level=logging.DEBUG)   # very verbose: box counts, vertical split segments, every kept or suppressed character
+```
+
+A `WARNING` is logged whenever a model is not in the local cache and has to be downloaded.
+
+## Thread safety
+
+ONNX Runtime sessions are safe to call from several threads, and `MeikiOCR` keeps no per-call state on the instance, so one instance can be shared between threads. Thread spinning is disabled in the session options (see [architecture.md](architecture.md#onnx-runtime-session-options)).
