@@ -25,7 +25,7 @@ Layout rule: `meikiocr/` stays a lightweight inference package (numpy, opencv, o
 **Vertical text:**
 - [x] In Hotaru: vertical recognizer, near-square boxes follow their neighbors, columns read right-to-left (Hotaru branch `feat/meiki-vertical`; vertical CER 1.48 → 0.25, page CER 0.68 → 0.12)
 - [x] Duplicate detection boxes (the same column twice): suppress them here (`_suppress_contained_boxes`; det precision +0.005 on both sets)
-- [ ] Port duplicate-box suppression to Hotaru
+- [x] Port duplicate-box suppression to Hotaru (branch `fix/meiki-duplicate-lines`; synth-v2 page CER 0.179 → 0.160)
 - [ ] Vertical recognizer drops the first character of a column: model-side (Phase 3), or try extra top padding
 - [ ] Spurious horizontal boxes across tightly packed column tops: not seen on the current set; revisit if real screenshots show it
 - [ ] Port right-to-left column order to the Python package (reference only)
