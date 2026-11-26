@@ -1,8 +1,8 @@
 {
  "meta": {
-  "date": "2026-11-26T04:43:52",
+  "date": "2026-11-26T10:50:32",
   "meikiocr_version": "0.3.5",
-  "git_commit": "1be3541",
+  "git_commit": "d829bda",
   "engine": "meikiocr-python",
   "provider": "CPUExecutionProvider",
   "models": [
@@ -24,21 +24,21 @@
   "images": 400,
   "gt_lines": 998,
   "gt_lines_vertical": 344,
-  "det_precision": 0.9488229273285568,
+  "det_precision": 0.9537037037037037,
   "det_recall": 0.9288577154308617,
-  "det_f1": 0.9387341772151899,
-  "line_cer": 0.21245309806307677,
+  "det_f1": 0.9411167512690355,
+  "line_cer": 0.2093094006693033,
   "line_cer_horizontal": 0.07215721572157216,
-  "line_cer_vertical": 0.4300469483568075,
-  "line_cer_small": 0.28135388334844363,
+  "line_cer_vertical": 0.4297339593114241,
+  "line_cer_small": 0.2810516772438803,
   "line_cer_medium": 0.13804315696127697,
   "line_cer_large": 0.14420952982013252,
   "line_exact": 0.4649298597194389,
-  "page_cer": 0.2743129500050705,
+  "page_cer": 0.2738059020383328,
   "orientation_acc": 1.0,
-  "latency_ms_mean": 126.41369925040635,
-  "latency_ms_p50": 124.39415001426823,
-  "latency_ms_p95": 162.68786498112604
+  "latency_ms_mean": 152.72239624900976,
+  "latency_ms_p50": 148.73759998590685,
+  "latency_ms_p95": 208.1175400002394
  },
  "per_image": [
   {
@@ -99,11 +99,11 @@
    "page_chars": 41,
    "page_errors": 6,
    "image": "000000.png",
-   "latency_ms": 174.27950003184378
+   "latency_ms": 201.99530001264066
   },
   {
    "gt_lines": 2,
-   "pred_lines": 3,
+   "pred_lines": 2,
    "matched": 2,
    "chars": {
     "h": 0,
@@ -111,7 +111,7 @@
    },
    "errors": {
     "h": 0,
-    "v": 11
+    "v": 10
    },
    "exact": 0,
    "size_chars": {
@@ -120,12 +120,12 @@
     "large": 0
    },
    "size_errors": {
-    "small": 11,
+    "small": 10,
     "medium": 0,
     "large": 0
    },
    "orient_ok": 2,
-   "fp_chars": 17,
+   "fp_chars": 0,
    "lines": [
     {
      "gt": "首尾連れて行く要覧極点",
@@ -136,16 +136,16 @@
     },
     {
      "gt": "魔王の城は北の山の向こうにあるらしい。",
-     "pred": "王の対は北のの、向一こうにあるらしいょ",
-     "errors": 6,
+     "pred": "王の対は北の山の向こうあろらしい、",
+     "errors": 5,
      "is_vertical": true,
      "size": 11
     }
    ],
    "page_chars": 30,
-   "page_errors": 28,
+   "page_errors": 25,
    "image": "000001.png",
-   "latency_ms": 139.93380003375933
+   "latency_ms": 152.87270001135767
   },
   {
    "gt_lines": 1,
@@ -184,7 +184,7 @@
    "page_chars": 14,
    "page_errors": 0,
    "image": "000002.png",
-   "latency_ms": 114.07640000106767
+   "latency_ms": 146.3960999972187
   },
   {
    "gt_lines": 3,
@@ -237,7 +237,7 @@
    "page_chars": 19,
    "page_errors": 19,
    "image": "000003.png",
-   "latency_ms": 101.23220004606992
+   "latency_ms": 137.01599999330938
   },
   {
    "gt_lines": 4,
@@ -297,7 +297,7 @@
    "page_chars": 58,
    "page_errors": 0,
    "image": "000004.png",
-   "latency_ms": 172.81610000645742
+   "latency_ms": 163.58170000603423
   },
   {
    "gt_lines": 1,
@@ -336,7 +336,7 @@
    "page_chars": 14,
    "page_errors": 0,
    "image": "000005.png",
-   "latency_ms": 106.48730001412332
+   "latency_ms": 147.0351999741979
   },
   {
    "gt_lines": 1,
@@ -375,7 +375,7 @@
    "page_chars": 8,
    "page_errors": 4,
    "image": "000006.png",
-   "latency_ms": 135.80310001270846
+   "latency_ms": 178.18430002080277
   },
   {
    "gt_lines": 4,
@@ -435,7 +435,7 @@
    "page_chars": 57,
    "page_errors": 56,
    "image": "000007.png",
-   "latency_ms": 93.35520002059639
+   "latency_ms": 118.43799997586757
   },
   {
    "gt_lines": 2,
@@ -481,7 +481,7 @@
    "page_chars": 24,
    "page_errors": 0,
    "image": "000008.png",
-   "latency_ms": 139.09519999288023
+   "latency_ms": 139.97240003664047
   },
   {
    "gt_lines": 2,
@@ -527,7 +527,7 @@
    "page_chars": 12,
    "page_errors": 1,
    "image": "000009.png",
-   "latency_ms": 116.26899999100715
+   "latency_ms": 133.9610000140965
   },
   {
    "gt_lines": 1,
@@ -566,7 +566,7 @@
    "page_chars": 15,
    "page_errors": 0,
    "image": "000010.png",
-   "latency_ms": 134.3755000270903
+   "latency_ms": 124.39020001329482
   },
   {
    "gt_lines": 2,
@@ -612,7 +612,7 @@
    "page_chars": 20,
    "page_errors": 0,
    "image": "000011.png",
-   "latency_ms": 126.01339997490868
+   "latency_ms": 124.94970002444461
   },
   {
    "gt_lines": 3,
@@ -665,7 +665,7 @@
    "page_chars": 26,
    "page_errors": 9,
    "image": "000012.png",
-   "latency_ms": 116.54190003173426
+   "latency_ms": 129.7286000335589
   },
   {
    "gt_lines": 2,
@@ -711,7 +711,7 @@
    "page_chars": 21,
    "page_errors": 17,
    "image": "000013.png",
-   "latency_ms": 108.91589999664575
+   "latency_ms": 121.33560003712773
   },
   {
    "gt_lines": 4,
@@ -771,7 +771,7 @@
    "page_chars": 25,
    "page_errors": 15,
    "image": "000014.png",
-   "latency_ms": 124.98489994322881
+   "latency_ms": 147.5460000219755
   },
   {
    "gt_lines": 2,
@@ -817,7 +817,7 @@
    "page_chars": 21,
    "page_errors": 4,
    "image": "000015.png",
-   "latency_ms": 128.6437999806367
+   "latency_ms": 125.34400000004098
   },
   {
    "gt_lines": 1,
@@ -856,7 +856,7 @@
    "page_chars": 10,
    "page_errors": 1,
    "image": "000016.png",
-   "latency_ms": 108.85069996584207
+   "latency_ms": 121.09710002550855
   },
   {
    "gt_lines": 3,
@@ -909,7 +909,7 @@
    "page_chars": 26,
    "page_errors": 0,
    "image": "000017.png",
-   "latency_ms": 133.8980000000447
+   "latency_ms": 140.9665000392124
   },
   {
    "gt_lines": 1,
@@ -948,7 +948,7 @@
    "page_chars": 11,
    "page_errors": 0,
    "image": "000018.png",
-   "latency_ms": 105.01529998145998
+   "latency_ms": 133.1544000422582
   },
   {
    "gt_lines": 2,
@@ -994,7 +994,7 @@
    "page_chars": 21,
    "page_errors": 21,
    "image": "000019.png",
-   "latency_ms": 106.03600001195446
+   "latency_ms": 108.47099998500198
   },
   {
    "gt_lines": 3,
@@ -1047,7 +1047,7 @@
    "page_chars": 29,
    "page_errors": 3,
    "image": "000020.png",
-   "latency_ms": 140.37600002484396
+   "latency_ms": 164.82529998756945
   },
   {
    "gt_lines": 2,
@@ -1093,7 +1093,7 @@
    "page_chars": 16,
    "page_errors": 0,
    "image": "000021.png",
-   "latency_ms": 126.09510001493618
+   "latency_ms": 132.33009999385104
   },
   {
    "gt_lines": 1,
@@ -1132,7 +1132,7 @@
    "page_chars": 15,
    "page_errors": 0,
    "image": "000022.png",
-   "latency_ms": 102.16599999694154
+   "latency_ms": 122.71819997113198
   },
   {
    "gt_lines": 4,
@@ -1192,7 +1192,7 @@
    "page_chars": 27,
    "page_errors": 22,
    "image": "000023.png",
-   "latency_ms": 119.56520000239834
+   "latency_ms": 187.383399985265
   },
   {
    "gt_lines": 3,
@@ -1245,7 +1245,7 @@
    "page_chars": 22,
    "page_errors": 4,
    "image": "000024.png",
-   "latency_ms": 141.2592999986373
+   "latency_ms": 158.52420002920553
   },
   {
    "gt_lines": 1,
@@ -1284,7 +1284,7 @@
    "page_chars": 10,
    "page_errors": 6,
    "image": "000025.png",
-   "latency_ms": 145.32980002695695
+   "latency_ms": 118.7703000032343
   },
   {
    "gt_lines": 3,
@@ -1337,11 +1337,11 @@
    "page_chars": 25,
    "page_errors": 1,
    "image": "000026.png",
-   "latency_ms": 139.43430001381785
+   "latency_ms": 165.21279996959493
   },
   {
    "gt_lines": 3,
-   "pred_lines": 4,
+   "pred_lines": 3,
    "matched": 3,
    "chars": {
     "h": 0,
@@ -1363,7 +1363,7 @@
     "large": 4
    },
    "orient_ok": 3,
-   "fp_chars": 3,
+   "fp_chars": 0,
    "lines": [
     {
      "gt": "魔女と獣落ち",
@@ -1390,7 +1390,7 @@
    "page_chars": 13,
    "page_errors": 14,
    "image": "000027.png",
-   "latency_ms": 123.33370000123978
+   "latency_ms": 132.82669999171048
   },
   {
    "gt_lines": 3,
@@ -1443,7 +1443,7 @@
    "page_chars": 24,
    "page_errors": 3,
    "image": "000028.png",
-   "latency_ms": 160.2771999896504
+   "latency_ms": 197.8125000023283
   },
   {
    "gt_lines": 1,
@@ -1482,7 +1482,7 @@
    "page_chars": 18,
    "page_errors": 1,
    "image": "000029.png",
-   "latency_ms": 111.4856000058353
+   "latency_ms": 111.4056000369601
   },
   {
    "gt_lines": 2,
@@ -1528,7 +1528,7 @@
    "page_chars": 9,
    "page_errors": 3,
    "image": "000030.png",
-   "latency_ms": 95.05009994609281
+   "latency_ms": 112.91379999602214
   },
   {
    "gt_lines": 3,
@@ -1581,7 +1581,7 @@
    "page_chars": 27,
    "page_errors": 3,
    "image": "000031.png",
-   "latency_ms": 154.39209999749437
+   "latency_ms": 158.75910001341254
   },
   {
    "gt_lines": 4,
@@ -1641,7 +1641,7 @@
    "page_chars": 19,
    "page_errors": 16,
    "image": "000032.png",
-   "latency_ms": 121.85840000165626
+   "latency_ms": 117.33440001262352
   },
   {
    "gt_lines": 1,
@@ -1680,7 +1680,7 @@
    "page_chars": 9,
    "page_errors": 9,
    "image": "000033.png",
-   "latency_ms": 81.3575999927707
+   "latency_ms": 85.36709996405989
   },
   {
    "gt_lines": 3,
@@ -1733,7 +1733,7 @@
    "page_chars": 36,
    "page_errors": 1,
    "image": "000034.png",
-   "latency_ms": 143.31469999160618
+   "latency_ms": 158.43369998037815
   },
   {
    "gt_lines": 4,
@@ -1793,7 +1793,7 @@
    "page_chars": 35,
    "page_errors": 5,
    "image": "000035.png",
-   "latency_ms": 145.8686999976635
+   "latency_ms": 175.50270003266633
   },
   {
    "gt_lines": 2,
@@ -1839,7 +1839,7 @@
    "page_chars": 13,
    "page_errors": 0,
    "image": "000036.png",
-   "latency_ms": 123.94570000469685
+   "latency_ms": 140.01919998554513
   },
   {
    "gt_lines": 2,
@@ -1885,7 +1885,7 @@
    "page_chars": 25,
    "page_errors": 6,
    "image": "000037.png",
-   "latency_ms": 113.03210002370179
+   "latency_ms": 126.94119999650866
   },
   {
    "gt_lines": 1,
@@ -1924,7 +1924,7 @@
    "page_chars": 6,
    "page_errors": 0,
    "image": "000038.png",
-   "latency_ms": 123.56440001167357
+   "latency_ms": 99.4770000106655
   },
   {
    "gt_lines": 4,
@@ -1984,7 +1984,7 @@
    "page_chars": 31,
    "page_errors": 13,
    "image": "000039.png",
-   "latency_ms": 121.49699998553842
+   "latency_ms": 153.8052000105381
   },
   {
    "gt_lines": 4,
@@ -2044,7 +2044,7 @@
    "page_chars": 41,
    "page_errors": 0,
    "image": "000040.png",
-   "latency_ms": 169.35899999225512
+   "latency_ms": 166.56870004953817
   },
   {
    "gt_lines": 3,
@@ -2097,7 +2097,7 @@
    "page_chars": 31,
    "page_errors": 0,
    "image": "000041.png",
-   "latency_ms": 143.03650002693757
+   "latency_ms": 153.61670003039762
   },
   {
    "gt_lines": 3,
@@ -2150,7 +2150,7 @@
    "page_chars": 31,
    "page_errors": 27,
    "image": "000042.png",
-   "latency_ms": 105.01469997689128
+   "latency_ms": 114.2892999923788
   },
   {
    "gt_lines": 4,
@@ -2210,7 +2210,7 @@
    "page_chars": 63,
    "page_errors": 1,
    "image": "000043.png",
-   "latency_ms": 145.56630002334714
+   "latency_ms": 153.4887999878265
   },
   {
    "gt_lines": 4,
@@ -2270,7 +2270,7 @@
    "page_chars": 54,
    "page_errors": 0,
    "image": "000044.png",
-   "latency_ms": 156.86160000041127
+   "latency_ms": 189.5607999758795
   },
   {
    "gt_lines": 3,
@@ -2323,7 +2323,7 @@
    "page_chars": 36,
    "page_errors": 35,
    "image": "000045.png",
-   "latency_ms": 138.49949999712408
+   "latency_ms": 148.02000002237037
   },
   {
    "gt_lines": 4,
@@ -2383,7 +2383,7 @@
    "page_chars": 42,
    "page_errors": 1,
    "image": "000046.png",
-   "latency_ms": 154.51580000808463
+   "latency_ms": 183.36279998766258
   },
   {
    "gt_lines": 2,
@@ -2429,7 +2429,7 @@
    "page_chars": 21,
    "page_errors": 2,
    "image": "000047.png",
-   "latency_ms": 141.36900001903996
+   "latency_ms": 168.3058000053279
   },
   {
    "gt_lines": 4,
@@ -2489,7 +2489,7 @@
    "page_chars": 36,
    "page_errors": 17,
    "image": "000048.png",
-   "latency_ms": 158.04050001315773
+   "latency_ms": 142.0395000022836
   },
   {
    "gt_lines": 4,
@@ -2549,7 +2549,7 @@
    "page_chars": 26,
    "page_errors": 18,
    "image": "000049.png",
-   "latency_ms": 126.51749997166917
+   "latency_ms": 125.29440002981573
   },
   {
    "gt_lines": 4,
@@ -2609,7 +2609,7 @@
    "page_chars": 33,
    "page_errors": 2,
    "image": "000050.png",
-   "latency_ms": 152.00239996192977
+   "latency_ms": 177.5015999446623
   },
   {
    "gt_lines": 3,
@@ -2662,7 +2662,7 @@
    "page_chars": 34,
    "page_errors": 27,
    "image": "000051.png",
-   "latency_ms": 121.63940002210438
+   "latency_ms": 153.37140002520755
   },
   {
    "gt_lines": 4,
@@ -2722,7 +2722,7 @@
    "page_chars": 33,
    "page_errors": 23,
    "image": "000052.png",
-   "latency_ms": 115.55279995081946
+   "latency_ms": 140.7785999472253
   },
   {
    "gt_lines": 1,
@@ -2761,7 +2761,7 @@
    "page_chars": 6,
    "page_errors": 0,
    "image": "000053.png",
-   "latency_ms": 111.21010000351816
+   "latency_ms": 119.29320002673194
   },
   {
    "gt_lines": 2,
@@ -2807,7 +2807,7 @@
    "page_chars": 18,
    "page_errors": 4,
    "image": "000054.png",
-   "latency_ms": 104.50519999722019
+   "latency_ms": 119.33950003003702
   },
   {
    "gt_lines": 4,
@@ -2867,7 +2867,7 @@
    "page_chars": 32,
    "page_errors": 28,
    "image": "000055.png",
-   "latency_ms": 133.69350001448765
+   "latency_ms": 137.55879999371246
   },
   {
    "gt_lines": 4,
@@ -2927,7 +2927,7 @@
    "page_chars": 31,
    "page_errors": 31,
    "image": "000056.png",
-   "latency_ms": 86.45489998161793
+   "latency_ms": 106.98199999751523
   },
   {
    "gt_lines": 2,
@@ -2973,7 +2973,7 @@
    "page_chars": 9,
    "page_errors": 0,
    "image": "000057.png",
-   "latency_ms": 132.17439997242764
+   "latency_ms": 168.4858999797143
   },
   {
    "gt_lines": 3,
@@ -3026,7 +3026,7 @@
    "page_chars": 35,
    "page_errors": 3,
    "image": "000058.png",
-   "latency_ms": 137.98410003073514
+   "latency_ms": 175.74639996746555
   },
   {
    "gt_lines": 2,
@@ -3072,7 +3072,7 @@
    "page_chars": 21,
    "page_errors": 0,
    "image": "000059.png",
-   "latency_ms": 132.50770000740886
+   "latency_ms": 140.95189998624846
   },
   {
    "gt_lines": 4,
@@ -3132,7 +3132,7 @@
    "page_chars": 27,
    "page_errors": 1,
    "image": "000060.png",
-   "latency_ms": 156.5712000010535
+   "latency_ms": 200.9585999767296
   },
   {
    "gt_lines": 2,
@@ -3178,7 +3178,7 @@
    "page_chars": 21,
    "page_errors": 14,
    "image": "000061.png",
-   "latency_ms": 128.56440001633018
+   "latency_ms": 145.83569997921586
   },
   {
    "gt_lines": 4,
@@ -3238,7 +3238,7 @@
    "page_chars": 43,
    "page_errors": 5,
    "image": "000062.png",
-   "latency_ms": 154.38650001306087
+   "latency_ms": 163.53239997988567
   },
   {
    "gt_lines": 2,
@@ -3284,7 +3284,7 @@
    "page_chars": 15,
    "page_errors": 2,
    "image": "000063.png",
-   "latency_ms": 105.02130002714694
+   "latency_ms": 110.63129996182397
   },
   {
    "gt_lines": 4,
@@ -3344,7 +3344,7 @@
    "page_chars": 29,
    "page_errors": 2,
    "image": "000064.png",
-   "latency_ms": 156.386399990879
+   "latency_ms": 215.47180000925437
   },
   {
    "gt_lines": 1,
@@ -3383,7 +3383,7 @@
    "page_chars": 9,
    "page_errors": 1,
    "image": "000065.png",
-   "latency_ms": 107.25929995533079
+   "latency_ms": 105.67089996766299
   },
   {
    "gt_lines": 2,
@@ -3429,7 +3429,7 @@
    "page_chars": 15,
    "page_errors": 1,
    "image": "000066.png",
-   "latency_ms": 121.91370001528412
+   "latency_ms": 127.5747999898158
   },
   {
    "gt_lines": 4,
@@ -3489,7 +3489,7 @@
    "page_chars": 49,
    "page_errors": 0,
    "image": "000067.png",
-   "latency_ms": 149.63150001130998
+   "latency_ms": 179.8601999762468
   },
   {
    "gt_lines": 1,
@@ -3528,7 +3528,7 @@
    "page_chars": 5,
    "page_errors": 0,
    "image": "000068.png",
-   "latency_ms": 111.56190000474453
+   "latency_ms": 108.93360001500696
   },
   {
    "gt_lines": 2,
@@ -3574,7 +3574,7 @@
    "page_chars": 27,
    "page_errors": 10,
    "image": "000069.png",
-   "latency_ms": 101.24410002026707
+   "latency_ms": 110.61759997392073
   },
   {
    "gt_lines": 3,
@@ -3627,7 +3627,7 @@
    "page_chars": 20,
    "page_errors": 8,
    "image": "000070.png",
-   "latency_ms": 127.22239998402074
+   "latency_ms": 119.33449999196455
   },
   {
    "gt_lines": 3,
@@ -3680,7 +3680,7 @@
    "page_chars": 19,
    "page_errors": 14,
    "image": "000071.png",
-   "latency_ms": 129.73109999438748
+   "latency_ms": 120.27349998243153
   },
   {
    "gt_lines": 4,
@@ -3740,7 +3740,7 @@
    "page_chars": 30,
    "page_errors": 0,
    "image": "000072.png",
-   "latency_ms": 163.05390000343323
+   "latency_ms": 168.0035999743268
   },
   {
    "gt_lines": 2,
@@ -3786,7 +3786,7 @@
    "page_chars": 12,
    "page_errors": 11,
    "image": "000073.png",
-   "latency_ms": 101.52329999255016
+   "latency_ms": 122.8287999983877
   },
   {
    "gt_lines": 1,
@@ -3825,7 +3825,7 @@
    "page_chars": 2,
    "page_errors": 0,
    "image": "000074.png",
-   "latency_ms": 112.77210002299398
+   "latency_ms": 140.4694000375457
   },
   {
    "gt_lines": 2,
@@ -3871,7 +3871,7 @@
    "page_chars": 25,
    "page_errors": 11,
    "image": "000075.png",
-   "latency_ms": 114.79720001807436
+   "latency_ms": 132.9560999874957
   },
   {
    "gt_lines": 4,
@@ -3931,7 +3931,7 @@
    "page_chars": 29,
    "page_errors": 1,
    "image": "000076.png",
-   "latency_ms": 146.67159999953583
+   "latency_ms": 172.53579996759072
   },
   {
    "gt_lines": 2,
@@ -3977,7 +3977,7 @@
    "page_chars": 16,
    "page_errors": 10,
    "image": "000077.png",
-   "latency_ms": 106.51589999906719
+   "latency_ms": 109.69809995731339
   },
   {
    "gt_lines": 3,
@@ -4030,7 +4030,7 @@
    "page_chars": 32,
    "page_errors": 0,
    "image": "000078.png",
-   "latency_ms": 135.41350001469254
+   "latency_ms": 145.80699999351054
   },
   {
    "gt_lines": 1,
@@ -4069,7 +4069,7 @@
    "page_chars": 12,
    "page_errors": 2,
    "image": "000079.png",
-   "latency_ms": 93.68789999280125
+   "latency_ms": 104.81940000317991
   },
   {
    "gt_lines": 3,
@@ -4122,7 +4122,7 @@
    "page_chars": 32,
    "page_errors": 21,
    "image": "000080.png",
-   "latency_ms": 110.35200004698709
+   "latency_ms": 120.33269996754825
   },
   {
    "gt_lines": 2,
@@ -4168,7 +4168,7 @@
    "page_chars": 17,
    "page_errors": 13,
    "image": "000081.png",
-   "latency_ms": 110.4617000091821
+   "latency_ms": 104.0824000374414
   },
   {
    "gt_lines": 1,
@@ -4207,7 +4207,7 @@
    "page_chars": 8,
    "page_errors": 1,
    "image": "000082.png",
-   "latency_ms": 101.31830000318587
+   "latency_ms": 104.88179995445535
   },
   {
    "gt_lines": 1,
@@ -4246,7 +4246,7 @@
    "page_chars": 12,
    "page_errors": 10,
    "image": "000083.png",
-   "latency_ms": 99.02089997194707
+   "latency_ms": 97.85560000455007
   },
   {
    "gt_lines": 4,
@@ -4306,7 +4306,7 @@
    "page_chars": 56,
    "page_errors": 1,
    "image": "000084.png",
-   "latency_ms": 165.14649998862296
+   "latency_ms": 198.5137999872677
   },
   {
    "gt_lines": 1,
@@ -4345,7 +4345,7 @@
    "page_chars": 6,
    "page_errors": 0,
    "image": "000085.png",
-   "latency_ms": 92.76739996857941
+   "latency_ms": 99.39510002732277
   },
   {
    "gt_lines": 4,
@@ -4405,7 +4405,7 @@
    "page_chars": 40,
    "page_errors": 34,
    "image": "000086.png",
-   "latency_ms": 112.69039998296648
+   "latency_ms": 133.9968999964185
   },
   {
    "gt_lines": 3,
@@ -4458,7 +4458,7 @@
    "page_chars": 29,
    "page_errors": 3,
    "image": "000087.png",
-   "latency_ms": 154.59490002831444
+   "latency_ms": 152.70460001192987
   },
   {
    "gt_lines": 1,
@@ -4497,7 +4497,7 @@
    "page_chars": 11,
    "page_errors": 0,
    "image": "000088.png",
-   "latency_ms": 106.09800001839176
+   "latency_ms": 133.90190002974123
   },
   {
    "gt_lines": 4,
@@ -4557,7 +4557,7 @@
    "page_chars": 40,
    "page_errors": 1,
    "image": "000089.png",
-   "latency_ms": 158.96439994685352
+   "latency_ms": 165.57349998038262
   },
   {
    "gt_lines": 3,
@@ -4610,7 +4610,7 @@
    "page_chars": 20,
    "page_errors": 0,
    "image": "000090.png",
-   "latency_ms": 137.90460000745952
+   "latency_ms": 147.40529999835417
   },
   {
    "gt_lines": 2,
@@ -4656,7 +4656,7 @@
    "page_chars": 19,
    "page_errors": 0,
    "image": "000091.png",
-   "latency_ms": 137.27090001339093
+   "latency_ms": 139.25050001125783
   },
   {
    "gt_lines": 1,
@@ -4695,7 +4695,7 @@
    "page_chars": 13,
    "page_errors": 0,
    "image": "000092.png",
-   "latency_ms": 111.66120000416413
+   "latency_ms": 123.40629997197539
   },
   {
    "gt_lines": 2,
@@ -4741,7 +4741,7 @@
    "page_chars": 17,
    "page_errors": 7,
    "image": "000093.png",
-   "latency_ms": 108.07429999113083
+   "latency_ms": 106.74199997447431
   },
   {
    "gt_lines": 2,
@@ -4787,7 +4787,7 @@
    "page_chars": 9,
    "page_errors": 0,
    "image": "000094.png",
-   "latency_ms": 115.70449999999255
+   "latency_ms": 127.84820003435016
   },
   {
    "gt_lines": 4,
@@ -4847,7 +4847,7 @@
    "page_chars": 28,
    "page_errors": 21,
    "image": "000095.png",
-   "latency_ms": 116.96140002459288
+   "latency_ms": 117.80850001377985
   },
   {
    "gt_lines": 2,
@@ -4893,7 +4893,7 @@
    "page_chars": 18,
    "page_errors": 1,
    "image": "000096.png",
-   "latency_ms": 124.639899993781
+   "latency_ms": 130.75380004011095
   },
   {
    "gt_lines": 3,
@@ -4946,7 +4946,7 @@
    "page_chars": 30,
    "page_errors": 1,
    "image": "000097.png",
-   "latency_ms": 146.31179999560118
+   "latency_ms": 142.97309995163232
   },
   {
    "gt_lines": 4,
@@ -5006,7 +5006,7 @@
    "page_chars": 32,
    "page_errors": 0,
    "image": "000098.png",
-   "latency_ms": 158.02159998565912
+   "latency_ms": 213.05170003324747
   },
   {
    "gt_lines": 4,
@@ -5066,7 +5066,7 @@
    "page_chars": 42,
    "page_errors": 36,
    "image": "000099.png",
-   "latency_ms": 123.85380000341684
+   "latency_ms": 163.57600002083927
   },
   {
    "gt_lines": 2,
@@ -5112,7 +5112,7 @@
    "page_chars": 25,
    "page_errors": 1,
    "image": "000100.png",
-   "latency_ms": 118.79040003987029
+   "latency_ms": 160.1988000329584
   },
   {
    "gt_lines": 2,
@@ -5158,7 +5158,7 @@
    "page_chars": 29,
    "page_errors": 0,
    "image": "000101.png",
-   "latency_ms": 129.6740000252612
+   "latency_ms": 164.33530003996566
   },
   {
    "gt_lines": 1,
@@ -5197,7 +5197,7 @@
    "page_chars": 9,
    "page_errors": 0,
    "image": "000102.png",
-   "latency_ms": 96.80539998225868
+   "latency_ms": 116.56250001396984
   },
   {
    "gt_lines": 1,
@@ -5236,7 +5236,7 @@
    "page_chars": 8,
    "page_errors": 2,
    "image": "000103.png",
-   "latency_ms": 109.76670001400635
+   "latency_ms": 139.91660001920536
   },
   {
    "gt_lines": 3,
@@ -5289,7 +5289,7 @@
    "page_chars": 26,
    "page_errors": 0,
    "image": "000104.png",
-   "latency_ms": 144.51919996645302
+   "latency_ms": 197.9754000203684
   },
   {
    "gt_lines": 2,
@@ -5335,7 +5335,7 @@
    "page_chars": 35,
    "page_errors": 0,
    "image": "000105.png",
-   "latency_ms": 118.92949999310076
+   "latency_ms": 167.5136999692768
   },
   {
    "gt_lines": 1,
@@ -5374,7 +5374,7 @@
    "page_chars": 14,
    "page_errors": 1,
    "image": "000106.png",
-   "latency_ms": 102.3991999682039
+   "latency_ms": 114.83420000877231
   },
   {
    "gt_lines": 4,
@@ -5434,7 +5434,7 @@
    "page_chars": 34,
    "page_errors": 3,
    "image": "000107.png",
-   "latency_ms": 174.71569997724146
+   "latency_ms": 188.61019995529205
   },
   {
    "gt_lines": 2,
@@ -5480,7 +5480,7 @@
    "page_chars": 23,
    "page_errors": 1,
    "image": "000108.png",
-   "latency_ms": 124.23909996869043
+   "latency_ms": 165.75939999893308
   },
   {
    "gt_lines": 2,
@@ -5526,7 +5526,7 @@
    "page_chars": 16,
    "page_errors": 2,
    "image": "000109.png",
-   "latency_ms": 118.3661000104621
+   "latency_ms": 129.9266000278294
   },
   {
    "gt_lines": 3,
@@ -5579,7 +5579,7 @@
    "page_chars": 26,
    "page_errors": 1,
    "image": "000110.png",
-   "latency_ms": 140.76400001067668
+   "latency_ms": 158.44470000592992
   },
   {
    "gt_lines": 2,
@@ -5625,7 +5625,7 @@
    "page_chars": 24,
    "page_errors": 1,
    "image": "000111.png",
-   "latency_ms": 119.79929998051375
+   "latency_ms": 155.85949999513105
   },
   {
    "gt_lines": 1,
@@ -5664,7 +5664,7 @@
    "page_chars": 12,
    "page_errors": 2,
    "image": "000112.png",
-   "latency_ms": 102.92110004229471
+   "latency_ms": 107.62419999809936
   },
   {
    "gt_lines": 4,
@@ -5724,7 +5724,7 @@
    "page_chars": 40,
    "page_errors": 0,
    "image": "000113.png",
-   "latency_ms": 168.91800001030788
+   "latency_ms": 196.56939996639267
   },
   {
    "gt_lines": 3,
@@ -5777,7 +5777,7 @@
    "page_chars": 23,
    "page_errors": 1,
    "image": "000114.png",
-   "latency_ms": 142.7597000147216
+   "latency_ms": 197.86309998016804
   },
   {
    "gt_lines": 1,
@@ -5816,7 +5816,7 @@
    "page_chars": 2,
    "page_errors": 2,
    "image": "000115.png",
-   "latency_ms": 85.10550000937656
+   "latency_ms": 81.13880001474172
   },
   {
    "gt_lines": 3,
@@ -5869,7 +5869,7 @@
    "page_chars": 20,
    "page_errors": 19,
    "image": "000116.png",
-   "latency_ms": 102.92080004001036
+   "latency_ms": 122.73179995827377
   },
   {
    "gt_lines": 2,
@@ -5915,7 +5915,7 @@
    "page_chars": 24,
    "page_errors": 23,
    "image": "000117.png",
-   "latency_ms": 105.40530004072934
+   "latency_ms": 120.58940000133589
   },
   {
    "gt_lines": 4,
@@ -5975,7 +5975,7 @@
    "page_chars": 35,
    "page_errors": 20,
    "image": "000118.png",
-   "latency_ms": 127.73999996716157
+   "latency_ms": 171.59769998397678
   },
   {
    "gt_lines": 3,
@@ -6028,7 +6028,7 @@
    "page_chars": 30,
    "page_errors": 22,
    "image": "000119.png",
-   "latency_ms": 117.11269995430484
+   "latency_ms": 151.76800003973767
   },
   {
    "gt_lines": 1,
@@ -6067,7 +6067,7 @@
    "page_chars": 7,
    "page_errors": 0,
    "image": "000120.png",
-   "latency_ms": 109.059700043872
+   "latency_ms": 114.8795000044629
   },
   {
    "gt_lines": 1,
@@ -6106,7 +6106,7 @@
    "page_chars": 2,
    "page_errors": 2,
    "image": "000121.png",
-   "latency_ms": 95.98089999053627
+   "latency_ms": 125.79029996413738
   },
   {
    "gt_lines": 1,
@@ -6145,7 +6145,7 @@
    "page_chars": 8,
    "page_errors": 2,
    "image": "000122.png",
-   "latency_ms": 100.44680000282824
+   "latency_ms": 109.2623999575153
   },
   {
    "gt_lines": 4,
@@ -6205,7 +6205,7 @@
    "page_chars": 51,
    "page_errors": 8,
    "image": "000123.png",
-   "latency_ms": 153.11309997923672
+   "latency_ms": 187.40430002799258
   },
   {
    "gt_lines": 2,
@@ -6251,7 +6251,7 @@
    "page_chars": 27,
    "page_errors": 0,
    "image": "000124.png",
-   "latency_ms": 121.27250002231449
+   "latency_ms": 135.8077999902889
   },
   {
    "gt_lines": 1,
@@ -6290,7 +6290,7 @@
    "page_chars": 8,
    "page_errors": 0,
    "image": "000125.png",
-   "latency_ms": 105.35780002828687
+   "latency_ms": 137.8338999929838
   },
   {
    "gt_lines": 4,
@@ -6350,7 +6350,7 @@
    "page_chars": 68,
    "page_errors": 48,
    "image": "000126.png",
-   "latency_ms": 208.02389999153093
+   "latency_ms": 186.53280002763495
   },
   {
    "gt_lines": 4,
@@ -6410,7 +6410,7 @@
    "page_chars": 31,
    "page_errors": 0,
    "image": "000127.png",
-   "latency_ms": 172.69009997835383
+   "latency_ms": 166.56710003735498
   },
   {
    "gt_lines": 2,
@@ -6456,7 +6456,7 @@
    "page_chars": 12,
    "page_errors": 0,
    "image": "000128.png",
-   "latency_ms": 134.24210000084713
+   "latency_ms": 160.01089999917895
   },
   {
    "gt_lines": 4,
@@ -6516,7 +6516,7 @@
    "page_chars": 41,
    "page_errors": 1,
    "image": "000129.png",
-   "latency_ms": 150.36540001165122
+   "latency_ms": 206.53399999719113
   },
   {
    "gt_lines": 2,
@@ -6562,7 +6562,7 @@
    "page_chars": 15,
    "page_errors": 0,
    "image": "000130.png",
-   "latency_ms": 124.94740000693128
+   "latency_ms": 150.24170000106096
   },
   {
    "gt_lines": 3,
@@ -6615,7 +6615,7 @@
    "page_chars": 30,
    "page_errors": 2,
    "image": "000131.png",
-   "latency_ms": 142.05010002478957
+   "latency_ms": 165.5723000294529
   },
   {
    "gt_lines": 1,
@@ -6654,7 +6654,7 @@
    "page_chars": 5,
    "page_errors": 0,
    "image": "000132.png",
-   "latency_ms": 109.34159997850657
+   "latency_ms": 117.25990002742037
   },
   {
    "gt_lines": 2,
@@ -6700,7 +6700,7 @@
    "page_chars": 29,
    "page_errors": 3,
    "image": "000133.png",
-   "latency_ms": 123.23979998473078
+   "latency_ms": 160.4945999570191
   },
   {
    "gt_lines": 1,
@@ -6739,7 +6739,7 @@
    "page_chars": 14,
    "page_errors": 14,
    "image": "000134.png",
-   "latency_ms": 81.32449997356161
+   "latency_ms": 80.71059995563701
   },
   {
    "gt_lines": 2,
@@ -6785,7 +6785,7 @@
    "page_chars": 23,
    "page_errors": 7,
    "image": "000135.png",
-   "latency_ms": 112.22369997994974
+   "latency_ms": 123.86839999817312
   },
   {
    "gt_lines": 3,
@@ -6838,7 +6838,7 @@
    "page_chars": 28,
    "page_errors": 1,
    "image": "000136.png",
-   "latency_ms": 138.39400000870228
+   "latency_ms": 193.88510001590475
   },
   {
    "gt_lines": 1,
@@ -6877,7 +6877,7 @@
    "page_chars": 2,
    "page_errors": 2,
    "image": "000137.png",
-   "latency_ms": 86.86119999038056
+   "latency_ms": 96.37009998550639
   },
   {
    "gt_lines": 3,
@@ -6930,7 +6930,7 @@
    "page_chars": 21,
    "page_errors": 10,
    "image": "000138.png",
-   "latency_ms": 114.1582999844104
+   "latency_ms": 160.14629998244345
   },
   {
    "gt_lines": 4,
@@ -6990,7 +6990,7 @@
    "page_chars": 49,
    "page_errors": 22,
    "image": "000139.png",
-   "latency_ms": 145.20379999885336
+   "latency_ms": 219.7543000220321
   },
   {
    "gt_lines": 1,
@@ -7029,7 +7029,7 @@
    "page_chars": 4,
    "page_errors": 2,
    "image": "000140.png",
-   "latency_ms": 97.22400002647191
+   "latency_ms": 149.20629997504875
   },
   {
    "gt_lines": 2,
@@ -7075,7 +7075,7 @@
    "page_chars": 13,
    "page_errors": 3,
    "image": "000141.png",
-   "latency_ms": 129.31140000000596
+   "latency_ms": 170.85640004370362
   },
   {
    "gt_lines": 2,
@@ -7121,7 +7121,7 @@
    "page_chars": 19,
    "page_errors": 2,
    "image": "000142.png",
-   "latency_ms": 133.69149999925867
+   "latency_ms": 138.79050000105053
   },
   {
    "gt_lines": 3,
@@ -7174,7 +7174,7 @@
    "page_chars": 27,
    "page_errors": 1,
    "image": "000143.png",
-   "latency_ms": 144.2310000420548
+   "latency_ms": 198.59149999683723
   },
   {
    "gt_lines": 4,
@@ -7234,7 +7234,7 @@
    "page_chars": 33,
    "page_errors": 6,
    "image": "000144.png",
-   "latency_ms": 150.50749998772517
+   "latency_ms": 226.93860001163557
   },
   {
    "gt_lines": 1,
@@ -7273,7 +7273,7 @@
    "page_chars": 10,
    "page_errors": 0,
    "image": "000145.png",
-   "latency_ms": 106.75079998327419
+   "latency_ms": 161.4450000342913
   },
   {
    "gt_lines": 3,
@@ -7326,7 +7326,7 @@
    "page_chars": 43,
    "page_errors": 2,
    "image": "000146.png",
-   "latency_ms": 152.5390000315383
+   "latency_ms": 208.08620000025257
   },
   {
    "gt_lines": 2,
@@ -7372,7 +7372,7 @@
    "page_chars": 33,
    "page_errors": 4,
    "image": "000147.png",
-   "latency_ms": 124.27230004686862
+   "latency_ms": 168.52900001686066
   },
   {
    "gt_lines": 3,
@@ -7425,7 +7425,7 @@
    "page_chars": 28,
    "page_errors": 22,
    "image": "000148.png",
-   "latency_ms": 118.29509999370202
+   "latency_ms": 174.18560001533478
   },
   {
    "gt_lines": 4,
@@ -7485,7 +7485,7 @@
    "page_chars": 32,
    "page_errors": 9,
    "image": "000149.png",
-   "latency_ms": 152.33660000376403
+   "latency_ms": 203.78390001133084
   },
   {
    "gt_lines": 3,
@@ -7538,7 +7538,7 @@
    "page_chars": 29,
    "page_errors": 4,
    "image": "000150.png",
-   "latency_ms": 139.47409996762872
+   "latency_ms": 210.52920003421605
   },
   {
    "gt_lines": 2,
@@ -7584,7 +7584,7 @@
    "page_chars": 26,
    "page_errors": 0,
    "image": "000151.png",
-   "latency_ms": 119.27600001217797
+   "latency_ms": 197.31810002122074
   },
   {
    "gt_lines": 1,
@@ -7623,7 +7623,7 @@
    "page_chars": 8,
    "page_errors": 6,
    "image": "000152.png",
-   "latency_ms": 104.84210000140592
+   "latency_ms": 158.64580002380535
   },
   {
    "gt_lines": 4,
@@ -7683,7 +7683,7 @@
    "page_chars": 44,
    "page_errors": 2,
    "image": "000153.png",
-   "latency_ms": 151.96660003857687
+   "latency_ms": 223.3029999770224
   },
   {
    "gt_lines": 1,
@@ -7722,7 +7722,7 @@
    "page_chars": 9,
    "page_errors": 0,
    "image": "000154.png",
-   "latency_ms": 101.59529995871708
+   "latency_ms": 159.85749999526888
   },
   {
    "gt_lines": 1,
@@ -7761,7 +7761,7 @@
    "page_chars": 18,
    "page_errors": 0,
    "image": "000155.png",
-   "latency_ms": 101.57190001336858
+   "latency_ms": 231.06119997100905
   },
   {
    "gt_lines": 4,
@@ -7821,7 +7821,7 @@
    "page_chars": 28,
    "page_errors": 4,
    "image": "000156.png",
-   "latency_ms": 180.8003000332974
+   "latency_ms": 232.0095999748446
   },
   {
    "gt_lines": 4,
@@ -7881,7 +7881,7 @@
    "page_chars": 34,
    "page_errors": 3,
    "image": "000157.png",
-   "latency_ms": 163.1692000082694
+   "latency_ms": 205.630199983716
   },
   {
    "gt_lines": 4,
@@ -7941,7 +7941,7 @@
    "page_chars": 32,
    "page_errors": 1,
    "image": "000158.png",
-   "latency_ms": 153.21799996308982
+   "latency_ms": 224.4572999770753
   },
   {
    "gt_lines": 3,
@@ -7994,7 +7994,7 @@
    "page_chars": 19,
    "page_errors": 1,
    "image": "000159.png",
-   "latency_ms": 149.28309997776523
+   "latency_ms": 183.59460000647232
   },
   {
    "gt_lines": 2,
@@ -8040,7 +8040,7 @@
    "page_chars": 20,
    "page_errors": 4,
    "image": "000160.png",
-   "latency_ms": 107.95889998553321
+   "latency_ms": 135.65020001260564
   },
   {
    "gt_lines": 3,
@@ -8093,7 +8093,7 @@
    "page_chars": 37,
    "page_errors": 22,
    "image": "000161.png",
-   "latency_ms": 122.51319998176768
+   "latency_ms": 194.88470000214875
   },
   {
    "gt_lines": 1,
@@ -8132,7 +8132,7 @@
    "page_chars": 14,
    "page_errors": 4,
    "image": "000162.png",
-   "latency_ms": 111.08830000739545
+   "latency_ms": 128.14659997820854
   },
   {
    "gt_lines": 3,
@@ -8185,7 +8185,7 @@
    "page_chars": 42,
    "page_errors": 0,
    "image": "000163.png",
-   "latency_ms": 143.06940004462376
+   "latency_ms": 171.84689996065572
   },
   {
    "gt_lines": 1,
@@ -8224,7 +8224,7 @@
    "page_chars": 15,
    "page_errors": 2,
    "image": "000164.png",
-   "latency_ms": 99.77009997237474
+   "latency_ms": 146.48250001482666
   },
   {
    "gt_lines": 2,
@@ -8270,7 +8270,7 @@
    "page_chars": 27,
    "page_errors": 1,
    "image": "000165.png",
-   "latency_ms": 117.87919997004792
+   "latency_ms": 142.85489998292178
   },
   {
    "gt_lines": 4,
@@ -8330,7 +8330,7 @@
    "page_chars": 41,
    "page_errors": 40,
    "image": "000166.png",
-   "latency_ms": 123.3244999893941
+   "latency_ms": 159.78249994805083
   },
   {
    "gt_lines": 1,
@@ -8369,7 +8369,7 @@
    "page_chars": 6,
    "page_errors": 0,
    "image": "000167.png",
-   "latency_ms": 120.96490000840276
+   "latency_ms": 142.93009997345507
   },
   {
    "gt_lines": 4,
@@ -8429,7 +8429,7 @@
    "page_chars": 30,
    "page_errors": 2,
    "image": "000168.png",
-   "latency_ms": 147.5508000003174
+   "latency_ms": 216.31620003608987
   },
   {
    "gt_lines": 4,
@@ -8489,7 +8489,7 @@
    "page_chars": 46,
    "page_errors": 43,
    "image": "000169.png",
-   "latency_ms": 103.68639999069273
+   "latency_ms": 141.31180004915223
   },
   {
    "gt_lines": 3,
@@ -8542,7 +8542,7 @@
    "page_chars": 38,
    "page_errors": 3,
    "image": "000170.png",
-   "latency_ms": 147.02610002132133
+   "latency_ms": 182.7719999710098
   },
   {
    "gt_lines": 1,
@@ -8581,7 +8581,7 @@
    "page_chars": 11,
    "page_errors": 3,
    "image": "000171.png",
-   "latency_ms": 106.49659996852279
+   "latency_ms": 136.82559999870136
   },
   {
    "gt_lines": 2,
@@ -8627,7 +8627,7 @@
    "page_chars": 29,
    "page_errors": 1,
    "image": "000172.png",
-   "latency_ms": 124.93789999280125
+   "latency_ms": 145.69159998791292
   },
   {
    "gt_lines": 1,
@@ -8666,7 +8666,7 @@
    "page_chars": 13,
    "page_errors": 0,
    "image": "000173.png",
-   "latency_ms": 104.09610002534464
+   "latency_ms": 135.69220004137605
   },
   {
    "gt_lines": 1,
@@ -8705,7 +8705,7 @@
    "page_chars": 8,
    "page_errors": 0,
    "image": "000174.png",
-   "latency_ms": 100.29450000729412
+   "latency_ms": 124.12430002586916
   },
   {
    "gt_lines": 2,
@@ -8751,7 +8751,7 @@
    "page_chars": 17,
    "page_errors": 16,
    "image": "000175.png",
-   "latency_ms": 105.35289999097586
+   "latency_ms": 121.33639998501167
   },
   {
    "gt_lines": 4,
@@ -8811,7 +8811,7 @@
    "page_chars": 39,
    "page_errors": 39,
    "image": "000176.png",
-   "latency_ms": 82.69240002846345
+   "latency_ms": 87.75279996916652
   },
   {
    "gt_lines": 4,
@@ -8871,7 +8871,7 @@
    "page_chars": 58,
    "page_errors": 0,
    "image": "000177.png",
-   "latency_ms": 162.23890002584085
+   "latency_ms": 207.54540001507849
   },
   {
    "gt_lines": 4,
@@ -8931,7 +8931,7 @@
    "page_chars": 51,
    "page_errors": 1,
    "image": "000178.png",
-   "latency_ms": 153.091799991671
+   "latency_ms": 201.31780003430322
   },
   {
    "gt_lines": 1,
@@ -8970,7 +8970,7 @@
    "page_chars": 7,
    "page_errors": 0,
    "image": "000179.png",
-   "latency_ms": 103.84930000873283
+   "latency_ms": 135.8301000436768
   },
   {
    "gt_lines": 4,
@@ -9030,7 +9030,7 @@
    "page_chars": 47,
    "page_errors": 44,
    "image": "000180.png",
-   "latency_ms": 124.870200001169
+   "latency_ms": 155.23489995393902
   },
   {
    "gt_lines": 1,
@@ -9069,7 +9069,7 @@
    "page_chars": 8,
    "page_errors": 1,
    "image": "000181.png",
-   "latency_ms": 108.63199998857453
+   "latency_ms": 133.19409999530762
   },
   {
    "gt_lines": 3,
@@ -9122,7 +9122,7 @@
    "page_chars": 29,
    "page_errors": 7,
    "image": "000182.png",
-   "latency_ms": 145.98289999412373
+   "latency_ms": 173.97290002554655
   },
   {
    "gt_lines": 2,
@@ -9168,7 +9168,7 @@
    "page_chars": 25,
    "page_errors": 8,
    "image": "000183.png",
-   "latency_ms": 115.24170002667233
+   "latency_ms": 137.18449999578297
   },
   {
    "gt_lines": 3,
@@ -9221,7 +9221,7 @@
    "page_chars": 23,
    "page_errors": 22,
    "image": "000184.png",
-   "latency_ms": 109.07329997280613
+   "latency_ms": 144.17829999001697
   },
   {
    "gt_lines": 3,
@@ -9274,7 +9274,7 @@
    "page_chars": 31,
    "page_errors": 29,
    "image": "000185.png",
-   "latency_ms": 113.81429998436943
+   "latency_ms": 128.34890000522137
   },
   {
    "gt_lines": 1,
@@ -9313,7 +9313,7 @@
    "page_chars": 15,
    "page_errors": 0,
    "image": "000186.png",
-   "latency_ms": 95.90379998553544
+   "latency_ms": 117.53730004420504
   },
   {
    "gt_lines": 3,
@@ -9366,7 +9366,7 @@
    "page_chars": 25,
    "page_errors": 14,
    "image": "000187.png",
-   "latency_ms": 115.7554000383243
+   "latency_ms": 135.22749999538064
   },
   {
    "gt_lines": 4,
@@ -9426,7 +9426,7 @@
    "page_chars": 30,
    "page_errors": 2,
    "image": "000188.png",
-   "latency_ms": 160.64570000162348
+   "latency_ms": 190.54760003928095
   },
   {
    "gt_lines": 1,
@@ -9465,7 +9465,7 @@
    "page_chars": 8,
    "page_errors": 3,
    "image": "000189.png",
-   "latency_ms": 110.87709997082129
+   "latency_ms": 138.58169998275116
   },
   {
    "gt_lines": 3,
@@ -9518,7 +9518,7 @@
    "page_chars": 48,
    "page_errors": 7,
    "image": "000190.png",
-   "latency_ms": 133.12409998616204
+   "latency_ms": 182.14699998497963
   },
   {
    "gt_lines": 2,
@@ -9564,7 +9564,7 @@
    "page_chars": 16,
    "page_errors": 3,
    "image": "000191.png",
-   "latency_ms": 131.40670000575483
+   "latency_ms": 156.58849995816126
   },
   {
    "gt_lines": 2,
@@ -9610,7 +9610,7 @@
    "page_chars": 15,
    "page_errors": 1,
    "image": "000192.png",
-   "latency_ms": 122.94470000779256
+   "latency_ms": 161.3058999646455
   },
   {
    "gt_lines": 3,
@@ -9663,7 +9663,7 @@
    "page_chars": 32,
    "page_errors": 0,
    "image": "000193.png",
-   "latency_ms": 137.80329999281093
+   "latency_ms": 181.99599999934435
   },
   {
    "gt_lines": 4,
@@ -9723,7 +9723,7 @@
    "page_chars": 55,
    "page_errors": 43,
    "image": "000194.png",
-   "latency_ms": 124.94220002554357
+   "latency_ms": 155.1144999684766
   },
   {
    "gt_lines": 1,
@@ -9762,7 +9762,7 @@
    "page_chars": 11,
    "page_errors": 2,
    "image": "000195.png",
-   "latency_ms": 91.64240001700819
+   "latency_ms": 131.50319998385385
   },
   {
    "gt_lines": 3,
@@ -9815,7 +9815,7 @@
    "page_chars": 31,
    "page_errors": 1,
    "image": "000196.png",
-   "latency_ms": 132.81979999737814
+   "latency_ms": 163.35430002072826
   },
   {
    "gt_lines": 3,
@@ -9868,7 +9868,7 @@
    "page_chars": 24,
    "page_errors": 0,
    "image": "000197.png",
-   "latency_ms": 139.86309996107593
+   "latency_ms": 180.29869999736547
   },
   {
    "gt_lines": 2,
@@ -9914,7 +9914,7 @@
    "page_chars": 19,
    "page_errors": 3,
    "image": "000198.png",
-   "latency_ms": 124.70049998955801
+   "latency_ms": 151.42750000813976
   },
   {
    "gt_lines": 4,
@@ -9974,7 +9974,7 @@
    "page_chars": 53,
    "page_errors": 0,
    "image": "000199.png",
-   "latency_ms": 179.97370002558455
+   "latency_ms": 185.46740000601858
   },
   {
    "gt_lines": 1,
@@ -10013,7 +10013,7 @@
    "page_chars": 11,
    "page_errors": 0,
    "image": "000200.png",
-   "latency_ms": 124.8390999971889
+   "latency_ms": 120.42379996273667
   },
   {
    "gt_lines": 3,
@@ -10066,7 +10066,7 @@
    "page_chars": 30,
    "page_errors": 15,
    "image": "000201.png",
-   "latency_ms": 103.96709997439757
+   "latency_ms": 117.56700003752485
   },
   {
    "gt_lines": 4,
@@ -10126,7 +10126,7 @@
    "page_chars": 41,
    "page_errors": 0,
    "image": "000202.png",
-   "latency_ms": 159.60569999879226
+   "latency_ms": 174.70579996006563
   },
   {
    "gt_lines": 3,
@@ -10179,7 +10179,7 @@
    "page_chars": 30,
    "page_errors": 0,
    "image": "000203.png",
-   "latency_ms": 142.60469999862835
+   "latency_ms": 164.90879998309538
   },
   {
    "gt_lines": 2,
@@ -10225,7 +10225,7 @@
    "page_chars": 24,
    "page_errors": 0,
    "image": "000204.png",
-   "latency_ms": 119.78599999565631
+   "latency_ms": 141.89240004634485
   },
   {
    "gt_lines": 4,
@@ -10285,7 +10285,7 @@
    "page_chars": 49,
    "page_errors": 48,
    "image": "000205.png",
-   "latency_ms": 106.60629998892546
+   "latency_ms": 110.76160002266988
   },
   {
    "gt_lines": 2,
@@ -10331,7 +10331,7 @@
    "page_chars": 23,
    "page_errors": 0,
    "image": "000206.png",
-   "latency_ms": 162.66859997995198
+   "latency_ms": 144.13949998561293
   },
   {
    "gt_lines": 3,
@@ -10384,7 +10384,7 @@
    "page_chars": 21,
    "page_errors": 6,
    "image": "000207.png",
-   "latency_ms": 105.03499995684251
+   "latency_ms": 128.4670999739319
   },
   {
    "gt_lines": 4,
@@ -10444,7 +10444,7 @@
    "page_chars": 49,
    "page_errors": 1,
    "image": "000208.png",
-   "latency_ms": 157.21400000620633
+   "latency_ms": 222.0627999631688
   },
   {
    "gt_lines": 1,
@@ -10483,7 +10483,7 @@
    "page_chars": 3,
    "page_errors": 3,
    "image": "000209.png",
-   "latency_ms": 86.20439999504015
+   "latency_ms": 112.30749997776002
   },
   {
    "gt_lines": 4,
@@ -10543,7 +10543,7 @@
    "page_chars": 48,
    "page_errors": 7,
    "image": "000210.png",
-   "latency_ms": 127.16649996582419
+   "latency_ms": 149.1208000225015
   },
   {
    "gt_lines": 3,
@@ -10596,7 +10596,7 @@
    "page_chars": 36,
    "page_errors": 1,
    "image": "000211.png",
-   "latency_ms": 134.0906000114046
+   "latency_ms": 158.5635999799706
   },
   {
    "gt_lines": 1,
@@ -10635,7 +10635,7 @@
    "page_chars": 16,
    "page_errors": 4,
    "image": "000212.png",
-   "latency_ms": 105.72389996377751
+   "latency_ms": 130.98759995773435
   },
   {
    "gt_lines": 1,
@@ -10674,7 +10674,7 @@
    "page_chars": 8,
    "page_errors": 0,
    "image": "000213.png",
-   "latency_ms": 100.83309997571632
+   "latency_ms": 141.68549998430535
   },
   {
    "gt_lines": 1,
@@ -10713,7 +10713,7 @@
    "page_chars": 9,
    "page_errors": 3,
    "image": "000214.png",
-   "latency_ms": 100.96980002708733
+   "latency_ms": 143.28449999447912
   },
   {
    "gt_lines": 2,
@@ -10759,7 +10759,7 @@
    "page_chars": 15,
    "page_errors": 12,
    "image": "000215.png",
-   "latency_ms": 112.41669999435544
+   "latency_ms": 128.0043000006117
   },
   {
    "gt_lines": 3,
@@ -10812,7 +10812,7 @@
    "page_chars": 18,
    "page_errors": 0,
    "image": "000216.png",
-   "latency_ms": 137.5267999828793
+   "latency_ms": 156.39180003199726
   },
   {
    "gt_lines": 1,
@@ -10851,7 +10851,7 @@
    "page_chars": 9,
    "page_errors": 0,
    "image": "000217.png",
-   "latency_ms": 105.4022999596782
+   "latency_ms": 159.59609998390079
   },
   {
    "gt_lines": 4,
@@ -10911,7 +10911,7 @@
    "page_chars": 33,
    "page_errors": 32,
    "image": "000218.png",
-   "latency_ms": 124.15659998077899
+   "latency_ms": 158.25780003797263
   },
   {
    "gt_lines": 3,
@@ -10964,7 +10964,7 @@
    "page_chars": 21,
    "page_errors": 18,
    "image": "000219.png",
-   "latency_ms": 99.74650002550334
+   "latency_ms": 119.51769998995587
   },
   {
    "gt_lines": 3,
@@ -11017,7 +11017,7 @@
    "page_chars": 35,
    "page_errors": 3,
    "image": "000220.png",
-   "latency_ms": 138.94790003541857
+   "latency_ms": 178.98339999374002
   },
   {
    "gt_lines": 1,
@@ -11056,7 +11056,7 @@
    "page_chars": 11,
    "page_errors": 0,
    "image": "000221.png",
-   "latency_ms": 126.07200001366436
+   "latency_ms": 138.26530001824722
   },
   {
    "gt_lines": 3,
@@ -11109,7 +11109,7 @@
    "page_chars": 34,
    "page_errors": 4,
    "image": "000222.png",
-   "latency_ms": 141.2580000469461
+   "latency_ms": 165.26480001630262
   },
   {
    "gt_lines": 3,
@@ -11162,7 +11162,7 @@
    "page_chars": 33,
    "page_errors": 1,
    "image": "000223.png",
-   "latency_ms": 140.79739997396246
+   "latency_ms": 175.3131999867037
   },
   {
    "gt_lines": 3,
@@ -11215,7 +11215,7 @@
    "page_chars": 39,
    "page_errors": 2,
    "image": "000224.png",
-   "latency_ms": 128.8742000469938
+   "latency_ms": 163.9582000207156
   },
   {
    "gt_lines": 4,
@@ -11275,7 +11275,7 @@
    "page_chars": 35,
    "page_errors": 29,
    "image": "000225.png",
-   "latency_ms": 150.7160000037402
+   "latency_ms": 251.5869999770075
   },
   {
    "gt_lines": 3,
@@ -11328,7 +11328,7 @@
    "page_chars": 35,
    "page_errors": 13,
    "image": "000226.png",
-   "latency_ms": 140.68569999653846
+   "latency_ms": 189.48260002071038
   },
   {
    "gt_lines": 1,
@@ -11367,7 +11367,7 @@
    "page_chars": 11,
    "page_errors": 4,
    "image": "000227.png",
-   "latency_ms": 108.27880003489554
+   "latency_ms": 204.26440000301227
   },
   {
    "gt_lines": 3,
@@ -11420,7 +11420,7 @@
    "page_chars": 15,
    "page_errors": 1,
    "image": "000228.png",
-   "latency_ms": 125.70249999407679
+   "latency_ms": 184.91870001889765
   },
   {
    "gt_lines": 3,
@@ -11473,7 +11473,7 @@
    "page_chars": 26,
    "page_errors": 3,
    "image": "000229.png",
-   "latency_ms": 138.21839995216578
+   "latency_ms": 192.52209999831393
   },
   {
    "gt_lines": 1,
@@ -11512,7 +11512,7 @@
    "page_chars": 2,
    "page_errors": 2,
    "image": "000230.png",
-   "latency_ms": 105.29809998115525
+   "latency_ms": 134.5350999617949
   },
   {
    "gt_lines": 2,
@@ -11558,7 +11558,7 @@
    "page_chars": 10,
    "page_errors": 2,
    "image": "000231.png",
-   "latency_ms": 121.64509994909167
+   "latency_ms": 139.77720000548288
   },
   {
    "gt_lines": 4,
@@ -11618,7 +11618,7 @@
    "page_chars": 30,
    "page_errors": 1,
    "image": "000232.png",
-   "latency_ms": 163.78020000411198
+   "latency_ms": 223.29250001348555
   },
   {
    "gt_lines": 4,
@@ -11678,7 +11678,7 @@
    "page_chars": 34,
    "page_errors": 31,
    "image": "000233.png",
-   "latency_ms": 110.51560001214966
+   "latency_ms": 146.26599999610335
   },
   {
    "gt_lines": 4,
@@ -11738,7 +11738,7 @@
    "page_chars": 39,
    "page_errors": 3,
    "image": "000234.png",
-   "latency_ms": 158.50080002564937
+   "latency_ms": 207.27569999871776
   },
   {
    "gt_lines": 2,
@@ -11784,7 +11784,7 @@
    "page_chars": 14,
    "page_errors": 0,
    "image": "000235.png",
-   "latency_ms": 116.16149998735636
+   "latency_ms": 172.53989999881014
   },
   {
    "gt_lines": 3,
@@ -11837,7 +11837,7 @@
    "page_chars": 25,
    "page_errors": 1,
    "image": "000236.png",
-   "latency_ms": 138.00320000154898
+   "latency_ms": 179.96259999927133
   },
   {
    "gt_lines": 4,
@@ -11897,11 +11897,11 @@
    "page_chars": 52,
    "page_errors": 32,
    "image": "000237.png",
-   "latency_ms": 113.92489995341748
+   "latency_ms": 142.51570001943037
   },
   {
    "gt_lines": 1,
-   "pred_lines": 2,
+   "pred_lines": 1,
    "matched": 1,
    "chars": {
     "h": 0,
@@ -11923,7 +11923,7 @@
     "large": 0
    },
    "orient_ok": 1,
-   "fp_chars": 2,
+   "fp_chars": 0,
    "lines": [
     {
      "gt": "父兄店員",
@@ -11934,9 +11934,9 @@
     }
    ],
    "page_chars": 4,
-   "page_errors": 7,
+   "page_errors": 5,
    "image": "000238.png",
-   "latency_ms": 100.41700000874698
+   "latency_ms": 132.05679995007813
   },
   {
    "gt_lines": 2,
@@ -11982,7 +11982,7 @@
    "page_chars": 7,
    "page_errors": 0,
    "image": "000239.png",
-   "latency_ms": 111.8187999818474
+   "latency_ms": 134.18960000853986
   },
   {
    "gt_lines": 2,
@@ -12028,7 +12028,7 @@
    "page_chars": 13,
    "page_errors": 13,
    "image": "000240.png",
-   "latency_ms": 100.42979998979717
+   "latency_ms": 153.25339999981225
   },
   {
    "gt_lines": 2,
@@ -12074,7 +12074,7 @@
    "page_chars": 13,
    "page_errors": 11,
    "image": "000241.png",
-   "latency_ms": 89.22419999726117
+   "latency_ms": 120.947299990803
   },
   {
    "gt_lines": 1,
@@ -12113,7 +12113,7 @@
    "page_chars": 12,
    "page_errors": 2,
    "image": "000242.png",
-   "latency_ms": 111.34509998373687
+   "latency_ms": 124.3531999643892
   },
   {
    "gt_lines": 1,
@@ -12152,7 +12152,7 @@
    "page_chars": 7,
    "page_errors": 5,
    "image": "000243.png",
-   "latency_ms": 142.6430999999866
+   "latency_ms": 136.55039999866858
   },
   {
    "gt_lines": 1,
@@ -12191,7 +12191,7 @@
    "page_chars": 12,
    "page_errors": 5,
    "image": "000244.png",
-   "latency_ms": 94.28809996461496
+   "latency_ms": 114.28340000566095
   },
   {
    "gt_lines": 1,
@@ -12230,7 +12230,7 @@
    "page_chars": 11,
    "page_errors": 0,
    "image": "000245.png",
-   "latency_ms": 103.49990002578124
+   "latency_ms": 160.13149998616427
   },
   {
    "gt_lines": 1,
@@ -12269,7 +12269,7 @@
    "page_chars": 11,
    "page_errors": 4,
    "image": "000246.png",
-   "latency_ms": 97.19639999093488
+   "latency_ms": 126.0045999661088
   },
   {
    "gt_lines": 3,
@@ -12322,7 +12322,7 @@
    "page_chars": 16,
    "page_errors": 17,
    "image": "000247.png",
-   "latency_ms": 118.98799997288734
+   "latency_ms": 137.20729999477044
   },
   {
    "gt_lines": 3,
@@ -12375,7 +12375,7 @@
    "page_chars": 43,
    "page_errors": 0,
    "image": "000248.png",
-   "latency_ms": 135.5609999736771
+   "latency_ms": 162.2621000278741
   },
   {
    "gt_lines": 2,
@@ -12421,11 +12421,11 @@
    "page_chars": 11,
    "page_errors": 1,
    "image": "000249.png",
-   "latency_ms": 136.43720000982285
+   "latency_ms": 165.70960002718493
   },
   {
    "gt_lines": 3,
-   "pred_lines": 4,
+   "pred_lines": 3,
    "matched": 3,
    "chars": {
     "h": 0,
@@ -12447,7 +12447,7 @@
     "large": 0
    },
    "orient_ok": 3,
-   "fp_chars": 4,
+   "fp_chars": 0,
    "lines": [
     {
      "gt": "影の世界聖国領エバナテンの滅亡。",
@@ -12474,7 +12474,7 @@
    "page_chars": 26,
    "page_errors": 18,
    "image": "000250.png",
-   "latency_ms": 125.18919998547062
+   "latency_ms": 153.80319999530911
   },
   {
    "gt_lines": 3,
@@ -12527,7 +12527,7 @@
    "page_chars": 27,
    "page_errors": 24,
    "image": "000251.png",
-   "latency_ms": 113.74210001667961
+   "latency_ms": 159.2293999856338
   },
   {
    "gt_lines": 4,
@@ -12587,7 +12587,7 @@
    "page_chars": 40,
    "page_errors": 0,
    "image": "000252.png",
-   "latency_ms": 154.86299997428432
+   "latency_ms": 221.37089999159798
   },
   {
    "gt_lines": 4,
@@ -12647,7 +12647,7 @@
    "page_chars": 37,
    "page_errors": 0,
    "image": "000253.png",
-   "latency_ms": 160.0093999877572
+   "latency_ms": 203.12110002851114
   },
   {
    "gt_lines": 2,
@@ -12693,7 +12693,7 @@
    "page_chars": 20,
    "page_errors": 3,
    "image": "000254.png",
-   "latency_ms": 119.65539999073371
+   "latency_ms": 164.256900025066
   },
   {
    "gt_lines": 4,
@@ -12753,7 +12753,7 @@
    "page_chars": 42,
    "page_errors": 1,
    "image": "000255.png",
-   "latency_ms": 152.011499973014
+   "latency_ms": 208.71299999998882
   },
   {
    "gt_lines": 2,
@@ -12799,7 +12799,7 @@
    "page_chars": 20,
    "page_errors": 3,
    "image": "000256.png",
-   "latency_ms": 129.02990001020953
+   "latency_ms": 166.69009998440742
   },
   {
    "gt_lines": 3,
@@ -12852,7 +12852,7 @@
    "page_chars": 17,
    "page_errors": 18,
    "image": "000257.png",
-   "latency_ms": 113.55749994982034
+   "latency_ms": 134.03790001757443
   },
   {
    "gt_lines": 3,
@@ -12905,7 +12905,7 @@
    "page_chars": 23,
    "page_errors": 0,
    "image": "000258.png",
-   "latency_ms": 157.4718999909237
+   "latency_ms": 169.40799995791167
   },
   {
    "gt_lines": 3,
@@ -12958,7 +12958,7 @@
    "page_chars": 20,
    "page_errors": 10,
    "image": "000259.png",
-   "latency_ms": 127.76289996691048
+   "latency_ms": 148.27380003407598
   },
   {
    "gt_lines": 4,
@@ -13018,11 +13018,11 @@
    "page_chars": 43,
    "page_errors": 4,
    "image": "000260.png",
-   "latency_ms": 148.49110000068322
+   "latency_ms": 174.92449999554083
   },
   {
    "gt_lines": 4,
-   "pred_lines": 6,
+   "pred_lines": 5,
    "matched": 3,
    "chars": {
     "h": 0,
@@ -13044,7 +13044,7 @@
     "large": 22
    },
    "orient_ok": 3,
-   "fp_chars": 17,
+   "fp_chars": 13,
    "lines": [
     {
      "gt": "もう半年になるのか",
@@ -13078,7 +13078,7 @@
    "page_chars": 48,
    "page_errors": 33,
    "image": "000261.png",
-   "latency_ms": 135.9717000159435
+   "latency_ms": 146.87439997214824
   },
   {
    "gt_lines": 1,
@@ -13117,7 +13117,7 @@
    "page_chars": 6,
    "page_errors": 0,
    "image": "000262.png",
-   "latency_ms": 100.42709996923804
+   "latency_ms": 118.46059997333214
   },
   {
    "gt_lines": 3,
@@ -13170,7 +13170,7 @@
    "page_chars": 38,
    "page_errors": 5,
    "image": "000263.png",
-   "latency_ms": 155.19610000774264
+   "latency_ms": 205.05409996258095
   },
   {
    "gt_lines": 3,
@@ -13223,7 +13223,7 @@
    "page_chars": 36,
    "page_errors": 0,
    "image": "000264.png",
-   "latency_ms": 132.8262999886647
+   "latency_ms": 199.8252000194043
   },
   {
    "gt_lines": 4,
@@ -13283,7 +13283,7 @@
    "page_chars": 44,
    "page_errors": 0,
    "image": "000265.png",
-   "latency_ms": 159.06380000524223
+   "latency_ms": 170.44249997707084
   },
   {
    "gt_lines": 3,
@@ -13336,7 +13336,7 @@
    "page_chars": 22,
    "page_errors": 0,
    "image": "000266.png",
-   "latency_ms": 138.51699995575473
+   "latency_ms": 165.79020000062883
   },
   {
    "gt_lines": 2,
@@ -13382,7 +13382,7 @@
    "page_chars": 24,
    "page_errors": 1,
    "image": "000267.png",
-   "latency_ms": 122.44690000079572
+   "latency_ms": 142.3312000115402
   },
   {
    "gt_lines": 2,
@@ -13428,7 +13428,7 @@
    "page_chars": 17,
    "page_errors": 2,
    "image": "000268.png",
-   "latency_ms": 106.91039997618645
+   "latency_ms": 112.92069999035448
   },
   {
    "gt_lines": 3,
@@ -13481,7 +13481,7 @@
    "page_chars": 35,
    "page_errors": 3,
    "image": "000269.png",
-   "latency_ms": 141.88120001927018
+   "latency_ms": 154.91260000271723
   },
   {
    "gt_lines": 2,
@@ -13527,7 +13527,7 @@
    "page_chars": 10,
    "page_errors": 3,
    "image": "000270.png",
-   "latency_ms": 120.97230000654235
+   "latency_ms": 171.47010000189766
   },
   {
    "gt_lines": 1,
@@ -13566,7 +13566,7 @@
    "page_chars": 20,
    "page_errors": 2,
    "image": "000271.png",
-   "latency_ms": 107.08280000835657
+   "latency_ms": 137.0318999979645
   },
   {
    "gt_lines": 2,
@@ -13612,7 +13612,7 @@
    "page_chars": 24,
    "page_errors": 0,
    "image": "000272.png",
-   "latency_ms": 119.47010003495961
+   "latency_ms": 164.13430002285168
   },
   {
    "gt_lines": 3,
@@ -13665,7 +13665,7 @@
    "page_chars": 34,
    "page_errors": 0,
    "image": "000273.png",
-   "latency_ms": 131.70660001924261
+   "latency_ms": 190.7939999946393
   },
   {
    "gt_lines": 4,
@@ -13725,7 +13725,7 @@
    "page_chars": 43,
    "page_errors": 38,
    "image": "000274.png",
-   "latency_ms": 128.19220003439113
+   "latency_ms": 196.5210000053048
   },
   {
    "gt_lines": 1,
@@ -13764,7 +13764,7 @@
    "page_chars": 9,
    "page_errors": 0,
    "image": "000275.png",
-   "latency_ms": 102.57059999275953
+   "latency_ms": 130.77160000102594
   },
   {
    "gt_lines": 3,
@@ -13817,7 +13817,7 @@
    "page_chars": 27,
    "page_errors": 25,
    "image": "000276.png",
-   "latency_ms": 109.6796999918297
+   "latency_ms": 138.8196999905631
   },
   {
    "gt_lines": 2,
@@ -13863,7 +13863,7 @@
    "page_chars": 21,
    "page_errors": 20,
    "image": "000277.png",
-   "latency_ms": 108.94290002761409
+   "latency_ms": 134.48199996491894
   },
   {
    "gt_lines": 4,
@@ -13923,7 +13923,7 @@
    "page_chars": 37,
    "page_errors": 0,
    "image": "000278.png",
-   "latency_ms": 152.65000000363216
+   "latency_ms": 226.48000001208857
   },
   {
    "gt_lines": 4,
@@ -13983,7 +13983,7 @@
    "page_chars": 36,
    "page_errors": 4,
    "image": "000279.png",
-   "latency_ms": 151.1410999810323
+   "latency_ms": 204.71110002836213
   },
   {
    "gt_lines": 2,
@@ -14029,7 +14029,7 @@
    "page_chars": 29,
    "page_errors": 3,
    "image": "000280.png",
-   "latency_ms": 122.51819996163249
+   "latency_ms": 147.05119997961447
   },
   {
    "gt_lines": 4,
@@ -14089,7 +14089,7 @@
    "page_chars": 42,
    "page_errors": 9,
    "image": "000281.png",
-   "latency_ms": 167.99360001459718
+   "latency_ms": 195.739799994044
   },
   {
    "gt_lines": 1,
@@ -14128,7 +14128,7 @@
    "page_chars": 10,
    "page_errors": 0,
    "image": "000282.png",
-   "latency_ms": 144.64170002611354
+   "latency_ms": 125.11090002954006
   },
   {
    "gt_lines": 1,
@@ -14167,7 +14167,7 @@
    "page_chars": 22,
    "page_errors": 8,
    "image": "000283.png",
-   "latency_ms": 100.79329996369779
+   "latency_ms": 140.8491000183858
   },
   {
    "gt_lines": 2,
@@ -14213,7 +14213,7 @@
    "page_chars": 14,
    "page_errors": 0,
    "image": "000284.png",
-   "latency_ms": 130.5080999736674
+   "latency_ms": 161.09929996309802
   },
   {
    "gt_lines": 2,
@@ -14259,7 +14259,7 @@
    "page_chars": 13,
    "page_errors": 5,
    "image": "000285.png",
-   "latency_ms": 119.99400000786409
+   "latency_ms": 154.15389998815954
   },
   {
    "gt_lines": 1,
@@ -14298,7 +14298,7 @@
    "page_chars": 16,
    "page_errors": 1,
    "image": "000286.png",
-   "latency_ms": 106.61270003765821
+   "latency_ms": 134.9849000107497
   },
   {
    "gt_lines": 1,
@@ -14337,7 +14337,7 @@
    "page_chars": 12,
    "page_errors": 3,
    "image": "000287.png",
-   "latency_ms": 88.94129999680445
+   "latency_ms": 106.37900000438094
   },
   {
    "gt_lines": 1,
@@ -14376,7 +14376,7 @@
    "page_chars": 12,
    "page_errors": 0,
    "image": "000288.png",
-   "latency_ms": 114.74510002881289
+   "latency_ms": 122.05869995523244
   },
   {
    "gt_lines": 3,
@@ -14429,7 +14429,7 @@
    "page_chars": 45,
    "page_errors": 3,
    "image": "000289.png",
-   "latency_ms": 147.93129998724908
+   "latency_ms": 155.42480000294745
   },
   {
    "gt_lines": 1,
@@ -14468,7 +14468,7 @@
    "page_chars": 12,
    "page_errors": 1,
    "image": "000290.png",
-   "latency_ms": 160.4626000043936
+   "latency_ms": 138.1474999943748
   },
   {
    "gt_lines": 1,
@@ -14507,7 +14507,7 @@
    "page_chars": 10,
    "page_errors": 0,
    "image": "000291.png",
-   "latency_ms": 117.49809997854754
+   "latency_ms": 135.51349996123463
   },
   {
    "gt_lines": 3,
@@ -14560,7 +14560,7 @@
    "page_chars": 31,
    "page_errors": 3,
    "image": "000292.png",
-   "latency_ms": 131.36970001505688
+   "latency_ms": 156.01600002264604
   },
   {
    "gt_lines": 3,
@@ -14613,7 +14613,7 @@
    "page_chars": 24,
    "page_errors": 10,
    "image": "000293.png",
-   "latency_ms": 107.68389998702332
+   "latency_ms": 121.4687000028789
   },
   {
    "gt_lines": 3,
@@ -14666,7 +14666,7 @@
    "page_chars": 22,
    "page_errors": 18,
    "image": "000294.png",
-   "latency_ms": 97.54569997312501
+   "latency_ms": 117.17410001438111
   },
   {
    "gt_lines": 1,
@@ -14705,7 +14705,7 @@
    "page_chars": 9,
    "page_errors": 1,
    "image": "000295.png",
-   "latency_ms": 109.5303000183776
+   "latency_ms": 134.88179998239502
   },
   {
    "gt_lines": 4,
@@ -14765,7 +14765,7 @@
    "page_chars": 31,
    "page_errors": 1,
    "image": "000296.png",
-   "latency_ms": 144.8192000389099
+   "latency_ms": 177.11819999385625
   },
   {
    "gt_lines": 3,
@@ -14818,7 +14818,7 @@
    "page_chars": 39,
    "page_errors": 15,
    "image": "000297.png",
-   "latency_ms": 125.82270003622398
+   "latency_ms": 138.33139999769628
   },
   {
    "gt_lines": 4,
@@ -14878,7 +14878,7 @@
    "page_chars": 41,
    "page_errors": 1,
    "image": "000298.png",
-   "latency_ms": 156.4858999918215
+   "latency_ms": 189.13040001643822
   },
   {
    "gt_lines": 3,
@@ -14931,7 +14931,7 @@
    "page_chars": 29,
    "page_errors": 1,
    "image": "000299.png",
-   "latency_ms": 151.99369995389134
+   "latency_ms": 170.22849997738376
   },
   {
    "gt_lines": 3,
@@ -14984,7 +14984,7 @@
    "page_chars": 31,
    "page_errors": 0,
    "image": "000300.png",
-   "latency_ms": 134.90019994787872
+   "latency_ms": 149.4735999731347
   },
   {
    "gt_lines": 4,
@@ -15044,7 +15044,7 @@
    "page_chars": 25,
    "page_errors": 1,
    "image": "000301.png",
-   "latency_ms": 146.89570001792163
+   "latency_ms": 175.70409999461845
   },
   {
    "gt_lines": 1,
@@ -15083,7 +15083,7 @@
    "page_chars": 5,
    "page_errors": 0,
    "image": "000302.png",
-   "latency_ms": 108.4262999938801
+   "latency_ms": 120.41570001747459
   },
   {
    "gt_lines": 2,
@@ -15129,7 +15129,7 @@
    "page_chars": 17,
    "page_errors": 2,
    "image": "000303.png",
-   "latency_ms": 129.77409997256473
+   "latency_ms": 139.7632000152953
   },
   {
    "gt_lines": 3,
@@ -15182,7 +15182,7 @@
    "page_chars": 23,
    "page_errors": 0,
    "image": "000304.png",
-   "latency_ms": 139.02430003508925
+   "latency_ms": 154.579299967736
   },
   {
    "gt_lines": 2,
@@ -15228,7 +15228,7 @@
    "page_chars": 45,
    "page_errors": 1,
    "image": "000305.png",
-   "latency_ms": 130.9824000345543
+   "latency_ms": 145.84029995603487
   },
   {
    "gt_lines": 3,
@@ -15281,7 +15281,7 @@
    "page_chars": 31,
    "page_errors": 0,
    "image": "000306.png",
-   "latency_ms": 139.41530004376546
+   "latency_ms": 204.79069999419153
   },
   {
    "gt_lines": 1,
@@ -15320,7 +15320,7 @@
    "page_chars": 11,
    "page_errors": 1,
    "image": "000307.png",
-   "latency_ms": 107.82540001673624
+   "latency_ms": 158.43790001235902
   },
   {
    "gt_lines": 1,
@@ -15359,7 +15359,7 @@
    "page_chars": 11,
    "page_errors": 1,
    "image": "000308.png",
-   "latency_ms": 97.82610001275316
+   "latency_ms": 129.57160000223666
   },
   {
    "gt_lines": 3,
@@ -15412,7 +15412,7 @@
    "page_chars": 57,
    "page_errors": 1,
    "image": "000309.png",
-   "latency_ms": 162.5008000410162
+   "latency_ms": 170.3797000227496
   },
   {
    "gt_lines": 1,
@@ -15451,7 +15451,7 @@
    "page_chars": 13,
    "page_errors": 3,
    "image": "000310.png",
-   "latency_ms": 107.38389997277409
+   "latency_ms": 121.38049997156486
   },
   {
    "gt_lines": 2,
@@ -15497,7 +15497,7 @@
    "page_chars": 24,
    "page_errors": 24,
    "image": "000311.png",
-   "latency_ms": 129.3854999821633
+   "latency_ms": 152.91160001652315
   },
   {
    "gt_lines": 4,
@@ -15557,7 +15557,7 @@
    "page_chars": 28,
    "page_errors": 0,
    "image": "000312.png",
-   "latency_ms": 153.21149997180328
+   "latency_ms": 187.97309999354184
   },
   {
    "gt_lines": 4,
@@ -15617,7 +15617,7 @@
    "page_chars": 47,
    "page_errors": 0,
    "image": "000313.png",
-   "latency_ms": 153.66890002042055
+   "latency_ms": 191.77610002225265
   },
   {
    "gt_lines": 2,
@@ -15663,7 +15663,7 @@
    "page_chars": 19,
    "page_errors": 14,
    "image": "000314.png",
-   "latency_ms": 103.14239998115227
+   "latency_ms": 109.55759999342263
   },
   {
    "gt_lines": 3,
@@ -15716,7 +15716,7 @@
    "page_chars": 39,
    "page_errors": 35,
    "image": "000315.png",
-   "latency_ms": 133.550800033845
+   "latency_ms": 144.0071999677457
   },
   {
    "gt_lines": 1,
@@ -15755,7 +15755,7 @@
    "page_chars": 3,
    "page_errors": 0,
    "image": "000316.png",
-   "latency_ms": 110.22929998580366
+   "latency_ms": 123.84240003302693
   },
   {
    "gt_lines": 1,
@@ -15794,7 +15794,7 @@
    "page_chars": 9,
    "page_errors": 0,
    "image": "000317.png",
-   "latency_ms": 90.83469997858629
+   "latency_ms": 128.31080000614747
   },
   {
    "gt_lines": 2,
@@ -15840,7 +15840,7 @@
    "page_chars": 25,
    "page_errors": 0,
    "image": "000318.png",
-   "latency_ms": 120.15129998326302
+   "latency_ms": 161.1086999764666
   },
   {
    "gt_lines": 4,
@@ -15900,7 +15900,7 @@
    "page_chars": 35,
    "page_errors": 12,
    "image": "000319.png",
-   "latency_ms": 139.33579996228218
+   "latency_ms": 134.20600001700222
   },
   {
    "gt_lines": 3,
@@ -15953,7 +15953,7 @@
    "page_chars": 39,
    "page_errors": 0,
    "image": "000320.png",
-   "latency_ms": 159.54949997831136
+   "latency_ms": 144.8060999973677
   },
   {
    "gt_lines": 2,
@@ -15999,7 +15999,7 @@
    "page_chars": 10,
    "page_errors": 10,
    "image": "000321.png",
-   "latency_ms": 105.94089998630807
+   "latency_ms": 140.73939999798313
   },
   {
    "gt_lines": 3,
@@ -16052,7 +16052,7 @@
    "page_chars": 29,
    "page_errors": 8,
    "image": "000322.png",
-   "latency_ms": 141.90119999693707
+   "latency_ms": 161.97830002056435
   },
   {
    "gt_lines": 3,
@@ -16105,7 +16105,7 @@
    "page_chars": 33,
    "page_errors": 5,
    "image": "000323.png",
-   "latency_ms": 163.62010000739247
+   "latency_ms": 168.0954999756068
   },
   {
    "gt_lines": 2,
@@ -16151,7 +16151,7 @@
    "page_chars": 20,
    "page_errors": 2,
    "image": "000324.png",
-   "latency_ms": 137.9445000202395
+   "latency_ms": 150.1251999870874
   },
   {
    "gt_lines": 1,
@@ -16190,7 +16190,7 @@
    "page_chars": 18,
    "page_errors": 18,
    "image": "000325.png",
-   "latency_ms": 84.43400001851842
+   "latency_ms": 115.59080000733957
   },
   {
    "gt_lines": 3,
@@ -16243,7 +16243,7 @@
    "page_chars": 23,
    "page_errors": 4,
    "image": "000326.png",
-   "latency_ms": 118.47940000006929
+   "latency_ms": 139.10790003137663
   },
   {
    "gt_lines": 4,
@@ -16303,7 +16303,7 @@
    "page_chars": 38,
    "page_errors": 30,
    "image": "000327.png",
-   "latency_ms": 132.98809999832883
+   "latency_ms": 126.75210001179948
   },
   {
    "gt_lines": 4,
@@ -16363,7 +16363,7 @@
    "page_chars": 32,
    "page_errors": 0,
    "image": "000328.png",
-   "latency_ms": 174.92439999477938
+   "latency_ms": 187.82089999876916
   },
   {
    "gt_lines": 1,
@@ -16402,7 +16402,7 @@
    "page_chars": 9,
    "page_errors": 0,
    "image": "000329.png",
-   "latency_ms": 99.88400002475828
+   "latency_ms": 130.87480003014207
   },
   {
    "gt_lines": 2,
@@ -16448,7 +16448,7 @@
    "page_chars": 29,
    "page_errors": 5,
    "image": "000330.png",
-   "latency_ms": 128.87130002491176
+   "latency_ms": 135.62690000981092
   },
   {
    "gt_lines": 4,
@@ -16508,7 +16508,7 @@
    "page_chars": 42,
    "page_errors": 36,
    "image": "000331.png",
-   "latency_ms": 139.50519997160882
+   "latency_ms": 152.84280001651496
   },
   {
    "gt_lines": 4,
@@ -16568,7 +16568,7 @@
    "page_chars": 28,
    "page_errors": 0,
    "image": "000332.png",
-   "latency_ms": 160.57800000999123
+   "latency_ms": 226.86920000705868
   },
   {
    "gt_lines": 1,
@@ -16607,7 +16607,7 @@
    "page_chars": 13,
    "page_errors": 0,
    "image": "000333.png",
-   "latency_ms": 98.47720002289861
+   "latency_ms": 157.2633000323549
   },
   {
    "gt_lines": 1,
@@ -16646,7 +16646,7 @@
    "page_chars": 6,
    "page_errors": 1,
    "image": "000334.png",
-   "latency_ms": 100.90980003587902
+   "latency_ms": 136.43259997479618
   },
   {
    "gt_lines": 1,
@@ -16685,7 +16685,7 @@
    "page_chars": 4,
    "page_errors": 1,
    "image": "000335.png",
-   "latency_ms": 105.52859999006614
+   "latency_ms": 122.94179998571053
   },
   {
    "gt_lines": 2,
@@ -16731,7 +16731,7 @@
    "page_chars": 22,
    "page_errors": 1,
    "image": "000336.png",
-   "latency_ms": 163.9879999565892
+   "latency_ms": 162.23509999690577
   },
   {
    "gt_lines": 2,
@@ -16777,7 +16777,7 @@
    "page_chars": 21,
    "page_errors": 0,
    "image": "000337.png",
-   "latency_ms": 127.82470003003255
+   "latency_ms": 158.90939999371767
   },
   {
    "gt_lines": 4,
@@ -16837,7 +16837,7 @@
    "page_chars": 48,
    "page_errors": 2,
    "image": "000338.png",
-   "latency_ms": 157.58050000295043
+   "latency_ms": 204.41579999169335
   },
   {
    "gt_lines": 1,
@@ -16876,7 +16876,7 @@
    "page_chars": 10,
    "page_errors": 1,
    "image": "000339.png",
-   "latency_ms": 109.40260003553703
+   "latency_ms": 141.57679997151718
   },
   {
    "gt_lines": 1,
@@ -16915,7 +16915,7 @@
    "page_chars": 9,
    "page_errors": 3,
    "image": "000340.png",
-   "latency_ms": 97.57740003988147
+   "latency_ms": 131.30410003941506
   },
   {
    "gt_lines": 4,
@@ -16975,7 +16975,7 @@
    "page_chars": 35,
    "page_errors": 5,
    "image": "000341.png",
-   "latency_ms": 185.78529998194426
+   "latency_ms": 213.36309995967895
   },
   {
    "gt_lines": 4,
@@ -17035,7 +17035,7 @@
    "page_chars": 42,
    "page_errors": 1,
    "image": "000342.png",
-   "latency_ms": 163.72959996806458
+   "latency_ms": 194.12120000924915
   },
   {
    "gt_lines": 2,
@@ -17081,7 +17081,7 @@
    "page_chars": 24,
    "page_errors": 0,
    "image": "000343.png",
-   "latency_ms": 124.51599998166785
+   "latency_ms": 163.62579999258742
   },
   {
    "gt_lines": 1,
@@ -17120,7 +17120,7 @@
    "page_chars": 7,
    "page_errors": 0,
    "image": "000344.png",
-   "latency_ms": 143.04450002964586
+   "latency_ms": 137.9301999695599
   },
   {
    "gt_lines": 2,
@@ -17166,7 +17166,7 @@
    "page_chars": 27,
    "page_errors": 26,
    "image": "000345.png",
-   "latency_ms": 120.69990002783015
+   "latency_ms": 144.07169999321923
   },
   {
    "gt_lines": 1,
@@ -17205,7 +17205,7 @@
    "page_chars": 17,
    "page_errors": 1,
    "image": "000346.png",
-   "latency_ms": 99.08239997457713
+   "latency_ms": 154.64859997155145
   },
   {
    "gt_lines": 2,
@@ -17251,7 +17251,7 @@
    "page_chars": 24,
    "page_errors": 4,
    "image": "000347.png",
-   "latency_ms": 138.28479999210685
+   "latency_ms": 181.83409998891875
   },
   {
    "gt_lines": 3,
@@ -17304,7 +17304,7 @@
    "page_chars": 41,
    "page_errors": 30,
    "image": "000348.png",
-   "latency_ms": 90.79970000311732
+   "latency_ms": 148.23710004566237
   },
   {
    "gt_lines": 2,
@@ -17350,7 +17350,7 @@
    "page_chars": 8,
    "page_errors": 1,
    "image": "000349.png",
-   "latency_ms": 122.38160002743825
+   "latency_ms": 167.59129997808486
   },
   {
    "gt_lines": 1,
@@ -17389,7 +17389,7 @@
    "page_chars": 14,
    "page_errors": 3,
    "image": "000350.png",
-   "latency_ms": 106.66069999570027
+   "latency_ms": 152.1000000066124
   },
   {
    "gt_lines": 3,
@@ -17442,7 +17442,7 @@
    "page_chars": 13,
    "page_errors": 6,
    "image": "000351.png",
-   "latency_ms": 116.94939999142662
+   "latency_ms": 166.07640002621338
   },
   {
    "gt_lines": 3,
@@ -17495,7 +17495,7 @@
    "page_chars": 47,
    "page_errors": 1,
    "image": "000352.png",
-   "latency_ms": 132.5496999779716
+   "latency_ms": 211.22449997346848
   },
   {
    "gt_lines": 3,
@@ -17548,7 +17548,7 @@
    "page_chars": 22,
    "page_errors": 13,
    "image": "000353.png",
-   "latency_ms": 103.33060001721606
+   "latency_ms": 134.57609998295084
   },
   {
    "gt_lines": 3,
@@ -17601,7 +17601,7 @@
    "page_chars": 49,
    "page_errors": 3,
    "image": "000354.png",
-   "latency_ms": 140.40959998965263
+   "latency_ms": 208.74209998873994
   },
   {
    "gt_lines": 2,
@@ -17647,7 +17647,7 @@
    "page_chars": 16,
    "page_errors": 10,
    "image": "000355.png",
-   "latency_ms": 111.91219999454916
+   "latency_ms": 112.0496999938041
   },
   {
    "gt_lines": 1,
@@ -17686,7 +17686,7 @@
    "page_chars": 10,
    "page_errors": 0,
    "image": "000356.png",
-   "latency_ms": 106.80379997938871
+   "latency_ms": 141.69900002889335
   },
   {
    "gt_lines": 2,
@@ -17732,7 +17732,7 @@
    "page_chars": 20,
    "page_errors": 0,
    "image": "000357.png",
-   "latency_ms": 119.10929996520281
+   "latency_ms": 158.16669998457655
   },
   {
    "gt_lines": 2,
@@ -17778,7 +17778,7 @@
    "page_chars": 20,
    "page_errors": 3,
    "image": "000358.png",
-   "latency_ms": 128.87499999487773
+   "latency_ms": 142.62009999947622
   },
   {
    "gt_lines": 3,
@@ -17831,7 +17831,7 @@
    "page_chars": 39,
    "page_errors": 8,
    "image": "000359.png",
-   "latency_ms": 138.42690002638847
+   "latency_ms": 185.9556999988854
   },
   {
    "gt_lines": 2,
@@ -17877,7 +17877,7 @@
    "page_chars": 21,
    "page_errors": 0,
    "image": "000360.png",
-   "latency_ms": 121.92320002941415
+   "latency_ms": 172.87000000942498
   },
   {
    "gt_lines": 3,
@@ -17930,7 +17930,7 @@
    "page_chars": 36,
    "page_errors": 31,
    "image": "000361.png",
-   "latency_ms": 116.27410002984107
+   "latency_ms": 132.42969999555498
   },
   {
    "gt_lines": 1,
@@ -17969,7 +17969,7 @@
    "page_chars": 7,
    "page_errors": 1,
    "image": "000362.png",
-   "latency_ms": 110.00490002334118
+   "latency_ms": 127.42269999580458
   },
   {
    "gt_lines": 3,
@@ -18022,7 +18022,7 @@
    "page_chars": 30,
    "page_errors": 1,
    "image": "000363.png",
-   "latency_ms": 132.80389999272302
+   "latency_ms": 182.26400000276044
   },
   {
    "gt_lines": 4,
@@ -18082,7 +18082,7 @@
    "page_chars": 34,
    "page_errors": 3,
    "image": "000364.png",
-   "latency_ms": 156.99879999738187
+   "latency_ms": 181.35379999876022
   },
   {
    "gt_lines": 3,
@@ -18135,7 +18135,7 @@
    "page_chars": 44,
    "page_errors": 0,
    "image": "000365.png",
-   "latency_ms": 138.3536999928765
+   "latency_ms": 160.53460002876818
   },
   {
    "gt_lines": 2,
@@ -18181,7 +18181,7 @@
    "page_chars": 21,
    "page_errors": 0,
    "image": "000366.png",
-   "latency_ms": 119.91560005117208
+   "latency_ms": 138.5823999880813
   },
   {
    "gt_lines": 2,
@@ -18227,7 +18227,7 @@
    "page_chars": 24,
    "page_errors": 1,
    "image": "000367.png",
-   "latency_ms": 126.26789999194443
+   "latency_ms": 154.34950002236292
   },
   {
    "gt_lines": 2,
@@ -18273,7 +18273,7 @@
    "page_chars": 17,
    "page_errors": 17,
    "image": "000368.png",
-   "latency_ms": 98.56970002874732
+   "latency_ms": 111.77000001771376
   },
   {
    "gt_lines": 4,
@@ -18333,7 +18333,7 @@
    "page_chars": 32,
    "page_errors": 31,
    "image": "000369.png",
-   "latency_ms": 117.05470003653318
+   "latency_ms": 135.3025000425987
   },
   {
    "gt_lines": 4,
@@ -18393,7 +18393,7 @@
    "page_chars": 34,
    "page_errors": 0,
    "image": "000370.png",
-   "latency_ms": 172.7007000008598
+   "latency_ms": 189.66749997343868
   },
   {
    "gt_lines": 1,
@@ -18432,7 +18432,7 @@
    "page_chars": 6,
    "page_errors": 1,
    "image": "000371.png",
-   "latency_ms": 100.43099999893457
+   "latency_ms": 118.62459999974817
   },
   {
    "gt_lines": 3,
@@ -18485,7 +18485,7 @@
    "page_chars": 25,
    "page_errors": 12,
    "image": "000372.png",
-   "latency_ms": 127.31589999748394
+   "latency_ms": 149.51529999962077
   },
   {
    "gt_lines": 2,
@@ -18531,7 +18531,7 @@
    "page_chars": 20,
    "page_errors": 1,
    "image": "000373.png",
-   "latency_ms": 129.0020999731496
+   "latency_ms": 138.99760000640526
   },
   {
    "gt_lines": 1,
@@ -18570,7 +18570,7 @@
    "page_chars": 7,
    "page_errors": 0,
    "image": "000374.png",
-   "latency_ms": 107.70860000047833
+   "latency_ms": 121.07799999648705
   },
   {
    "gt_lines": 1,
@@ -18609,7 +18609,7 @@
    "page_chars": 10,
    "page_errors": 1,
    "image": "000375.png",
-   "latency_ms": 106.77210002904758
+   "latency_ms": 131.17760000750422
   },
   {
    "gt_lines": 3,
@@ -18662,7 +18662,7 @@
    "page_chars": 23,
    "page_errors": 2,
    "image": "000376.png",
-   "latency_ms": 117.23269999492913
+   "latency_ms": 142.90620002429932
   },
   {
    "gt_lines": 1,
@@ -18701,7 +18701,7 @@
    "page_chars": 12,
    "page_errors": 3,
    "image": "000377.png",
-   "latency_ms": 95.88069998426363
+   "latency_ms": 110.40400003548712
   },
   {
    "gt_lines": 3,
@@ -18754,7 +18754,7 @@
    "page_chars": 35,
    "page_errors": 1,
    "image": "000378.png",
-   "latency_ms": 142.22879998851568
+   "latency_ms": 170.2293999842368
   },
   {
    "gt_lines": 1,
@@ -18793,7 +18793,7 @@
    "page_chars": 12,
    "page_errors": 11,
    "image": "000379.png",
-   "latency_ms": 100.786299968604
+   "latency_ms": 117.69380001351237
   },
   {
    "gt_lines": 2,
@@ -18839,7 +18839,7 @@
    "page_chars": 11,
    "page_errors": 1,
    "image": "000380.png",
-   "latency_ms": 115.66900002071634
+   "latency_ms": 149.83079995727167
   },
   {
    "gt_lines": 3,
@@ -18892,7 +18892,7 @@
    "page_chars": 33,
    "page_errors": 1,
    "image": "000381.png",
-   "latency_ms": 137.22100004088134
+   "latency_ms": 196.19190000230446
   },
   {
    "gt_lines": 4,
@@ -18952,7 +18952,7 @@
    "page_chars": 41,
    "page_errors": 38,
    "image": "000382.png",
-   "latency_ms": 143.47189996624365
+   "latency_ms": 166.77160002291203
   },
   {
    "gt_lines": 4,
@@ -19012,7 +19012,7 @@
    "page_chars": 37,
    "page_errors": 34,
    "image": "000383.png",
-   "latency_ms": 120.08249998325482
+   "latency_ms": 134.47699998505414
   },
   {
    "gt_lines": 3,
@@ -19065,7 +19065,7 @@
    "page_chars": 21,
    "page_errors": 0,
    "image": "000384.png",
-   "latency_ms": 151.08890004921705
+   "latency_ms": 148.79499998642132
   },
   {
    "gt_lines": 2,
@@ -19111,7 +19111,7 @@
    "page_chars": 19,
    "page_errors": 17,
    "image": "000385.png",
-   "latency_ms": 106.31780000403523
+   "latency_ms": 135.43520000530407
   },
   {
    "gt_lines": 2,
@@ -19157,7 +19157,7 @@
    "page_chars": 16,
    "page_errors": 0,
    "image": "000386.png",
-   "latency_ms": 118.42760001309216
+   "latency_ms": 154.08929996192455
   },
   {
    "gt_lines": 3,
@@ -19210,7 +19210,7 @@
    "page_chars": 39,
    "page_errors": 4,
    "image": "000387.png",
-   "latency_ms": 142.69510004669428
+   "latency_ms": 161.3612999790348
   },
   {
    "gt_lines": 2,
@@ -19256,7 +19256,7 @@
    "page_chars": 22,
    "page_errors": 2,
    "image": "000388.png",
-   "latency_ms": 131.35040004272014
+   "latency_ms": 146.582999965176
   },
   {
    "gt_lines": 3,
@@ -19309,7 +19309,7 @@
    "page_chars": 32,
    "page_errors": 0,
    "image": "000389.png",
-   "latency_ms": 143.66580004571006
+   "latency_ms": 156.8707000114955
   },
   {
    "gt_lines": 2,
@@ -19355,7 +19355,7 @@
    "page_chars": 30,
    "page_errors": 0,
    "image": "000390.png",
-   "latency_ms": 117.58780002128333
+   "latency_ms": 148.6801999853924
   },
   {
    "gt_lines": 2,
@@ -19401,7 +19401,7 @@
    "page_chars": 45,
    "page_errors": 2,
    "image": "000391.png",
-   "latency_ms": 132.49099999666214
+   "latency_ms": 132.15809996472672
   },
   {
    "gt_lines": 2,
@@ -19447,7 +19447,7 @@
    "page_chars": 19,
    "page_errors": 18,
    "image": "000392.png",
-   "latency_ms": 106.9190000416711
+   "latency_ms": 118.43950004549697
   },
   {
    "gt_lines": 4,
@@ -19507,7 +19507,7 @@
    "page_chars": 33,
    "page_errors": 2,
    "image": "000393.png",
-   "latency_ms": 155.74749995721504
+   "latency_ms": 179.73259999416769
   },
   {
    "gt_lines": 3,
@@ -19560,7 +19560,7 @@
    "page_chars": 26,
    "page_errors": 14,
    "image": "000394.png",
-   "latency_ms": 118.50539996521547
+   "latency_ms": 146.93819999229163
   },
   {
    "gt_lines": 4,
@@ -19620,7 +19620,7 @@
    "page_chars": 32,
    "page_errors": 0,
    "image": "000395.png",
-   "latency_ms": 159.02510000159964
+   "latency_ms": 171.17769998731092
   },
   {
    "gt_lines": 4,
@@ -19680,7 +19680,7 @@
    "page_chars": 43,
    "page_errors": 41,
    "image": "000396.png",
-   "latency_ms": 126.70269998488948
+   "latency_ms": 166.32409999147058
   },
   {
    "gt_lines": 2,
@@ -19726,7 +19726,7 @@
    "page_chars": 22,
    "page_errors": 8,
    "image": "000397.png",
-   "latency_ms": 127.990500011947
+   "latency_ms": 159.00779998628423
   },
   {
    "gt_lines": 1,
@@ -19765,7 +19765,7 @@
    "page_chars": 6,
    "page_errors": 1,
    "image": "000398.png",
-   "latency_ms": 106.88500001560897
+   "latency_ms": 128.60880000516772
   },
   {
    "gt_lines": 4,
@@ -19825,7 +19825,7 @@
    "page_chars": 45,
    "page_errors": 2,
    "image": "000399.png",
-   "latency_ms": 158.28670002520084
+   "latency_ms": 175.4112999769859
   }
  ]
 }
