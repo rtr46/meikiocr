@@ -273,6 +273,20 @@ def _to_bgr(image):
     raise ValueError(f"Expected a grayscale, BGR or BGRA image, got shape {image.shape}")
 
 
+def _clamp_region(region, width, height):
+    """Clamps an (x1, y1, x2, y2) region to the image; raises ValueError if nothing is left."""
+    x1, y1, x2, y2 = (int(round(v)) for v in region)
+    x1, x2 = max(0, min(x1, width)), max(0, min(x2, width))
+    y1, y2 = max(0, min(y1, height)), max(0, min(y2, height))
+    if x2 <= x1 or y2 <= y1:
+        raise ValueError(f"region {tuple(region)} has no area inside the {width}x{height} image")
+    return x1, y1, x2, y2
+
+
+def _shift_box(bbox, dx, dy):
+    return [bbox[0] + dx, bbox[1] + dy, bbox[2] + dx, bbox[3] + dy]
+
+
 def _choose_providers(requested, available):
     """Picks the execution providers: `requested` if available, else CUDA, else CPU.
 
@@ -337,7 +351,7 @@ class MeikiOCR:
         self.max_batch_size = max_batch_size
         logger.info(f"meikiocr initialized on: {self.active_provider}; max_batch_size = {self.max_batch_size}")
 
-    def run_ocr(self, image, det_threshold=0.5, rec_threshold=0.1, punct_conf_factor=1.0):
+    def run_ocr(self, image, det_threshold=0.5, rec_threshold=0.1, punct_conf_factor=1.0, region=None):
         """
         Runs the full OCR pipeline on a given image.
 
@@ -348,6 +362,10 @@ class MeikiOCR:
             rec_threshold (float): Confidence threshold for character recognition.
             punct_conf_factor (float): Confidence factor for punctuation characters.
                                        Values < 1.0 allow overlapping non-punctuation text to take precedence.
+            region (tuple, optional): (x1, y1, x2, y2) in image pixels. Only this part
+                                      of the image is read: it is cropped before detection,
+                                      so small text in it is detected at a higher effective
+                                      resolution. Boxes are still in full-image coordinates.
 
         Returns:
             list[dict]: A list of dictionaries, where each dictionary contains the
@@ -355,6 +373,14 @@ class MeikiOCR:
                         boxes and confidence scores for a detected text line.
         """
         image = _to_bgr(image)
+        if region is not None:
+            x1, y1, x2, y2 = _clamp_region(region, image.shape[1], image.shape[0])
+            results = self.run_ocr(image[y1:y2, x1:x2], det_threshold, rec_threshold, punct_conf_factor)
+            for line in results:
+                for c in line['chars']:
+                    c['bbox'] = _shift_box(c['bbox'], x1, y1)
+            return results
+
         text_boxes = self.run_detection(image, det_threshold)
         logger.debug(f"Detection found {len(text_boxes)} text boxes.")
 
@@ -390,7 +416,7 @@ class MeikiOCR:
 
         return results
 
-    def run_detection(self, image, conf_threshold=0.5):
+    def run_detection(self, image, conf_threshold=0.5, region=None):
         """
         Runs only the text detection part of the pipeline.
 
@@ -398,12 +424,21 @@ class MeikiOCR:
             image (np.ndarray): The input image in OpenCV format: BGR (HxWx3),
                                 BGRA (HxWx4) or grayscale (HxW).
             conf_threshold (float): Confidence threshold for text detection.
+            region (tuple, optional): (x1, y1, x2, y2): detect only in this part of the
+                                      image (see run_ocr). Boxes are in full-image coordinates.
 
         Returns:
-            list[dict]: A list of detected text boxes, sorted from top to bottom.
+            list[dict]: A list of detected text boxes, in reading order.
                         Each box is a dictionary with 'bbox' and 'conf'.
         """
         image = _to_bgr(image)
+        if region is not None:
+            x1, y1, x2, y2 = _clamp_region(region, image.shape[1], image.shape[0])
+            text_boxes = self.run_detection(image[y1:y2, x1:x2], conf_threshold)
+            for tb in text_boxes:
+                tb['bbox'] = _shift_box(tb['bbox'], x1, y1)
+            return text_boxes
+
         det_input, scale = self._preprocess_for_detection(image)
         det_raw = self._run_detection_inference(det_input, scale)
         text_boxes = self._postprocess_detection_results(det_raw, image, conf_threshold)

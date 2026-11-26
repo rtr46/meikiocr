@@ -10,6 +10,7 @@ from meikiocr.ocr import (
     VREC_MAX_CONTENT_HEIGHT,
     VREC_OVERLAP_PX,
     _choose_providers,
+    _clamp_region,
     _fix_swapped_pairs,
     _map_char_box,
     _nms_1d,
@@ -264,3 +265,18 @@ class TestReadingOrder:
         left, right = [0, 100, 20, 300], [500, 0, 520, 300]
         # not one block: placed by their own tops (right one is higher)
         assert order([left, right]) == [right, left]
+
+
+# --- _clamp_region ---------------------------------------------------------------------
+
+class TestClampRegion:
+    def test_inside(self):
+        assert _clamp_region((10, 20, 110, 70), 200, 100) == (10, 20, 110, 70)
+
+    def test_clamped_to_image(self):
+        assert _clamp_region((-5, -5, 300.4, 99.6), 200, 100) == (0, 0, 200, 100)
+
+    @pytest.mark.parametrize("region", [(50, 10, 50, 20), (250, 0, 300, 50), (10, 20, 5, 30)])
+    def test_empty_raises(self, region):
+        with pytest.raises(ValueError):
+            _clamp_region(region, 200, 100)

@@ -37,7 +37,7 @@ Layout rule: `meikiocr/` stays a lightweight inference package (numpy, opencv, o
 - [ ] Split lines beyond the ~48-char recognizer limit into overlapping segments, as vertical columns already are
 
 **Pop-up dictionary use** (new additive API, also exposed in the CLI):
-- [ ] `region=(x1, y1, x2, y2)` on `run_ocr`: crop before detection, so small text is detected at a higher effective resolution
+- [x] `region=(x1, y1, x2, y2)` on `run_ocr`: crop before detection, so small text is detected at a higher effective resolution
 - [ ] `ocr_at_point(image, x, y)`: returns the line and character index under a cursor
 - [ ] Frame cache: skip detection when the frame is unchanged, and re-recognize only changed boxes
 - [ ] Optional warm-up at construction

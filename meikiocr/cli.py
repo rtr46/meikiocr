@@ -24,12 +24,21 @@ def main():
     parser.add_argument("--rec-threshold", type=float, default=0.1, help="Confidence threshold for character recognition (default: 0.1).")
     parser.add_argument("--punct-factor", type=float, default=1.0, help="Confidence factor for punctuation (default: 1.0).")
     parser.add_argument("--provider", type=str, default=None, help="ONNX Runtime provider (e.g., 'CUDAExecutionProvider', 'CPUExecutionProvider').")
+    parser.add_argument("--region", type=str, default=None, help="Read only this part of the image: X1,Y1,X2,Y2 in pixels.")
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
 
     args = parser.parse_args()
 
     # Library warnings (e.g. an unavailable --provider) go to stderr
     logging.basicConfig(level=logging.WARNING, format="%(levelname)s: %(message)s")
+
+    region = None
+    if args.region:
+        try:
+            region = tuple(int(v) for v in args.region.split(","))
+            assert len(region) == 4
+        except (ValueError, AssertionError):
+            parser.error("--region must be X1,Y1,X2,Y2 (four integers)")
 
     # Verify file existence
     if not os.path.exists(args.image_path):
@@ -50,12 +59,17 @@ def main():
         sys.exit(1)
 
     # Run OCR
-    results = ocr.run_ocr(
-        image, 
-        det_threshold=args.det_threshold, 
-        rec_threshold=args.rec_threshold, 
-        punct_conf_factor=args.punct_factor
-    )
+    try:
+        results = ocr.run_ocr(
+            image,
+            det_threshold=args.det_threshold,
+            rec_threshold=args.rec_threshold,
+            punct_conf_factor=args.punct_factor,
+            region=region,
+        )
+    except ValueError as e:  # e.g. a --region outside the image
+        print(f"Error: {e}", file=sys.stderr)
+        sys.exit(1)
 
     # Handle Output
     if args.json:

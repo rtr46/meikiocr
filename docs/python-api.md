@@ -31,7 +31,7 @@ Loads the three ONNX models and creates one ONNX Runtime session for each. This 
 
 **Errors:** raises whatever `huggingface_hub.hf_hub_download` raises if a model is neither cached nor downloadable, or whatever ONNX Runtime raises if a session cannot be created.
 
-## `run_ocr(image, det_threshold=0.5, rec_threshold=0.1, punct_conf_factor=1.0)`
+## `run_ocr(image, det_threshold=0.5, rec_threshold=0.1, punct_conf_factor=1.0, region=None)`
 
 Runs the full pipeline: detection, then recognition of every detected line.
 
@@ -41,10 +41,13 @@ Runs the full pipeline: detection, then recognition of every detected line.
 | `det_threshold` | Minimum detection score for a line box to be kept (strictly greater than) |
 | `rec_threshold` | Minimum score for a character candidate (candidates below it are discarded) |
 | `punct_conf_factor` | Multiplier for the confidence of punctuation characters (Unicode category `P*`) before overlap resolution. `< 1.0` makes punctuation lose ties to overlapping letters or kana. The adjusted confidence is the one reported in the output. |
+| `region` | Optional `(x1, y1, x2, y2)` in image pixels: read only this part of the image. It's cropped **before** detection, and the detector always works at 960x544, so text in a small region is detected at a higher effective resolution (useful for a pop-up dictionary reading around the cursor). The region is clamped to the image; one with no area raises `ValueError`. Returned boxes are in full-image coordinates. |
 
 **Returns:** a list of line dicts, one per detected box, in reading order (rows top to bottom, blocks of vertical columns right to left). See [output-format.md](output-format.md). Returns `[]` if nothing is detected. A detected box can still produce a line with empty `text` (for example a zero-size box or one where no character passed the threshold); filter on `line["text"]` if you only want lines with text.
 
-## `run_detection(image, conf_threshold=0.5)`
+## `run_detection(image, conf_threshold=0.5, region=None)`
+
+`region` works as in `run_ocr`.
 
 Runs only the detection model. Faster than `run_ocr` when you only need line positions.
 

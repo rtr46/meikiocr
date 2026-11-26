@@ -83,3 +83,20 @@ def test_gray_and_bgra_input(ocr, synth_samples):
     assert ocr.run_ocr(bgra) == ocr.run_ocr(image)
     assert ocr.run_ocr(gray) == ocr.run_ocr(cv2.cvtColor(gray, cv2.COLOR_GRAY2BGR))
     assert ocr.run_recognition([gray[:40, :200]])[0].keys() == {"text", "chars", "is_vertical"}
+
+
+def test_region_matches_cropped_read(ocr, synth_samples):
+    image, _ = synth_samples[0]
+    h, w = image.shape[:2]
+    region = (w // 4, h // 4, w, h)
+    x1, y1 = region[:2]
+    crop = image[y1:, x1:]
+    full = ocr.run_ocr(image, region=region)
+    local = ocr.run_ocr(crop)
+    assert [l["text"] for l in full] == [l["text"] for l in local]
+    for lf, ll in zip(full, local):
+        for cf, cl in zip(lf["chars"], ll["chars"]):
+            assert cf["bbox"] == [cl["bbox"][0] + x1, cl["bbox"][1] + y1, cl["bbox"][2] + x1, cl["bbox"][3] + y1]
+    dets = ocr.run_detection(image, region=region)
+    assert len(dets) == len(full)
+    assert all(d["bbox"][0] >= x1 and d["bbox"][1] >= y1 for d in dets)
