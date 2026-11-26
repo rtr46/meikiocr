@@ -1,0 +1,12 @@
+# Training environment (separate from the package's venv). On a Pascal GPU (GTX 10xx), install
+# torch/torchvision from the cu126 index first, since newer CUDA builds have no Pascal kernels:
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cu126
+#   pip install -r training/requirements.txt
+#   pip install -e .
+torch
+torchvision
+numpy
+pillow
+opencv-python-headless
+onnx
+onnxruntime
