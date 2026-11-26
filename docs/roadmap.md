@@ -34,7 +34,7 @@ Layout rule: `meikiocr/` stays a lightweight inference package (numpy, opencv, o
 - [ ] Optional `blocks` output, additive to the existing per-line schema
 
 **Long horizontal lines:**
-- [ ] Split lines beyond the ~48-char recognizer limit into overlapping segments, as vertical columns already are
+- [x] Split lines beyond the ~48-char recognizer limit into overlapping segments, as vertical columns already are (`_plan_horizontal_segments`; long-line set CER 0.445 → 0.076)
 
 **Pop-up dictionary use** (new additive API, also exposed in the CLI):
 - [x] `region=(x1, y1, x2, y2)` on `run_ocr`: crop before detection, so small text is detected at a higher effective resolution

@@ -171,6 +171,26 @@ What this means:
 - The window fixes **detection** of small text on large screens, but it hurts large text, slightly hurts small horizontal text (0.084 full screen), and is **not faster**: the detector always runs at 960x544, so a smaller read area saves nothing. It's not a clear win on its own. A version that detects small text only where the full-screen pass found none would be the next thing to try.
 - The biggest remaining error source is the **vertical recognizer**, at any size and any detection. That's a model problem, and the clearest target for training a small replacement on the synthetic data (the "fewer parameters" goal).
 
+## synth-long: long horizontal lines
+
+The standard sets have no horizontal line longer than about 30 characters, so long lines get their own set: 150 images, horizontal only, 40-80 characters per line (median 60), from a corpus of joined `corpus.txt` lines made by `bench/make_long_corpus.py`:
+
+```bash
+python bench/make_long_corpus.py --out bench/data/long-corpus.txt
+python tools/synth/generate.py --out bench/data/synth-long --count 150 --seed 0 --vertical-ratio 0 \
+    --corpus bench/data/long-corpus.txt
+```
+
+Cutting lines wider than 40 line-heights into overlapping pieces (`HREC_MAX_CHARS`), CPU, `bench/results/long-python.json`:
+
+| `HREC_MAX_CHARS` | line CER | small / medium / large | line exact | latency p50 |
+| --- | --- | --- | --- | --- |
+| off (old behavior) | 0.445 | 0.430 / 0.444 / 0.509 | 0.064 | 143 ms |
+| **40** (chosen, as in Hotaru) | **0.076** | 0.038 / 0.106 / 0.173 | 0.406 | 179 ms |
+| 30 | 0.071 | 0.033 / 0.102 / 0.166 | 0.419 | 194 ms |
+
+Without splitting, a long line is squeezed into 960x32 and the recognizer's 48-character limit cuts it off. 30 is slightly better than 40 but costs another recognizer input per line. Hotaru already splits at 40.
+
 ## Real screenshots
 
 Put screenshots in `bench/data/real/` (git-ignored, they're private), then pre-fill their labels from the current pipeline and correct them by hand:

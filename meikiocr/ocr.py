@@ -26,6 +26,12 @@ INPUT_DET_HEIGHT = 544
 INPUT_REC_HEIGHT = 32
 INPUT_REC_WIDTH = 960
 
+# Horizontal lines longer than this many line-heights are read in pieces that
+# overlap by HREC_OVERLAP line-heights (the recognizer reports at most 48 chars).
+# 0 disables splitting.
+HREC_MAX_CHARS = 40
+HREC_OVERLAP = 0.5
+
 # Vertical Recognition Dims
 INPUT_VREC_WIDTH = 32
 INPUT_VREC_HEIGHT = 480
@@ -83,6 +89,29 @@ def _plan_vertical_segments(y1, y2, scale):
 
     # If organically smaller than 480px (e.g. 478px), do not split. Process natively.
     return [y1], y2 - y1, INPUT_VREC_HEIGHT
+
+
+def _plan_horizontal_segments(x1, x2, line_h, max_chars=None, overlap=None):
+    """Cuts a horizontal line spanning [x1, x2) into pieces of at most `max_chars` line-heights.
+
+    Pieces are equal in width and overlap their neighbours by `overlap` line-heights
+    on each inner edge. Returns a list of (start, end) int pairs; the line itself
+    when it is short enough or splitting is off (max_chars of 0).
+    """
+    max_chars = HREC_MAX_CHARS if max_chars is None else max_chars
+    overlap = HREC_OVERLAP if overlap is None else overlap
+    w = x2 - x1
+    if max_chars <= 0 or line_h <= 0 or w <= max_chars * line_h:
+        return [(x1, x2)]
+    count = int(np.ceil(w / (line_h * max_chars)))
+    step, pad = w / count, line_h * overlap
+    pieces = []
+    for k in range(count):
+        sx1 = max(x1, int(np.floor(x1 + k * step - (pad if k else 0))))
+        sx2 = min(x2, int(np.ceil(x1 + (k + 1) * step + (pad if k < count - 1 else 0))))
+        if sx2 - sx1 >= 2:
+            pieces.append((sx1, sx2))
+    return pieces
 
 
 def _map_char_box(box, meta, is_vertical):
@@ -639,23 +668,24 @@ class MeikiOCR:
             h, w = crop.shape[:2]
 
             if not is_vertical:
-                new_h = INPUT_REC_HEIGHT
-                scale = new_h / h
-                new_w = int(round(w * scale))
+                for sx1, sx2 in _plan_horizontal_segments(x1, x2, h):
+                    piece = image[y1:y2, sx1:sx2]
+                    new_h = INPUT_REC_HEIGHT
+                    new_w = int(round((sx2 - sx1) * new_h / h))
 
-                if new_w > INPUT_REC_WIDTH:
-                    scale_w = INPUT_REC_WIDTH / new_w
-                    new_w = INPUT_REC_WIDTH
-                    new_h = int(round(new_h * scale_w))
+                    if new_w > INPUT_REC_WIDTH:
+                        scale_w = INPUT_REC_WIDTH / new_w
+                        new_w = INPUT_REC_WIDTH
+                        new_h = int(round(new_h * scale_w))
 
-                resized = cv2.resize(crop, (new_w, new_h), interpolation=cv2.INTER_LINEAR)
-                pad_w, pad_h = INPUT_REC_WIDTH - new_w, INPUT_REC_HEIGHT - new_h
-                padded = np.pad(resized, ((0, pad_h), (0, pad_w), (0, 0)), constant_values=0)
+                    resized = cv2.resize(piece, (new_w, new_h), interpolation=cv2.INTER_LINEAR)
+                    pad_w, pad_h = INPUT_REC_WIDTH - new_w, INPUT_REC_HEIGHT - new_h
+                    padded = np.pad(resized, ((0, pad_h), (0, pad_w), (0, 0)), constant_values=0)
 
-                tensor = (padded.astype(np.float32) / 255.0).transpose(2, 0, 1)
-                tensors.append(tensor)
-                valid_indices.append(i)
-                crop_metadata.append({'orig_bbox': [x1, y1, x2, y2], 'effective_w': new_w, 'effective_h': new_h})
+                    tensor = (padded.astype(np.float32) / 255.0).transpose(2, 0, 1)
+                    tensors.append(tensor)
+                    valid_indices.append(i)
+                    crop_metadata.append({'orig_bbox': [sx1, y1, sx2, y2], 'effective_w': new_w, 'effective_h': new_h})
 
             else:  # vertical
                 scale = INPUT_VREC_WIDTH / w

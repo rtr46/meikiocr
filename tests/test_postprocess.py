@@ -15,6 +15,7 @@ from meikiocr.ocr import (
     _fix_swapped_pairs,
     _map_char_box,
     _nms_1d,
+    _plan_horizontal_segments,
     _plan_vertical_segments,
     _reading_order,
     _suppress_contained_boxes,
@@ -310,3 +311,25 @@ class TestCharAtPoint:
         big = line_of([[0, 0, 100, 100]])
         small = line_of([[40, 40, 60, 60]])
         assert _char_at_point([big, small], 50, 50) == (1, 0)
+
+
+# --- _plan_horizontal_segments ---------------------------------------------------------
+
+class TestPlanHorizontalSegments:
+    def test_short_line_whole(self):
+        assert _plan_horizontal_segments(10, 410, 10, max_chars=40) == [(10, 410)]
+
+    def test_disabled(self):
+        assert _plan_horizontal_segments(0, 5000, 10, max_chars=0) == [(0, 5000)]
+
+    @pytest.mark.parametrize("x1,x2,h", [(0, 401, 10), (7, 2000, 12), (100, 3000, 31), (0, 900, 20)])
+    def test_pieces_cover_line_with_overlap(self, x1, x2, h):
+        pieces = _plan_horizontal_segments(x1, x2, h, max_chars=40, overlap=0.5)
+        if x2 - x1 <= 40 * h:
+            assert pieces == [(x1, x2)]
+            return
+        assert pieces[0][0] == x1 and pieces[-1][1] == x2
+        for (a1, a2), (b1, b2) in zip(pieces, pieces[1:]):
+            assert b1 > a1 and a2 - b1 >= h  # neighbours overlap by about one line-height (0.5 each side)
+        for a1, a2 in pieces:
+            assert a2 - a1 <= 40 * h + h + 2  # at most max_chars plus the overlap

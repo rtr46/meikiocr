@@ -61,11 +61,10 @@ In `run_ocr`, each box with `h > w` is **vertical** and the rest are **horizonta
 
 ### Horizontal lines (model input 960 wide x 32 tall)
 
-1. Scale the crop to a height of 32 while keeping its aspect ratio.
-2. If the resulting width is over 960, scale it down again to a width of 960. The height then shrinks below 32.
-3. Pad on the right and bottom with zeros to 32x960.
-
-One tensor per line.
+1. A line wider than 40 line-heights (`HREC_MAX_CHARS`; the model reports at most 48 characters) is cut into equal pieces of at most that width, each overlapping its neighbours by half a line-height (`HREC_OVERLAP`), planned by the module-level `_plan_horizontal_segments(x1, x2, line_h)`. Shorter lines are one piece. The pieces share the line's index in `valid_indices`, and the 1D NMS below merges the characters read twice in an overlap, as for vertical segments.
+2. Scale each piece to a height of 32 while keeping its aspect ratio.
+3. If the resulting width is over 960, scale it down again to a width of 960. The height then shrinks below 32.
+4. Pad on the right and bottom with zeros to 32x960.
 
 ### Vertical lines (model input 32 wide x 480 tall)
 

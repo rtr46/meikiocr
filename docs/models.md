@@ -24,7 +24,7 @@ Both model families produce the same kind of output: a set of `(labels, boxes, s
 
 - Inputs by name: `images` (`float32[N, 3, H, W]`) and `orig_target_sizes` (`int64[1, 2]`, always the model's own `[W, H]`).
 - Outputs: `labels` (Unicode code points; decoded with `chr`), `boxes` (per-character boxes in tensor pixels), `scores`.
-- Predicts at most **48** characters per input. Longer lines are not split (except vertical lines, which are split by height); characters beyond the limit are lost.
+- Predicts at most **48** characters per input. The pipeline cuts longer horizontal lines into overlapping pieces of at most 40 line-heights, and vertical lines by height, so a line can be longer than this.
 
 ## Download and caching
 
@@ -38,6 +38,6 @@ Both model families produce the same kind of output: a set of `(labels, boxes, s
 | Limit | Source | Practical effect |
 | --- | --- | --- |
 | 64 lines per image | Detection model | Text-heavy screens (for example a full menu) can lose lines. Splitting the image into tiles and OCRing each tile works around this. |
-| ~48 characters per line | Recognition model | Rarely an issue for game dialogue. |
-| Horizontal line wider than about 30:1 | Preprocessing | The line is scaled to fit within 960 pixels, so its height drops below 32 and small text loses detail. |
+| ~48 characters per recognizer input | Recognition model | Handled by splitting long lines into pieces. |
+| Horizontal piece wider than 30:1 | Preprocessing | A piece of up to 40 line-heights is scaled to fit within 960 pixels, so its height drops to about 24 and small text loses some detail. |
 | Vertical text | Model quality | Supported, but less accurate than horizontal. |
