@@ -394,12 +394,14 @@ class MeikiOCR:
         h_orig, w_orig = image.shape[:2]
         _, boxes, scores = raw_outputs
         boxes, scores = boxes[0], scores[0]
-        confident_boxes = boxes[scores > conf_threshold]
+        keep = scores > conf_threshold
+        confident_boxes, confident_scores = boxes[keep], scores[keep]
         if confident_boxes.shape[0] == 0:
             return []
         max_bounds = np.array([w_orig, h_orig, w_orig, h_orig])
         clamped_boxes = np.clip(confident_boxes, 0, max_bounds).astype(np.int32)
-        text_boxes = [{'bbox': box.tolist()} for box in clamped_boxes]
+        text_boxes = [{'bbox': box.tolist(), 'conf': float(score)}
+                      for box, score in zip(clamped_boxes, confident_scores)]
         text_boxes.sort(key=lambda tb: tb['bbox'][1])
         return text_boxes
 

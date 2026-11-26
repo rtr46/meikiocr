@@ -20,7 +20,7 @@ Layout rule: `meikiocr/` stays a lightweight inference package (numpy, opencv, o
 - [x] `SWAPPED_PAIRS`: fix every occurrence, not just the first
 - [x] Warn when the requested provider is unavailable
 - [x] Accept grayscale and BGRA images
-- [ ] `run_detection`: include `conf`
+- [x] `run_detection`: include `conf`
 
 **Vertical text:**
 - [x] In Hotaru: vertical recognizer, near-square boxes follow their neighbors, columns read right-to-left (Hotaru branch `feat/meiki-vertical`; vertical CER 1.48 → 0.25, page CER 0.68 → 0.12)

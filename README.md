@@ -118,14 +118,14 @@ print('\n'.join([line['text'] for line in results if line['text']]))
 you can adjust the confidence thresholds for both the text line detection and the character recognition models. lowering the thresholds results in more detected text lines and characters, while higher values prevent false positives.
 
 ```python
-MeikiOCR().run_ocr(self, image, det_threshold=0.8, rec_threshold=0.2) # less, but more confident text boxes and characters returned
+MeikiOCR().run_ocr(image, det_threshold=0.8, rec_threshold=0.2) # less, but more confident text boxes and characters returned
 ```
 
 ### running dedicated detection
 
 if you only care about the position of the text and not the content you can run the detection by itself, which is faster than running the whole ocr pipeline:
 ```python
-MeikiOCR().run_detection(self, image, det_threshold=0.8, rec_threshold=0.2) # only returns text line coordinates
+MeikiOCR().run_detection(image, conf_threshold=0.8) # only returns text line boxes and their confidence
 ```
 in the same way you can also run_recognition by itself on images of precropped text lines.
 

@@ -41,6 +41,8 @@ def test_output_schema(ocr, synth_samples):
         results = ocr.run_ocr(image)
         dets = ocr.run_detection(image)
         assert len(results) == len(dets)  # index-aligned with detection boxes
+        for d in dets:
+            assert set(d) == {"bbox", "conf"} and 0.5 < d["conf"] <= 1.0
         for line in results:
             assert set(line) == {"text", "chars", "is_vertical"}
             assert isinstance(line["is_vertical"], bool)

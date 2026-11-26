@@ -77,8 +77,6 @@ Suggestions for a useful check:
 
 Discovered by reading the code. Useful when debugging or deciding what to fix.
 
-- **README API examples are wrong.** They pass `self` and use `det_threshold`/`rec_threshold` on `run_detection`. The real call is `ocr.run_detection(image, conf_threshold=0.5)`.
-- **`run_detection` has no confidence values** in its result, even though its docstring says it has.
 - **The ONNX Runtime log level is changed for the whole process** by `set_default_logger_severity(3)` in the constructor.
 - **Line order is by top edge only**, so vertical text doesn't come out in right-to-left column order.
 - **Detector emits horizontal boxes across tightly packed vertical columns.** When vertical columns are close together, the detector often also returns a short horizontal box spanning the top character of each column. That box is recognized as a horizontal line of nonsense (one char per column), and the columns themselves tend to lose their first character. This is the largest source of vertical CER in the benchmark baseline. Found by the synthetic benchmark.

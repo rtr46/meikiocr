@@ -48,7 +48,7 @@ Runs the full pipeline: detection, then recognition of every detected line.
 
 Runs only the detection model. Faster than `run_ocr` when you only need line positions.
 
-**Returns:** a list of `{"bbox": [x1, y1, x2, y2]}` dicts sorted by `y1`. There is no confidence value in the result (the method's docstring mentions a `conf` key, but none is returned).
+**Returns:** a list of `{"bbox": [x1, y1, x2, y2], "conf": float}` dicts sorted by `y1`, where `conf` is the detector's score for the line box.
 
 > The top-level README shows `run_detection(self, image, det_threshold=..., rec_threshold=...)`. That is not the real signature: the only threshold argument is `conf_threshold`, and `self` should not be passed.
 
