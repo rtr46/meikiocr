@@ -1,0 +1,579 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Training Monitor</title>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink-2: #666666;
+  --grid: #e7e7e7; --axis: #c2c2c2; --border: rgba(11,11,11,0.10);
+  --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #f2a600; --s5: #ee7fac;
+  --good: #0aac23; --warn: #fbb315; --critical: #dc3c3d; --good-ink: #006c10;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c;
+    --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10);
+    --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b;
+    --good-ink: #53c556;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c;
+  --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10);
+  --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b;
+  --good-ink: #53c556;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink);
+  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 1400px; margin: 0 auto; padding: 16px; }
+header { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 16px; }
+h1 { font-size: 18px; margin: 0 8px 0 0; }
+h2 { font-size: 14px; margin: 0 0 8px; }
+select, button { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--border);
+  border-radius: 6px; padding: 4px 8px; }
+label.ctl { color: var(--ink-2); display: flex; gap: 6px; align-items: center; }
+.pill { border-radius: 99px; padding: 2px 10px; font-weight: 600; font-size: 12px; border: 1px solid var(--border); }
+.pill.live::before { content: "● "; color: var(--good); }
+.pill.done::before { content: "✓ "; color: var(--good); }
+.pill.stalled::before, .pill.interrupted::before { content: "■ "; color: var(--warn); }
+.spacer { flex: 1; }
+.muted { color: var(--ink-2); }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.card, .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+.card .k { color: var(--ink-2); font-size: 12px; }
+.card .v { font-size: 22px; font-weight: 600; margin-top: 2px; }
+.card .s { color: var(--ink-2); font-size: 12px; margin-top: 2px; }
+.bar { height: 6px; border-radius: 3px; background: var(--grid); margin-top: 8px; overflow: hidden; }
+.bar > div { height: 100%; background: var(--s1); border-radius: 3px; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 12px; margin-bottom: 12px; }
+.grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; margin-bottom: 12px; }
+@media (max-width: 480px) { .grid2, .grid3 { grid-template-columns: 1fr; } }
+.chart { position: relative; }
+.chart canvas { width: 100%; height: 220px; display: block; }
+.grid3 .chart canvas { height: 150px; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--ink-2); margin-bottom: 4px; }
+.legend i { display: inline-block; width: 12px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 5px; }
+.tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--border);
+  border-radius: 6px; padding: 6px 8px; font-size: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.15); white-space: nowrap;
+  display: none; z-index: 2; font-variant-numeric: tabular-nums; }
+.tip i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
+.tablewrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; font-size: 13px; }
+th, td { padding: 4px 8px; text-align: right; border-bottom: 1px solid var(--grid); white-space: nowrap; }
+th { color: var(--ink-2); font-weight: 500; }
+th:first-child, td:first-child { text-align: left; }
+tbody tr { cursor: pointer; }
+tbody tr:hover { background: color-mix(in srgb, var(--s1) 8%, transparent); }
+tr.sel { background: color-mix(in srgb, var(--s1) 14%, transparent); }
+tr.best td:first-child::before { content: "★ "; color: var(--s4); }
+.up { color: var(--good-ink); } .down { color: var(--critical); }
+.kv { display: grid; grid-template-columns: auto 1fr auto; gap: 4px 10px; align-items: center; font-size: 13px;
+  font-variant-numeric: tabular-nums; }
+.kv .track { height: 8px; background: var(--grid); border-radius: 4px; overflow: hidden; }
+.kv .track div { height: 100%; background: var(--s1); border-radius: 4px; }
+.kv .track.p div { background: var(--s2); }
+.previews { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 12px; }
+@media (max-width: 480px) { .previews { grid-template-columns: 1fr; } }
+.previews figure { margin: 0; }
+.previews img { width: 100%; border-radius: 6px; border: 1px solid var(--border); display: block; cursor: zoom-in; }
+.previews figcaption { font-size: 12px; color: var(--ink-2); margin-top: 4px; }
+.key span { margin-right: 14px; font-size: 12px; color: var(--ink-2); }
+.key b { display: inline-block; width: 10px; height: 10px; border: 2px solid; margin-right: 5px; vertical-align: -1px; }
+.events { font-size: 13px; max-height: 220px; overflow: auto; }
+.events div { padding: 2px 0; border-bottom: 1px solid var(--grid); }
+.lvl-error { color: var(--critical); font-weight: 600; }
+.lvl-warn::before { content: "⚠ "; color: var(--warn); }
+.empty { color: var(--ink-2); padding: 24px; text-align: center; }
+input[type=range] { width: 240px; max-width: 100%; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Training monitor</h1>
+    <select id="run" aria-label="Run"></select>
+    <span id="status" class="pill"></span>
+    <span class="spacer"></span>
+    <label class="ctl">compare with <select id="cmp" aria-label="Compare with"><option value="">none</option></select></label>
+    <label class="ctl">smoothing <input id="smooth" type="range" min="0" max="0.98" step="0.02" value="0.8" style="width:90px"></label>
+    <button id="theme" title="Toggle theme">◐</button>
+  </header>
+
+  <section class="cards" id="cards"></section>
+
+  <section class="grid2">
+    <div class="panel"><h2>Training loss</h2><div class="chart" id="c-loss"></div></div>
+    <div class="panel"><h2>Validation</h2><div class="chart" id="c-val"></div></div>
+  </section>
+  <section class="grid2">
+    <div class="panel"><h2>Recall by text size and orientation</h2><div class="chart" id="c-recall"></div></div>
+    <div class="panel"><h2>Precision by box thickness</h2><div class="chart" id="c-prec"></div></div>
+  </section>
+  <section class="grid3">
+    <div class="panel"><h2>Learning rate</h2><div class="chart" id="c-lr"></div></div>
+    <div class="panel"><h2>Gradient norm (clipped at 5)</h2><div class="chart" id="c-grad"></div></div>
+    <div class="panel"><h2>Text pixels per batch</h2><div class="chart" id="c-pos"></div></div>
+    <div class="panel"><h2>Speed (it/s)</h2><div class="chart" id="c-its"></div></div>
+    <div class="panel"><h2>Data wait (% of time)</h2><div class="chart" id="c-wait"></div></div>
+    <div class="panel"><h2>GPU utilisation / temperature</h2><div class="chart" id="c-gpu"></div></div>
+  </section>
+
+  <section class="panel" style="margin-bottom:12px">
+    <h2>Validation runs <span class="muted" style="font-weight:400">click a row for its breakdown and previews</span></h2>
+    <div class="tablewrap"><table id="valtable"></table></div>
+  </section>
+
+  <section class="grid2">
+    <div class="panel" id="breakdown"></div>
+    <div class="panel"><h2>Events</h2><div class="events" id="events"></div></div>
+  </section>
+
+  <section class="panel">
+    <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:8px">
+      <h2 style="margin:0">Prediction previews</h2>
+      <input id="pslider" type="range" min="0" max="0" value="0" aria-label="Validation run">
+      <span id="plabel" class="muted"></span>
+    </div>
+    <div class="key" style="margin-bottom:8px">
+      <span><b style="border-color:#3cc83c"></b>found</span><span><b style="border-color:#e62828"></b>missed</span>
+      <span><b style="border-color:#ff9600"></b>false positive</span><span class="muted">right half: probability map</span>
+    </div>
+    <div class="previews" id="previews"></div>
+  </section>
+</main>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const S = { run: null, cmp: null, data: null, cmpData: null, runs: [], selVal: null, follow: true, previewIdx: null };
+
+// ---------- theme ----------
+try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+$("theme").onclick = () => {
+  const dark = document.documentElement.dataset.theme
+    ? document.documentElement.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  document.documentElement.dataset.theme = dark ? "light" : "dark";
+  try { localStorage.setItem("theme", document.documentElement.dataset.theme); } catch (e) {}
+  render();
+};
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", render);
+
+// ---------- formatting ----------
+const fmtDur = (s) => {
+  if (s == null || !isFinite(s)) return "–";
+  s = Math.max(0, Math.round(s));
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60;
+  return h ? `${h}h ${String(m).padStart(2, "0")}m` : `${m}m ${String(x).padStart(2, "0")}s`;
+};
+const f3 = (v) => v == null ? "–" : v.toFixed(3);
+const pct = (v, d = 1) => v == null ? "–" : (v * 100).toFixed(d) + "%";
+const fmtNum = (v) => {
+  if (v == null || !isFinite(v)) return "–";
+  const a = Math.abs(v);
+  return a !== 0 && (a < 1e-2 || a >= 1e5) ? v.toExponential(2) : a >= 100 ? v.toFixed(0) : a >= 10 ? v.toFixed(1) : v.toFixed(3);
+};
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+// ---------- line chart (canvas, one y axis, crosshair + tooltip) ----------
+const charts = {};
+function chart(id, opts) {
+  const host = $(id);
+  if (!charts[id]) {
+    host.innerHTML = `<div class="legend"></div><canvas></canvas><div class="tip"></div>`;
+    const c = { host, canvas: host.querySelector("canvas"), tip: host.querySelector(".tip"),
+                legend: host.querySelector(".legend"), hoverX: null };
+    c.canvas.addEventListener("mousemove", (e) => { c.hoverX = e.offsetX; draw(c); });
+    c.canvas.addEventListener("mouseleave", () => { c.hoverX = null; draw(c); });
+    charts[id] = c;
+  }
+  const c = charts[id];
+  c.opts = opts;
+  const shown = opts.series.filter((s) => !s.ghost);
+  c.legend.innerHTML = shown.length > 1 || opts.cmpNote
+    ? shown.map((s) => `<span><i style="background:${s.color}"></i>${esc(s.name)}</span>`).join("")
+      + (opts.cmpNote ? `<span class="muted">dashed: ${esc(opts.cmpNote)}</span>` : "")
+    : "";
+  draw(c);
+}
+
+function niceTicks(lo, hi, n) {
+  const span = hi - lo || 1, step0 = span / n, mag = Math.pow(10, Math.floor(Math.log10(step0)));
+  const step = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((s) => span / s <= n) || 10 * mag;
+  const out = [];
+  for (let v = Math.ceil(lo / step) * step; v <= hi + step * 1e-6; v += step) out.push(+v.toPrecision(12));
+  return out;
+}
+
+function draw(c) {
+  const { canvas, opts } = c;
+  const dpr = window.devicePixelRatio || 1, W = canvas.clientWidth, H = canvas.clientHeight;
+  if (!W) return;
+  canvas.width = W * dpr; canvas.height = H * dpr;
+  const g = canvas.getContext("2d");
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.clearRect(0, 0, W, H);
+  const series = opts.series.filter((s) => s.points.length);
+  if (!series.length) {
+    g.fillStyle = css("--ink-2"); g.font = "12px system-ui"; g.textAlign = "center";
+    g.fillText(opts.empty || "no data yet", W / 2, H / 2);
+    c.tip.style.display = "none";
+    return;
+  }
+  const xs = series.flatMap((s) => s.points.map((p) => p[0]));
+  const ys = series.flatMap((s) => s.points.map((p) => p[1])).filter((v) => isFinite(v) && (!opts.log || v > 0));
+  let x0 = opts.xMin ?? Math.min(...xs), x1 = opts.xMax ?? Math.max(...xs);
+  if (x1 <= x0) x1 = x0 + 1;
+  let y0 = opts.yMin ?? Math.min(...ys), y1 = opts.yMax ?? Math.max(...ys);
+  if (opts.log) { y0 = Math.log10(Math.max(1e-12, y0)); y1 = Math.log10(Math.max(1e-12, y1)); }
+  if (y1 - y0 < 1e-9) { y0 -= 0.5; y1 += 0.5; }
+  if (opts.yMin == null) y0 -= (y1 - y0) * 0.05;
+  if (opts.yMax == null) y1 += (y1 - y0) * 0.05;
+  const L = 52, R = 12, T = 8, B = 22, pw = W - L - R, ph = H - T - B;
+  const X = (v) => L + ((v - x0) / (x1 - x0)) * pw;
+  const Y = (v) => T + (1 - ((opts.log ? Math.log10(v) : v) - y0) / (y1 - y0)) * ph;
+
+  g.font = "11px system-ui"; g.lineWidth = 1;
+  g.fillStyle = css("--ink-2"); g.strokeStyle = css("--grid");
+  const yt = opts.log ? niceTicks(y0, y1, 4).map((v) => Math.pow(10, v)) : niceTicks(y0, y1, 4);
+  g.textAlign = "right"; g.textBaseline = "middle";
+  for (const v of yt) {
+    const y = Math.round(Y(v)) + 0.5;
+    if (y < T - 1 || y > T + ph + 1) continue;
+    g.beginPath(); g.moveTo(L, y); g.lineTo(L + pw, y); g.stroke();
+    g.fillText(opts.yFmt ? opts.yFmt(v) : fmtNum(v), L - 6, y);
+  }
+  g.textAlign = "center"; g.textBaseline = "top";
+  for (const v of niceTicks(x0, x1, Math.max(2, Math.floor(pw / 90)))) {
+    g.fillText(v >= 1000 ? (v / 1000) + "k" : v, X(v), T + ph + 6);
+  }
+  g.strokeStyle = css("--axis");
+  g.beginPath(); g.moveTo(L, T + ph + 0.5); g.lineTo(L + pw, T + ph + 0.5); g.stroke();
+
+  for (const m of opts.markers || []) {
+    if (m.x < x0 || m.x > x1) continue;
+    g.strokeStyle = css("--ink-2"); g.setLineDash([2, 3]);
+    g.beginPath(); g.moveTo(Math.round(X(m.x)) + 0.5, T); g.lineTo(Math.round(X(m.x)) + 0.5, T + ph); g.stroke();
+    g.setLineDash([]);
+    g.fillStyle = css("--ink-2"); g.textAlign = "left"; g.textBaseline = "top";
+    g.fillText(m.label, Math.min(X(m.x) + 4, L + pw - 60), T + 2);
+  }
+
+  g.save(); g.beginPath(); g.rect(L, T - 4, pw, ph + 8); g.clip();
+  for (const s of series) {
+    g.strokeStyle = s.color; g.lineWidth = s.ghost ? 1 : 2; g.globalAlpha = s.ghost ? 0.25 : 1;
+    g.setLineDash(s.dash ? [5, 4] : []); g.lineJoin = "round";
+    g.beginPath();
+    let pen = false;
+    for (const [x, y] of s.points) {
+      if (!isFinite(y) || (opts.log && y <= 0)) { pen = false; continue; }
+      pen ? g.lineTo(X(x), Y(y)) : g.moveTo(X(x), Y(y)); pen = true;
+    }
+    g.stroke();
+    if (s.dots) {
+      g.setLineDash([]);
+      for (const [x, y] of s.points) {
+        if (!isFinite(y)) continue;
+        g.beginPath(); g.arc(X(x), Y(y), 4, 0, 7); g.fillStyle = s.color; g.fill();
+        g.lineWidth = 2; g.strokeStyle = css("--surface"); g.stroke();
+      }
+    }
+  }
+  g.restore(); g.globalAlpha = 1; g.setLineDash([]);
+
+  // crosshair + tooltip
+  if (c.hoverX == null || c.hoverX < L || c.hoverX > L + pw) { c.tip.style.display = "none"; return; }
+  const hx = x0 + ((c.hoverX - L) / pw) * (x1 - x0);
+  const solid = series.filter((s) => !s.ghost);
+  let nearX = null;
+  for (const s of solid) for (const p of s.points) if (nearX == null || Math.abs(p[0] - hx) < Math.abs(nearX - hx)) nearX = p[0];
+  if (nearX == null) return;
+  g.strokeStyle = css("--axis");
+  g.beginPath(); g.moveTo(Math.round(X(nearX)) + 0.5, T); g.lineTo(Math.round(X(nearX)) + 0.5, T + ph); g.stroke();
+  const rows = [];
+  for (const s of solid) {
+    let best = null;
+    for (const p of s.points) if (best == null || Math.abs(p[0] - nearX) < Math.abs(best[0] - nearX)) best = p;
+    if (!best || Math.abs(best[0] - nearX) > (x1 - x0) * 0.02 + 1) continue;
+    if (isFinite(best[1])) {
+      g.beginPath(); g.arc(X(best[0]), Y(best[1]), 4, 0, 7); g.fillStyle = s.color; g.fill();
+      g.lineWidth = 2; g.strokeStyle = css("--surface"); g.stroke();
+    }
+    rows.push(`<div><i style="background:${s.color}"></i>${esc(s.name)} <b>${opts.tipFmt ? opts.tipFmt(best[1]) : fmtNum(best[1])}</b></div>`);
+  }
+  c.tip.innerHTML = `<div class="muted">iter ${nearX}</div>` + rows.join("");
+  c.tip.style.display = "block";
+  const tw = c.tip.offsetWidth, left = X(nearX) + 12 + tw > W ? X(nearX) - tw - 12 : X(nearX) + 12;
+  c.tip.style.left = left + "px";
+  c.tip.style.top = (c.legend.offsetHeight + 8) + "px";
+}
+
+// ---------- data ----------
+async function getJSON(url) { const r = await fetch(url, { cache: "no-store" }); return r.json(); }
+
+function split(data) {
+  const recs = (data && data.records) || [];
+  const starts = recs.filter((r) => r.type === "start");
+  return {
+    start: starts[starts.length - 1] || {},
+    config: (starts[starts.length - 1] || {}).config || {},
+    train: recs.filter((r) => r.type === "train"),
+    val: recs.filter((r) => r.type === "val" && r.f1 != null),
+    events: recs.filter((r) => r.type === "event"),
+    raw: data,
+  };
+}
+
+function smooth(points, a) {
+  if (!a) return points;
+  let m = null;
+  // debiased EMA, as TensorBoard does
+  let w = 0;
+  return points.map(([x, y]) => {
+    if (!isFinite(y)) return [x, y];
+    m = m == null ? 0 : m; w = w * a + (1 - a); m = m * a + (1 - a) * y;
+    return [x, m / w];
+  });
+}
+const pts = (rows, key, scale = 1) => rows.filter((r) => r[key] != null).map((r) => [r.iter, r[key] * scale]);
+
+function runState(d) {
+  const last = [...d.events].reverse().find((e) => /^(done|interrupted)/.test(e.msg || ""));
+  const lastAny = d.raw.records[d.raw.records.length - 1];
+  if (last && lastAny === last) return /^done/.test(last.msg) ? ["done", "finished"] : ["interrupted", "interrupted"];
+  const t = d.raw.legacy ? d.raw.mtime : (lastAny && lastAny.time) || d.raw.mtime;
+  const age = d.raw.now - t;
+  if (age < 180) return ["live", "live"];
+  if (d.start.total_iters && d.train.length && d.train[d.train.length - 1].iter >= d.start.total_iters) return ["done", "finished"];
+  return ["stalled", `no update for ${fmtDur(age)}`];
+}
+
+// ---------- render ----------
+function render() {
+  if (!S.data) return;
+  const d = split(S.data), cd = S.cmpData ? split(S.cmpData) : null;
+  const colors = [1, 2, 3, 4, 5].map((i) => css("--s" + i));
+  const a = +$("smooth").value;
+  const tr = d.train, last = tr[tr.length - 1] || {};
+  const total = d.start.total_iters || d.config.iters;
+  const [st, stText] = runState(d);
+  $("status").className = "pill " + st; $("status").textContent = stText;
+
+  // cards
+  const now = S.data.now;
+  let eta = null;
+  if (last.eta_s != null && last.time) eta = Math.max(0, last.eta_s - (now - last.time));
+  else if (total && last.iter != null) {
+    const its = tr.slice(-20).reduce((s, r) => s + (r.its || 0), 0) / Math.max(1, Math.min(20, tr.length));
+    if (its > 0) eta = (total - last.iter) / its;
+  }
+  if (st === "done") eta = 0;
+  const bestVal = d.val.reduce((b, v) => (b == null || v.f1 > b.f1 ? v : b), null);
+  const lastVal = d.val[d.val.length - 1];
+  const prevVal = d.val[d.val.length - 2];
+  const gpuBits = [];
+  if (last.gpu_util != null) gpuBits.push(pct(last.gpu_util, 0) + " util");
+  if (last.gpu_temp != null) gpuBits.push(last.gpu_temp + "°C");
+  if (last.gpu_power_w != null) gpuBits.push(last.gpu_power_w.toFixed(0) + " W");
+  const delta = lastVal && prevVal ? lastVal.f1 - prevVal.f1 : null;
+  const cfg = d.config;
+  const cards = [
+    ["Progress", `${last.iter ?? 0}${total ? " / " + total : ""}`,
+      total ? `<div class="bar"><div style="width:${Math.min(100, 100 * (last.iter || 0) / total)}%"></div></div>` : ""],
+    ["Time left", st === "done" ? "done" : fmtDur(eta), last.elapsed_s != null ? `elapsed ${fmtDur(last.elapsed_s)}` : (S.data.legacy ? "legacy log: estimate" : "")],
+    ["Speed", last.its != null ? last.its.toFixed(2) + " it/s" : "–", last.data_wait != null ? `data wait ${pct(last.data_wait, 0)}` : ""],
+    ["Loss", last.loss != null ? last.loss.toFixed(4) : "–", last.grad_norm != null ? `grad norm ${last.grad_norm.toFixed(2)}` : (last.lr != null ? `lr ${last.lr.toExponential(2)}` : "")],
+    ["Best val F1", bestVal ? f3(bestVal.f1) : "–", bestVal ? `at iter ${bestVal.iter}` : "no validation yet"],
+    ["Latest val F1", lastVal ? f3(lastVal.f1) : "–",
+      delta != null ? `<span class="${delta >= 0 ? "up" : "down"}">${delta >= 0 ? "▲" : "▼"} ${Math.abs(delta).toFixed(4)}</span> vs previous` : ""],
+    ["GPU", last.gpu_used_gb != null ? `${last.gpu_used_gb.toFixed(1)} / ${last.gpu_total_gb.toFixed(1)} GB`
+      : last.gpu_peak_gb != null ? `${last.gpu_peak_gb.toFixed(2)} GB peak` : "–", gpuBits.join(" · ")],
+  ];
+  $("cards").innerHTML = cards.map(([k, v, s]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join("")
+    + (cfg.variant ? `<div class="card"><div class="k">Model</div><div class="v">${esc(cfg.variant)} · s${cfg.stride}</div><div class="s">${cfg.params ? (cfg.params / 1e6).toFixed(2) + "M params · " : ""}batch ${cfg.batch} · crop ${cfg.crop} · lr ${cfg.lr}</div></div>` : "");
+
+  const xMax = Math.max(total || 0, cd && cd.start.total_iters || 0) || undefined;
+  const cmpNote = cd ? S.cmp : null;
+  const withCmp = (list, rows, crows) => {
+    const out = [];
+    list.forEach(([name, key, color, scale]) => {
+      if (rows.some((r) => r[key] != null)) out.push({ name, color, points: pts(rows, key, scale), dots: rows === d.val });
+    });
+    if (crows) list.forEach(([name, key, color, scale]) => {
+      if (crows.some((r) => r[key] != null)) out.push({ name: name + " (" + S.cmp + ")", color, dash: true, points: pts(crows, key, scale) });
+    });
+    return out;
+  };
+
+  // loss: raw ghosts + smoothed
+  const lossKeys = [["loss", "loss", colors[0]], ["bce", "bce", colors[1]], ["dice", "dice", colors[2]]];
+  const lossSeries = [];
+  for (const [name, key, color] of lossKeys) {
+    const p = pts(tr, key);
+    if (!p.length) continue;
+    if (a) lossSeries.push({ name, color, ghost: true, points: p });
+    lossSeries.push({ name, color, points: smooth(p, a) });
+  }
+  if (cd) for (const [name, key, color] of lossKeys) {
+    const p = pts(cd.train, key);
+    if (p.length) lossSeries.push({ name: name + " (" + S.cmp + ")", color, dash: true, points: smooth(p, a) });
+  }
+  const best = bestVal ? [{ x: bestVal.iter, label: "best" }] : [];
+  chart("c-loss", { series: lossSeries, log: true, xMin: 0, xMax, cmpNote });
+  chart("c-val", { series: withCmp([["F1", "f1", colors[0]], ["precision", "precision", colors[1]], ["recall", "recall", colors[2]]], d.val, cd && cd.val),
+    xMin: 0, xMax, markers: best, cmpNote, empty: "no validation yet" });
+  chart("c-recall", { series: withCmp([["small (<16 px)", "recall_small", colors[0]], ["medium (16-24)", "recall_medium", colors[1]],
+    ["large (24+)", "recall_large", colors[2]], ["vertical", "recall_vertical", colors[3]]], d.val, cd && cd.val),
+    xMin: 0, xMax, markers: best, cmpNote, empty: "no validation yet" });
+  chart("c-prec", { series: withCmp([["small (<16 px)", "precision_small", colors[0]], ["medium (16-24)", "precision_medium", colors[1]],
+    ["large (24+)", "precision_large", colors[2]]], d.val, cd && cd.val),
+    xMin: 0, xMax, markers: best, cmpNote, empty: S.data.legacy ? "not in legacy logs" : "no validation yet" });
+  const small = (id, key, opts = {}) => chart(id, { xMin: 0, xMax, ...opts,
+    series: [{ name: opts.name || key, color: colors[0], points: opts.raw ? pts(tr, key, opts.scale) : smooth(pts(tr, key, opts.scale), opts.smooth ?? 0) }]
+      .concat(cd ? [{ name: (opts.name || key) + " (" + S.cmp + ")", color: colors[0], dash: true, points: pts(cd.train, key, opts.scale) }] : []),
+    empty: opts.empty || (S.data.legacy ? "not in legacy logs" : "no data yet") });
+  small("c-lr", "lr", { raw: true, name: "lr", empty: "no data yet" });
+  small("c-grad", "grad_norm", { name: "grad norm", smooth: a });
+  small("c-pos", "pos_frac", { name: "text pixels", scale: 100, smooth: a, yFmt: (v) => v.toFixed(2) + "%", tipFmt: (v) => v.toFixed(2) + "%" });
+  small("c-its", "its", { name: "it/s", smooth: a, empty: "no data yet" });
+  small("c-wait", "data_wait", { name: "data wait", scale: 100, yMin: 0, yFmt: (v) => v.toFixed(0) + "%", tipFmt: (v) => v.toFixed(1) + "%", empty: "no data yet" });
+  chart("c-gpu", { xMin: 0, xMax, yMin: 0, empty: S.data.legacy ? "not in legacy logs" : "no GPU stats (pip install nvidia-ml-py)",
+    series: [{ name: "util %", color: colors[0], points: smooth(pts(tr, "gpu_util", 100), a) },
+             { name: "temp °C", color: colors[1], points: pts(tr, "gpu_temp") }] });
+
+  renderValTable(d, bestVal);
+  if (S.selVal == null || S.follow) S.selVal = lastVal ? lastVal.iter : null;
+  renderBreakdown(d);
+  renderEvents(d);
+  renderPreviews(d);
+}
+
+function renderValTable(d, bestVal) {
+  const cols = [["precision", "P"], ["recall", "R"], ["f1", "F1"], ["recall_small", "R small"], ["recall_medium", "R med"],
+    ["recall_large", "R large"], ["recall_horizontal", "R horiz"], ["recall_vertical", "R vert"], ["fn", "missed"], ["fp", "false+"], ["ms_per_image", "ms/img"]]
+    .filter(([k]) => d.val.some((v) => v[k] != null));
+  if (!d.val.length) { $("valtable").innerHTML = `<tr><td class="empty">no validation yet</td></tr>`; return; }
+  const rows = d.val.map((v, i) => {
+    const prev = d.val[i - 1];
+    const cells = cols.map(([k]) => {
+      const x = v[k];
+      if (x == null) return "<td>–</td>";
+      const txt = ["fn", "fp", "ms_per_image"].includes(k) ? x.toFixed(0) : x.toFixed(3);
+      let arrow = "";
+      if (prev && prev[k] != null && Math.abs(x - prev[k]) > 1e-4) {
+        const better = ["fn", "fp", "ms_per_image"].includes(k) ? x < prev[k] : x > prev[k];
+        arrow = ` <span class="${better ? "up" : "down"}">${x > prev[k] ? "▲" : "▼"}</span>`;
+      }
+      return `<td>${txt}${arrow}</td>`;
+    }).join("");
+    const cls = [v === bestVal ? "best" : "", v.iter === S.selVal ? "sel" : ""].join(" ");
+    return `<tr class="${cls}" data-iter="${v.iter}"><td>${v.iter}</td>${cells}</tr>`;
+  }).reverse().join("");
+  $("valtable").innerHTML = `<thead><tr><th>iter</th>${cols.map(([, n]) => `<th>${n}</th>`).join("")}</tr></thead><tbody>${rows}</tbody>`;
+  $("valtable").querySelectorAll("tbody tr").forEach((tr) => tr.onclick = () => {
+    S.selVal = +tr.dataset.iter;
+    const lastVal = d.val[d.val.length - 1];
+    S.follow = lastVal && S.selVal === lastVal.iter;
+    S.previewIdx = null;
+    render();
+  });
+}
+
+function renderBreakdown(d) {
+  const v = d.val.find((x) => x.iter === S.selVal);
+  if (!v) { $("breakdown").innerHTML = `<h2>Error breakdown</h2><div class="empty">no validation yet</div>`; return; }
+  const bar = (label, x, cls = "") => x == null ? "" :
+    `<span>${label}</span><div class="track ${cls}"><div style="width:${(x * 100).toFixed(1)}%"></div></div><span>${pct(x)}</span>`;
+  const worst = (v.worst || []).map((w) =>
+    `<tr><td>${esc(w.image)}</td><td>${w.f1.toFixed(3)}</td><td>${w.tp}</td><td>${w.fn}</td><td>${w.fp}</td></tr>`).join("");
+  $("breakdown").innerHTML = `<h2>Error breakdown · iter ${v.iter}</h2>
+    <div class="kv" style="margin-bottom:12px">
+      ${bar("recall small (&lt;16 px)", v.recall_small)}${bar("recall medium (16-24)", v.recall_medium)}${bar("recall large (24+)", v.recall_large)}
+      ${bar("recall horizontal", v.recall_horizontal)}${bar("recall vertical", v.recall_vertical)}
+      ${bar("precision small", v.precision_small, "p")}${bar("precision medium", v.precision_medium, "p")}${bar("precision large", v.precision_large, "p")}
+    </div>
+    <div class="muted" style="margin-bottom:8px">${v.fn != null ? `${v.fn.toFixed(0)} lines missed · ${v.fp.toFixed(0)} false positives · ` : ""}${v.ms_per_image != null ? v.ms_per_image.toFixed(0) + " ms/image" : ""}${v.seconds ? ` · val took ${fmtDur(v.seconds)}` : ""}</div>
+    ${worst ? `<h2>Worst images</h2><div class="tablewrap"><table><thead><tr><th>image</th><th>F1</th><th>found</th><th>missed</th><th>false+</th></tr></thead><tbody>${worst}</tbody></table></div>` : ""}`;
+}
+
+function renderEvents(d) {
+  const ev = d.events.slice(-50).reverse();
+  $("events").innerHTML = ev.length ? ev.map((e) =>
+    `<div class="lvl-${e.level}"><span class="muted">iter ${e.iter}${e.time ? " · " + new Date(e.time * 1000).toLocaleTimeString() : ""}</span> ${esc(e.msg)}</div>`).join("")
+    : `<div class="empty">no events</div>`;
+}
+
+function renderPreviews(d) {
+  const withP = d.val.filter((v) => v.previews && v.previews.length);
+  const sl = $("pslider");
+  if (!withP.length) {
+    sl.style.display = "none"; $("plabel").textContent = "";
+    $("previews").innerHTML = `<div class="empty">${S.data.legacy ? "this run predates previews" : "previews appear after the first validation"}</div>`;
+    return;
+  }
+  sl.style.display = "";
+  sl.max = withP.length - 1;
+  let idx = withP.findIndex((v) => v.iter === S.selVal);
+  if (idx < 0) idx = withP.length - 1;
+  sl.value = idx;
+  const v = withP[idx];
+  $("plabel").textContent = `iter ${v.iter} · F1 ${f3(v.f1)} (${idx + 1} of ${withP.length})`;
+  const html = v.previews.map((p) => {
+    const src = `/runs/${encodeURIComponent(S.run)}/previews/${encodeURIComponent(p.file)}`;
+    return `<figure><a href="${src}" target="_blank"><img loading="lazy" src="${src}" alt="${esc(p.image)}"></a>
+      <figcaption>${esc(p.image)} · ${p.tag} · F1 ${p.f1.toFixed(3)}</figcaption></figure>`;
+  }).join("");
+  if ($("previews").dataset.key !== S.run + v.iter) { $("previews").innerHTML = html; $("previews").dataset.key = S.run + v.iter; }
+}
+$("pslider").oninput = () => {
+  const d = split(S.data);
+  const withP = d.val.filter((v) => v.previews && v.previews.length);
+  const v = withP[+$("pslider").value];
+  if (!v) return;
+  S.selVal = v.iter; S.follow = v === withP[withP.length - 1];
+  render();
+};
+$("smooth").oninput = render;
+
+// ---------- polling ----------
+async function refreshRuns() {
+  const { runs } = await getJSON("/api/runs");
+  S.runs = runs;
+  const want = decodeURIComponent(location.hash.slice(1)) || S.run || (runs[0] && runs[0].name);
+  const opt = (r) => `<option value="${esc(r.name)}">${esc(r.name)}${r.best_f1 != null ? " · F1 " + r.best_f1.toFixed(3) : ""}${r.total_iters ? ` · ${r.iter}/${r.total_iters}` : ""}</option>`;
+  $("run").innerHTML = runs.map(opt).join("");
+  $("cmp").innerHTML = `<option value="">none</option>` + runs.map(opt).join("");
+  if (want) $("run").value = want;
+  $("cmp").value = S.cmp || "";
+  S.run = $("run").value || null;
+}
+async function refreshData() {
+  if (!S.run) { $("cards").innerHTML = `<div class="empty">no runs found</div>`; return; }
+  try {
+    S.data = await getJSON(`/api/run/${encodeURIComponent(S.run)}/metrics`);
+    S.cmpData = S.cmp && S.cmp !== S.run ? await getJSON(`/api/run/${encodeURIComponent(S.cmp)}/metrics`) : null;
+    document.title = `${S.run} · Training Monitor`;
+    render();
+  } catch (e) {
+    $("status").className = "pill stalled"; $("status").textContent = "watcher not reachable";
+  }
+}
+$("run").onchange = () => { S.run = $("run").value; location.hash = S.run; S.selVal = null; S.follow = true; refreshData(); };
+$("cmp").onchange = () => { S.cmp = $("cmp").value || null; refreshData(); };
+window.addEventListener("resize", () => Object.values(charts).forEach(draw));
+
+(async () => {
+  await refreshRuns();
+  await refreshData();
+  setInterval(refreshData, 5000);
+  setInterval(refreshRuns, 30000);
+})();
+</script>
+</body>
+</html>
