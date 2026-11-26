@@ -51,6 +51,22 @@ def test_evaluate_image_normalizes_and_counts_misses():
     assert raw["errors"]["h"] == 1 + 3
 
 
+
+def test_detection_recall_by_size():
+    evaluate = pytest.importorskip("evaluate")
+    gt = {"lines": [
+        {"text": "小さい", "bbox": [0, 0, 36, 12], "is_vertical": False, "size": 12},
+        {"text": "小さい", "bbox": [0, 30, 36, 42], "is_vertical": False, "size": 12},
+        {"text": "大きい", "bbox": [0, 100, 90, 130], "is_vertical": False, "size": 30},
+    ]}
+    det = [{"bbox": [0, 0, 36, 12]}, {"bbox": [0, 100, 90, 130]}]
+    results = [{"text": "小さい", "is_vertical": False}, {"text": "大きい", "is_vertical": False}]
+    s = evaluate.summarize([evaluate.evaluate_image(gt, results, det, 0.5)], [1.0])
+    assert s["det_recall_small"] == pytest.approx(0.5)
+    assert s["det_recall_large"] == pytest.approx(1.0)
+    assert s["det_recall_medium"] is None
+
+
 def test_hotaru_to_results():
     from engines import hotaru_to_results
 

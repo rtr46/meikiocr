@@ -14,6 +14,7 @@ documented in tools/synth/generate.py (only "lines[].text", "lines[].bbox" and
 Metrics (see docs/benchmark.md):
     det_precision / det_recall / det_f1   line boxes matched at IoU >= --iou
     line_cer_small / _medium / _large     the same by text size: <16, 16-24, >=24 px
+    det_recall_small / _medium / _large   fraction of GT lines of that size matched by a box
     line_cer (+ _horizontal / _vertical)  char errors / GT chars over GT lines;
                                           unmatched GT lines count as all-deleted,
                                           unmatched predicted lines as all-inserted
@@ -148,7 +149,7 @@ def evaluate_image(gt, results, det_boxes, iou_threshold, normalize=True):
         stats["size_chars"][size_bucket(size)] += len(line["text"])
         stats["size_errors"][size_bucket(size)] += err
         stats["lines"].append({"gt": line["text"], "pred": pred_text, "errors": err,
-                               "is_vertical": line["is_vertical"], "size": size})
+                               "is_vertical": line["is_vertical"], "size": size, "matched": gi in matched})
 
     for pi, r in enumerate(results):
         if pi not in matched_preds:
@@ -184,6 +185,10 @@ def summarize(per_image, latencies):
         "line_cer_vertical": div(er["v"], ch["v"]),
         **{f"line_cer_{name}": div(sum(s["size_errors"][name] for s in per_image),
                                    sum(s["size_chars"][name] for s in per_image))
+           for name, _, _ in SIZE_BUCKETS},
+        **{f"det_recall_{name}": div(sum(1 for s in per_image for l in s["lines"]
+                                         if l["matched"] and size_bucket(l["size"]) == name),
+                                     sum(1 for s in per_image for l in s["lines"] if size_bucket(l["size"]) == name))
            for name, _, _ in SIZE_BUCKETS},
         "line_exact": div(tot("exact"), gt_lines),
         "page_cer": div(tot("page_errors"), tot("page_chars")),
