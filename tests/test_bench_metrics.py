@@ -49,3 +49,19 @@ def test_evaluate_image_normalizes_and_counts_misses():
 
     raw = evaluate.evaluate_image(gt, results, det, 0.5, normalize=False)
     assert raw["errors"]["h"] == 1 + 3
+
+
+def test_hotaru_to_results():
+    from engines import hotaru_to_results
+
+    out = {"boxes": [
+        {"text": "はい", "chars": [{"c": "は", "x": 10, "y": 5, "w": 8, "h": 12},
+                                 {"c": "い", "x": 18, "y": 5, "w": 9, "h": 12}]},
+        {"text": "", "chars": []},
+        {"text": "縦", "vertical": True, "chars": [{"c": "縦", "x": 50, "y": 0, "w": 10, "h": 10}]},
+    ]}
+    results, det = hotaru_to_results(out)
+    assert [r["text"] for r in results] == ["はい", "縦"]  # empty lines are invisible
+    assert [r["is_vertical"] for r in results] == [False, True]  # missing flag = horizontal
+    assert det[0]["bbox"] == [10, 5, 27, 17]  # union of the line's char boxes
+    assert results[0]["chars"][1] == {"char": "い", "bbox": [18, 5, 27, 17]}

@@ -5,6 +5,7 @@ Score meikiocr against a ground-truth dataset (e.g. from tools/synth/generate.py
 Usage:
     python bench/evaluate.py --data bench/data/synth --out bench/results/baseline.json
     python bench/evaluate.py --data bench/data/synth --compare bench/results/baseline.json
+    python bench/evaluate.py --data bench/data/synth --hotaru http://127.0.0.1:7373 --gray
 
 Each image in --data needs a sibling <stem>.json in the ground-truth schema
 documented in tools/synth/generate.py (only "lines[].text", "lines[].bbox" and
@@ -19,7 +20,11 @@ Metrics (see docs/benchmark.md):
     page_cer                              CER of all lines concatenated in output
                                           order (sensitive to reading order)
     orientation_acc                       is_vertical agreement on matched lines
-    latency_ms_p50 / _p95                 wall time of one run_ocr call
+    latency_ms_p50 / _p95                 time of one OCR call (see engines.py)
+
+--hotaru URL scores a running Hotaru server instead of this repo's package
+(docs/benchmark.md has the scratch-server recipe). --gray converts every image
+to gray first, which is what Hotaru's Desktop mode feeds its engine.
 
 Text is NFKC-normalized on both sides before comparison by default (the model
 emits half-width "?" / "50" where games often use full-width), so width
@@ -32,7 +37,6 @@ import json
 import os
 import subprocess
 import sys
-import time
 import unicodedata
 from pathlib import Path
 
@@ -41,9 +45,9 @@ import cv2
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+from engines import HotaruEngine, PythonEngine  # noqa: E402
 from metrics import edit_distance, match_boxes, percentile  # noqa: E402
-from meikiocr import MeikiOCR, __version__  # noqa: E402
-from meikiocr import ocr as ocr_module  # noqa: E402
+from meikiocr import __version__  # noqa: E402
 
 IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".bmp", ".webp"}
 
@@ -176,13 +180,15 @@ def main():
     ap.add_argument("--data", required=True, help="Directory of images + ground-truth JSON")
     ap.add_argument("--out", help="Write the full JSON report here")
     ap.add_argument("--compare", help="Baseline report JSON to diff the summary against")
+    ap.add_argument("--hotaru", metavar="URL", help="Score a running Hotaru server (e.g. http://127.0.0.1:7373)")
+    ap.add_argument("--gray", action="store_true", help="Convert images to gray before OCR (Hotaru Desktop mode)")
     ap.add_argument("--provider", default=None, help="e.g. CPUExecutionProvider / CUDAExecutionProvider")
     ap.add_argument("--det-threshold", type=float, default=0.5)
     ap.add_argument("--rec-threshold", type=float, default=0.1)
     ap.add_argument("--punct-factor", type=float, default=1.0)
     ap.add_argument("--iou", type=float, default=0.5, help="IoU threshold for line matching")
     ap.add_argument("--no-normalize", action="store_true", help="Don't NFKC-normalize text before scoring")
-    ap.add_argument("--dump-predictions", help="Also write raw run_ocr output per image to this JSON file")
+    ap.add_argument("--dump-predictions", help="Also write the raw OCR output per image to this JSON file")
     ap.add_argument("--limit", type=int, default=None, help="Only use the first N images")
     ap.add_argument("--warmup", type=int, default=3)
     args = ap.parse_args()
@@ -191,20 +197,26 @@ def main():
     if not items:
         sys.exit(f"error: no images with ground truth found in {args.data}")
 
-    ocr = MeikiOCR(provider=args.provider)
-    first = cv2.imread(str(items[0][0]), cv2.IMREAD_COLOR)
+    if args.hotaru:
+        engine = HotaruEngine(args.hotaru)
+    else:
+        engine = PythonEngine(args.provider, args.det_threshold, args.rec_threshold, args.punct_factor)
+
+    def load(path):
+        image = cv2.imread(str(path), cv2.IMREAD_COLOR)
+        if args.gray:
+            image = cv2.cvtColor(cv2.cvtColor(image, cv2.COLOR_BGR2GRAY), cv2.COLOR_GRAY2BGR)
+        return image
+
+    first = load(items[0][0])
     for _ in range(args.warmup):
-        ocr.run_ocr(first)
+        engine.run(first)
 
     per_image, latencies, predictions = [], [], {}
     for path, gt in items:
-        image = cv2.imread(str(path), cv2.IMREAD_COLOR)
-        t0 = time.perf_counter()
-        results = ocr.run_ocr(image, det_threshold=args.det_threshold, rec_threshold=args.rec_threshold,
-                              punct_conf_factor=args.punct_factor)
-        latencies.append((time.perf_counter() - t0) * 1000)
-        # run_ocr results are index-aligned with run_detection's boxes (same deterministic detector call)
-        det_boxes = ocr.run_detection(image, conf_threshold=args.det_threshold)
+        image = load(path)
+        results, det_boxes, ms = engine.run(image)
+        latencies.append(ms)
         if args.dump_predictions:
             predictions[path.name] = results
         stats = evaluate_image(gt, results, det_boxes, args.iou, normalize=not args.no_normalize)
@@ -218,11 +230,10 @@ def main():
             "date": datetime.datetime.now().isoformat(timespec="seconds"),
             "meikiocr_version": __version__,
             "git_commit": git_commit(),
-            "provider": ocr.active_provider,
+            **engine.describe,
             "data": display_path(args.data),
-            "models": [ocr_module.DET_MODEL_NAME, ocr_module.REC_MODEL_NAME, ocr_module.VREC_MODEL_NAME],
             "params": {"det_threshold": args.det_threshold, "rec_threshold": args.rec_threshold,
-                       "punct_conf_factor": args.punct_factor, "iou": args.iou,
+                       "punct_conf_factor": args.punct_factor, "iou": args.iou, "gray": args.gray,
                        "normalize": "none" if args.no_normalize else "NFKC"},
         },
         "summary": summary,

@@ -77,6 +77,37 @@ Text is NFKC-normalized on both sides before comparison (the model outputs half-
 
 What it shows: horizontal text is in good shape. Vertical text is about 7x worse. In tightly packed vertical blocks, the detector also emits horizontal boxes across the tops of the columns, and the first character of each column is often lost. Page CER is high partly because vertical columns are output in top-edge order instead of right-to-left.
 
+## Scoring Hotaru
+
+This fork is the lab for [Hotaru](../../hotaru), which runs its own TypeScript port of the pipeline (`src/server/ocr/meiki.ts`). `--hotaru URL` scores a running Hotaru server through `POST /api/ocr` (PNG body) instead of this repo's package. Use a **scratch** server, because a running Hotaru holds port 7272:
+
+```bash
+# scratch data dir with its own config.json
+mkdir -p /tmp/hotaru-data
+echo '{ "port": 7373, "ocrEngine": "meiki", "ocrDevice": "cpu", "openBrowser": false }' > /tmp/hotaru-data/config.json
+(cd ../hotaru && node src/server/main.ts --no-browser --data /tmp/hotaru-data) &
+# wait until GET /api/ocr/settings says "ready":true, then:
+python bench/evaluate.py --data bench/data/synth --hotaru http://127.0.0.1:7373 \
+    --compare bench/results/hotaru-baseline.json
+```
+
+- Hotaru reports lines only through their characters. A line's box is the union of its character boxes, and lines with no characters are invisible. Detection P/R is therefore measured after recognition and isn't directly comparable with the Python path.
+- `latency_ms_*` is Hotaru's own `engineMs` (decode + detect + recognize, without HTTP).
+- `--gray` converts images to gray first. That's what Desktop mode feeds the engine (capture-card reads send color).
+- `ocrDevice: "gpu"` measures Hotaru's WebGPU path. Its outputs should match the CPU's.
+
+**Hotaru baseline** (`bench/results/hotaru-baseline.json` / `-gray.json`, Hotaru 0.5.13, CPU, same 200 images):
+
+| Metric | Color | Gray | Python package |
+| --- | --- | --- | --- |
+| det F1 | 0.871 | 0.848 | 0.981 |
+| line CER horizontal | 0.045 | 0.042 | 0.032 |
+| line CER vertical | 1.48 | 1.43 | 0.223 |
+| page CER | 0.683 | 0.694 | 0.244 |
+| latency p50 | ~205 ms | ~200 ms | ~150 ms |
+
+Hotaru is horizontal-only, so it reads vertical columns as sideways garbage. A CER above 1 means it outputs more wrong characters than the line has. Gray input costs almost nothing. Hotaru's horizontal CER is a little worse than the Python package's; candidate causes are stretch vs letterbox detection and the 0.4 vs 0.5 detection threshold.
+
 ## Rules for changes
 
 1. Pipeline refactors: `--dump-predictions` output must be byte-identical before and after.
