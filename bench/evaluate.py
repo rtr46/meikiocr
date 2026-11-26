@@ -13,6 +13,7 @@ documented in tools/synth/generate.py (only "lines[].text", "lines[].bbox" and
 
 Metrics (see docs/benchmark.md):
     det_precision / det_recall / det_f1   line boxes matched at IoU >= --iou
+    line_cer_small / _medium / _large     the same by text size: <16, 16-24, >=24 px
     line_cer (+ _horizontal / _vertical)  char errors / GT chars over GT lines;
                                           unmatched GT lines count as all-deleted,
                                           unmatched predicted lines as all-inserted
@@ -53,6 +54,7 @@ IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".bmp", ".webp"}
 
 # Summary keys where lower is better (used to colour --compare output).
 LOWER_IS_BETTER = {"line_cer", "line_cer_horizontal", "line_cer_vertical", "page_cer",
+                   "line_cer_small", "line_cer_medium", "line_cer_large",
                    "latency_ms_p50", "latency_ms_p95", "latency_ms_mean"}
 
 
@@ -91,6 +93,26 @@ def normalize_text(text):
     return unicodedata.normalize("NFKC", text)
 
 
+# Text-size buckets (px): small text is the hardest case and the main target.
+SIZE_BUCKETS = (("small", 0, 16), ("medium", 16, 24), ("large", 24, 10**9))
+
+
+def line_size(line):
+    """A GT line's text size in pixels: its recorded "size", else the largest char box across the line (hand-labeled data)."""
+    if "size" in line:
+        return line["size"]
+    chars = line.get("chars") or []
+    if not chars:
+        x1, y1, x2, y2 = line["bbox"]
+        return (x2 - x1) if line["is_vertical"] else (y2 - y1)
+    i = 0 if line["is_vertical"] else 1  # across the line: width of a column, height of a row
+    return max(c["bbox"][i + 2] - c["bbox"][i] for c in chars)
+
+
+def size_bucket(size):
+    return next(name for name, lo, hi in SIZE_BUCKETS if lo <= size < hi)
+
+
 def evaluate_image(gt, results, det_boxes, iou_threshold, normalize=True):
     norm = normalize_text if normalize else (lambda t: t)
     gt_lines = [dict(l, text=norm(l["text"])) for l in gt["lines"]]
@@ -101,6 +123,7 @@ def evaluate_image(gt, results, det_boxes, iou_threshold, normalize=True):
 
     stats = {"gt_lines": len(gt_lines), "pred_lines": len(pred_boxes), "matched": len(matched),
              "chars": {"h": 0, "v": 0}, "errors": {"h": 0, "v": 0}, "exact": 0,
+             "size_chars": {b[0]: 0 for b in SIZE_BUCKETS}, "size_errors": {b[0]: 0 for b in SIZE_BUCKETS},
              "orient_ok": 0, "fp_chars": 0, "lines": []}
 
     for gi, line in enumerate(gt_lines):
@@ -116,7 +139,11 @@ def evaluate_image(gt, results, det_boxes, iou_threshold, normalize=True):
             pred_text = None
         stats["chars"][key] += len(line["text"])
         stats["errors"][key] += err
-        stats["lines"].append({"gt": line["text"], "pred": pred_text, "errors": err, "is_vertical": line["is_vertical"]})
+        size = line_size(line)
+        stats["size_chars"][size_bucket(size)] += len(line["text"])
+        stats["size_errors"][size_bucket(size)] += err
+        stats["lines"].append({"gt": line["text"], "pred": pred_text, "errors": err,
+                               "is_vertical": line["is_vertical"], "size": size})
 
     for pi, r in enumerate(results):
         if pi not in matched_preds:
@@ -150,6 +177,9 @@ def summarize(per_image, latencies):
         "line_cer": div(er["h"] + er["v"] + fp_chars, total_chars),
         "line_cer_horizontal": div(er["h"], ch["h"]),
         "line_cer_vertical": div(er["v"], ch["v"]),
+        **{f"line_cer_{name}": div(sum(s["size_errors"][name] for s in per_image),
+                                   sum(s["size_chars"][name] for s in per_image))
+           for name, _, _ in SIZE_BUCKETS},
         "line_exact": div(tot("exact"), gt_lines),
         "page_cer": div(tot("page_errors"), tot("page_chars")),
         "orientation_acc": div(tot("orient_ok"), matched),

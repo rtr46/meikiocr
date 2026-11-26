@@ -65,3 +65,15 @@ def test_hotaru_to_results():
     assert [r["is_vertical"] for r in results] == [False, True]  # missing flag = horizontal
     assert det[0]["bbox"] == [10, 5, 27, 17]  # union of the line's char boxes
     assert results[0]["chars"][1] == {"char": "い", "bbox": [18, 5, 27, 17]}
+
+
+def test_size_buckets():
+    evaluate = pytest.importorskip("evaluate")
+    assert evaluate.size_bucket(10) == "small"
+    assert evaluate.size_bucket(16) == "medium"
+    assert evaluate.size_bucket(30) == "large"
+    # without a recorded size: the largest char box across the line
+    line = {"is_vertical": False, "bbox": [0, 0, 50, 20],
+            "chars": [{"bbox": [0, 2, 10, 14]}, {"bbox": [10, 0, 20, 15]}]}
+    assert evaluate.line_size(line) == 15
+    assert evaluate.line_size(dict(line, size=12)) == 12
