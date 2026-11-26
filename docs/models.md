@@ -24,7 +24,19 @@ Both model families produce the same kind of output: a set of `(labels, boxes, s
 
 - Inputs by name: `images` (`float32[N, 3, H, W]`) and `orig_target_sizes` (`int64[1, 2]`, always the model's own `[W, H]`).
 - Outputs: `labels` (Unicode code points; decoded with `chr`), `boxes` (per-character boxes in tensor pixels), `scores`.
-- Predicts at most **48** characters per input. The pipeline cuts longer horizontal lines into overlapping pieces of at most 40 line-heights, and vertical lines by height, so a line can be longer than this.
+- Predicts at most **48** characters per input (the vertical model: **24**). The pipeline cuts longer horizontal lines into overlapping pieces of at most 40 line-heights, and vertical lines by height, so a line can be longer than this.
+
+## Architecture
+
+Inspected from the ONNX graphs (`onnx.load`; node and weight names survived export). All three are **D-FINE**-style detection transformers (the RT-DETR family): node names split into `model/backbone`, `model/encoder`, `model/decoder` and a `postprocessor`, and the decoder layers have deformable cross-attention (`cross_attn.sampling_offsets`, `attention_weights`, `GridSample`) plus the `gateway.gate` module that D-FINE adds over RT-DETR. The recognizers are the same detector design with one class per character: each "detection" is a character box, and its class is the Unicode code point.
+
+| Model | File size | Parameters | Opset | Nodes | Queries (max outputs) |
+| --- | --- | --- | --- | --- | --- |
+| Detector | 14.5 MB | 3.55 M | 16 | 950 | 64 |
+| Horizontal recognizer | 18.6 MB | 4.57 M | 16 | 1016 | 48 |
+| Vertical recognizer | 12.9 MB | 3.15 M | 16 | 865 | 24 |
+
+The batch dimension is dynamic (`N`) in all three. Output names differ: the detector returns `labels`, `boxes`, `scores`; the recognizers return `char_codes`, `boxes`, `scores` (the pipeline reads outputs by position, so this doesn't matter).
 
 ## Download and caching
 

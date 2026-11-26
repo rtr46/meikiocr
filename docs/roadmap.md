@@ -48,7 +48,7 @@ Layout rule: `meikiocr/` stays a lightweight inference package (numpy, opencv, o
 
 ## Phase 3: Distillation / model replacement (GPU)
 
-- [ ] Inspect the ONNX graphs to confirm the architecture (the I/O contract matches the RT-DETR / D-FINE family)
+- [x] Inspect the ONNX graphs to confirm the architecture: D-FINE-style, 3.2-4.6 M parameters each (see [models.md](models.md#architecture))
 - [x] Constructor option to load local model files (to test experimental models without uploading): `det_model` / `rec_model` / `vrec_model`, and `--det-model` / `--rec-model` / `--vrec-model` in `bench/evaluate.py`
 - [ ] Training data: synthetic (exact labels) plus teacher pseudo-labels on unlabeled game screenshots
 - [ ] Train a smaller student detector first (it's simpler, and its 64-box limit is a bottleneck), then the recognizers, in `training/`. The vertical recognizer must not drop the first character of a column (37% of vertical lines on synth, 6% on synth-v2)
