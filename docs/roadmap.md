@@ -1,6 +1,6 @@
 # Roadmap
 
-Planned work for this fork, in order. Each item should be a small, separately reviewable change with before/after numbers from the [benchmark](benchmark.md). Agents: pick the first unchecked item in the earliest unfinished phase, unless told otherwise.
+This fork is the lab for Hotaru (the user's app, which has its own TypeScript port in `src/server/ocr/meiki.ts`): work lands there as drop-in ONNX models or as measured ideas ported to `meiki.ts`, scored with `bench/evaluate.py --hotaru`. Planned work, in order. Each item should be a small, separately reviewable change with before/after numbers from the [benchmark](benchmark.md). Agents: pick the first unchecked item in the earliest unfinished phase, unless told otherwise.
 
 Layout rule: `meikiocr/` stays a lightweight inference package (numpy, opencv, onnxruntime, huggingface-hub). Tests, benchmark, data tools and training code live in `tests/`, `bench/`, `tools/` and `training/`, which aren't shipped to PyPI.
 
@@ -10,6 +10,7 @@ Layout rule: `meikiocr/` stays a lightweight inference package (numpy, opencv, o
 - [x] Synthetic data generator (`tools/synth/`)
 - [x] Scorer with detection P/R, CER, page CER, latency (`bench/evaluate.py`), plus a committed baseline
 - [ ] Real-screenshot set in `bench/data/real/`, 50-100 images including vertical text. Add a labeling helper that pre-fills ground-truth JSON from `run_ocr` output for hand correction
+- [x] Score a running Hotaru (`--hotaru`, `--gray`) and record its baselines
 - [ ] Record a CUDA baseline (`pip install onnxruntime-gpu`)
 
 ## Phase 2: Pipeline refinement (no training)
@@ -22,9 +23,11 @@ Layout rule: `meikiocr/` stays a lightweight inference package (numpy, opencv, o
 - [ ] `run_detection`: include `conf`
 
 **Vertical text:**
-- [ ] Orientation from context: suppress or re-assign the spurious horizontal boxes the detector emits across the tops of vertical column blocks. This is the biggest vertical-CER item in the baseline
-- [ ] Reading order: group lines into blocks, with vertical columns right-to-left (improves `page_cer`)
-- [ ] Better handling of near-square (1-2 char) boxes
+- [x] In Hotaru: vertical recognizer, near-square boxes follow their neighbors, columns read right-to-left (Hotaru branch `feat/meiki-vertical`; vertical CER 1.48 → 0.25, page CER 0.68 → 0.12)
+- [ ] Duplicate detection boxes (the same column twice): suppress them, in Hotaru and here
+- [ ] Vertical recognizer drops the first character of a column: model-side (Phase 3), or try extra top padding
+- [ ] Spurious horizontal boxes across tightly packed column tops: not seen on the current set; revisit if real screenshots show it
+- [ ] Port right-to-left column order to the Python package (reference only)
 - [ ] Retune `VREC_MAX_CONTENT_HEIGHT` / `VREC_OVERLAP_PX` on the benchmark
 - [ ] Optional `blocks` output, additive to the existing per-line schema
 

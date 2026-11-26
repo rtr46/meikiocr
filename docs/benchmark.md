@@ -108,6 +108,24 @@ python bench/evaluate.py --data bench/data/synth --hotaru http://127.0.0.1:7373 
 
 Hotaru is horizontal-only, so it reads vertical columns as sideways garbage. A CER above 1 means it outputs more wrong characters than the line has. Gray input costs almost nothing. Hotaru's horizontal CER is a little worse than the Python package's; candidate causes are stretch vs letterbox detection and the 0.4 vs 0.5 detection threshold.
 
+**With vertical text** (Hotaru branch `feat/meiki-vertical`, `ocrVertical: true`; `bench/results/hotaru-vertical-on.json`, CPU, color):
+
+| Metric | Before | Vertical on | Python package |
+| --- | --- | --- | --- |
+| det F1 | 0.871 | 0.975 | 0.981 |
+| line CER horizontal | 0.045 | 0.045 (identical output) | 0.032 |
+| line CER vertical | 1.48 | 0.248 | 0.223 |
+| page CER | 0.683 | **0.124** | 0.244 |
+| orientation accuracy | 0.70 | 1.00 | 1.00 |
+| latency p50 (CPU / WebGPU) | 208 ms | 212 ms / 111 ms | 148 ms |
+
+With `ocrVertical` off, output is byte-identical to before. WebGPU output is byte-identical to the CPU's. With gray input, vertical CER is 0.233. Page CER beats the Python package because Hotaru orders columns right-to-left.
+
+Findings from this work (both pipelines):
+- The detector sometimes returns the **same column twice** (2-3 pairs in 200 images), so the line is output twice. No duplicate-box suppression exists yet.
+- Vertical lines often lose their **first character** even when the detected box covers it. That's the vertical recognizer, not the detector, so it's a model-side target.
+- The spurious horizontal boxes across column tops (see development.md) did not occur on this set, with either stretch or letterbox preprocessing.
+
 ## Rules for changes
 
 1. Pipeline refactors: `--dump-predictions` output must be byte-identical before and after.
