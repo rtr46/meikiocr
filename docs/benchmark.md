@@ -61,6 +61,8 @@ Ground-truth JSON per image (`<stem>.json` next to `<stem>.png`):
 
 Text is NFKC-normalized on both sides before comparison (the model outputs half-width `?` and `50` where games use `？` and `５０`). Use `--no-normalize` for raw scoring.
 
+`--det-model`, `--rec-model` and `--vrec-model` score local ONNX files instead of the Hugging Face models (the report lists the model file names).
+
 `--dump-predictions FILE` also writes the raw `run_ocr` output per image. Diffing two dumps is the strictest way to show that a refactor changed nothing.
 
 ## Baseline (upstream models, CPU)

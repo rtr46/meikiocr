@@ -368,6 +368,15 @@ def _choose_providers(requested, available):
     return list(available)
 
 
+def _local_model(path):
+    """Checks a user-supplied model path; returns it as a str, or None when not given."""
+    if path is None:
+        return None
+    if not os.path.isfile(path):
+        raise FileNotFoundError(f"Model file not found: {path}")
+    return str(path)
+
+
 def _get_model_path(repo_id, filename):
     try:
         return hf_hub_download(repo_id=repo_id, filename=filename, local_files_only=True)
@@ -382,7 +391,8 @@ def _get_model_path(repo_id, filename):
 
 
 class MeikiOCR:
-    def __init__(self, provider=None, max_batch_size=8, warmup=False):
+    def __init__(self, provider=None, max_batch_size=8, warmup=False, det_model=None, rec_model=None,
+                 vrec_model=None):
         """
         Initializes the meikiocr pipeline by loading detection and recognition models.
 
@@ -393,15 +403,20 @@ class MeikiOCR:
                                       'CPUExecutionProvider' for CPU.
             max_batch_size (int, optional): The maximum batch size for the recognition model
                                             to control memory usage. Defaults to 8.
+            det_model, rec_model, vrec_model (str, optional): Paths to local ONNX files to use
+                                     instead of the Hugging Face models (detector, horizontal and
+                                     vertical recognizer), e.g. to test an experimental or quantized
+                                     model. Each must keep the original model's inputs and outputs.
             warmup (bool, optional): Run each model once on a blank input during construction,
                                      so the first real call isn't slowed by ONNX Runtime's
                                      lazy initialization. Defaults to False.
         """
         ort.set_default_logger_severity(3)
 
-        det_model_path = _get_model_path(DET_MODEL_REPO, DET_MODEL_NAME)
-        rec_model_path = _get_model_path(REC_MODEL_REPO, REC_MODEL_NAME)
-        vrec_model_path = _get_model_path(REC_MODEL_REPO, VREC_MODEL_NAME)
+        det_model_path = _local_model(det_model) or _get_model_path(DET_MODEL_REPO, DET_MODEL_NAME)
+        rec_model_path = _local_model(rec_model) or _get_model_path(REC_MODEL_REPO, REC_MODEL_NAME)
+        vrec_model_path = _local_model(vrec_model) or _get_model_path(REC_MODEL_REPO, VREC_MODEL_NAME)
+        self.model_paths = {'det': det_model_path, 'rec': rec_model_path, 'vrec': vrec_model_path}
 
         chosen_providers = _choose_providers(provider, ort.get_available_providers())
 

@@ -21,17 +21,18 @@ import cv2
 class PythonEngine:
     """This repo's `meikiocr` package."""
 
-    def __init__(self, provider=None, det_threshold=0.5, rec_threshold=0.1, punct_factor=1.0):
-        from meikiocr import MeikiOCR
-        from meikiocr import ocr as ocr_module
+    def __init__(self, provider=None, det_threshold=0.5, rec_threshold=0.1, punct_factor=1.0, models=None):
+        import os
 
-        self.ocr = MeikiOCR(provider=provider)
+        from meikiocr import MeikiOCR
+
+        self.ocr = MeikiOCR(provider=provider, **(models or {}))
         self.params = dict(det_threshold=det_threshold, rec_threshold=rec_threshold, punct_conf_factor=punct_factor)
         self.det_threshold = det_threshold
         self.describe = {
             "engine": "meikiocr-python",
             "provider": self.ocr.active_provider,
-            "models": [ocr_module.DET_MODEL_NAME, ocr_module.REC_MODEL_NAME, ocr_module.VREC_MODEL_NAME],
+            "models": [os.path.basename(self.ocr.model_paths[k]) for k in ("det", "rec", "vrec")],
         }
 
     def run(self, image):

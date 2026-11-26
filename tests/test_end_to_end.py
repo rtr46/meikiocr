@@ -139,3 +139,13 @@ def test_frame_cache_matches_fresh_reads(ocr, synth_samples):
     x1, y1, x2, y2 = ocr.run_detection(image)[0]["bbox"]
     changed[y1:y2, x1:x2] = 0
     assert cache.run_ocr(changed) == ocr.run_ocr(changed)
+
+
+def test_local_model_files(ocr, synth_samples):
+    from meikiocr import MeikiOCR
+    local = MeikiOCR(provider="CPUExecutionProvider", det_model=ocr.model_paths["det"],
+                     rec_model=ocr.model_paths["rec"], vrec_model=ocr.model_paths["vrec"])
+    image, _ = synth_samples[0]
+    assert local.run_ocr(image) == ocr.run_ocr(image)
+    with pytest.raises(FileNotFoundError):
+        MeikiOCR(det_model="does/not/exist.onnx")

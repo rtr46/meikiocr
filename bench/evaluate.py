@@ -218,6 +218,9 @@ def main():
     ap.add_argument("--hotaru", metavar="URL", help="Score a running Hotaru server (e.g. http://127.0.0.1:7373)")
     ap.add_argument("--gray", action="store_true", help="Convert images to gray before OCR (Hotaru Desktop mode)")
     ap.add_argument("--provider", default=None, help="e.g. CPUExecutionProvider / CUDAExecutionProvider")
+    ap.add_argument("--det-model", default=None, help="local detector ONNX file instead of the Hugging Face one")
+    ap.add_argument("--rec-model", default=None, help="local horizontal recognizer ONNX file")
+    ap.add_argument("--vrec-model", default=None, help="local vertical recognizer ONNX file")
     ap.add_argument("--det-threshold", type=float, default=0.5)
     ap.add_argument("--rec-threshold", type=float, default=0.1)
     ap.add_argument("--punct-factor", type=float, default=1.0)
@@ -239,7 +242,9 @@ def main():
     if args.hotaru:
         engine = HotaruEngine(args.hotaru)
     else:
-        engine = PythonEngine(args.provider, args.det_threshold, args.rec_threshold, args.punct_factor)
+        models = {"det_model": args.det_model, "rec_model": args.rec_model, "vrec_model": args.vrec_model}
+        engine = PythonEngine(args.provider, args.det_threshold, args.rec_threshold, args.punct_factor,
+                              {k: v for k, v in models.items() if v})
 
     def load(path):
         image = cv2.imread(str(path), cv2.IMREAD_COLOR)
