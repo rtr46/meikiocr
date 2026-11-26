@@ -160,6 +160,44 @@ def _suppress_contained_boxes(text_boxes, threshold=DET_CONTAINMENT_THRESHOLD,
     return [text_boxes[i] for i in sorted(kept)]
 
 
+def _reading_order(text_boxes):
+    """Sorts detection boxes into reading order (ported from Hotaru's orderLines).
+
+    A box taller than wide is a column. Columns that overlap in y and stand at
+    most 1.5 column widths apart form a block, read right to left. Rows and
+    blocks are placed top to bottom by their top edge, then left to right.
+    """
+    def is_col(tb):
+        x1, y1, x2, y2 = tb['bbox']
+        return y2 - y1 > x2 - x1
+
+    cols = [tb for tb in text_boxes if is_col(tb)]
+    parent = list(range(len(cols)))
+
+    def find(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+
+    for i, a in enumerate(cols):
+        for j in range(i + 1, len(cols)):
+            ax1, ay1, ax2, ay2 = a['bbox']
+            bx1, by1, bx2, by2 = cols[j]['bbox']
+            width = max(ax2 - ax1, bx2 - bx1)
+            x_gap = max(0, ax1 - bx2, bx1 - ax2)
+            if min(ay2, by2) > max(ay1, by1) and x_gap < 1.5 * width:
+                parent[find(i)] = find(j)
+
+    groups = {}
+    for i, c in enumerate(cols):
+        groups.setdefault(find(i), []).append(c)
+    units = [[tb] for tb in text_boxes if not is_col(tb)]
+    units += [sorted(g, key=lambda tb: -tb['bbox'][2]) for g in groups.values()]
+    units.sort(key=lambda u: (min(tb['bbox'][1] for tb in u), min(tb['bbox'][0] for tb in u)))
+    return [tb for u in units for tb in u]
+
+
 def _nms_1d(candidates, overlap_threshold):
     """1D non-maximum suppression along the reading axis.
 
@@ -446,8 +484,7 @@ class MeikiOCR:
         text_boxes = [{'bbox': box.tolist(), 'conf': float(score)}
                       for box, score in zip(clamped_boxes, confident_scores)]
         text_boxes = _suppress_contained_boxes(text_boxes)
-        text_boxes.sort(key=lambda tb: tb['bbox'][1])
-        return text_boxes
+        return _reading_order(text_boxes)
 
     def _process_recognition_pipeline(self, image, text_boxes, indices, results, rec_threshold, punct_conf_factor, is_vertical):
         rec_batch, valid_indices, crop_metadata = self._preprocess_for_recognition(image, text_boxes, indices, is_vertical)

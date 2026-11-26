@@ -38,7 +38,7 @@ Pure pre/postprocessing logic lives in module-level `_`-prefixed functions so it
 
 The public API is `MeikiOCR.run_ocr`, `run_detection`, and `run_recognition`. Each follows a preprocess → inference → postprocess pattern built from `_`-prefixed methods.
 
-1. **Detection:** the image is letterboxed (top-left aligned, zero-padded) into 960x544. The model also takes the original target size, so it returns boxes in original-image coordinates. Boxes below the threshold are dropped, then the rest are clamped, a box lying >80% inside a larger one of similar thickness is dropped as a duplicate (`_suppress_contained_boxes`), and the rest are sorted top-to-bottom. The model returns at most 64 boxes.
+1. **Detection:** the image is letterboxed (top-left aligned, zero-padded) into 960x544. The model also takes the original target size, so it returns boxes in original-image coordinates. Boxes below the threshold are dropped, then the rest are clamped, a box lying >80% inside a larger one of similar thickness is dropped as a duplicate (`_suppress_contained_boxes`), and the rest are put in reading order (`_reading_order`: rows top-to-bottom, blocks of vertical columns right-to-left). The model returns at most 64 boxes.
 2. **Orientation split:** in `run_ocr`, a box with `h > w` is treated as vertical. Horizontal and vertical boxes go through `_process_recognition_pipeline` separately, with different sessions and input shapes. Results stay index-aligned with the detection boxes (`results[i]` matches `text_boxes[i]`).
 3. **Recognition preprocessing:**
    - Horizontal: the crop is resized to height 32 and right-padded to 960. If it would be wider than 960, it is scaled down further. `effective_w`/`effective_h` record the real content area.

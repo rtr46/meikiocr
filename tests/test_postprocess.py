@@ -14,6 +14,7 @@ from meikiocr.ocr import (
     _map_char_box,
     _nms_1d,
     _plan_vertical_segments,
+    _reading_order,
     _suppress_contained_boxes,
     _to_bgr,
 )
@@ -238,3 +239,28 @@ class TestSuppressContainedBoxes:
 
     def test_empty(self):
         assert _suppress_contained_boxes([]) == []
+
+
+# --- _reading_order ------------------------------------------------------------------
+
+def order(boxes):
+    return [b["bbox"] for b in _reading_order([det(b) for b in boxes])]
+
+
+class TestReadingOrder:
+    def test_rows_top_to_bottom_then_left_to_right(self):
+        assert order([[0, 50, 100, 60], [200, 0, 300, 10], [0, 0, 100, 10]]) ==             [[0, 0, 100, 10], [200, 0, 300, 10], [0, 50, 100, 60]]
+
+    def test_column_block_right_to_left(self):
+        # top edges differ: top-edge order would interleave the columns
+        cols = [[0, 12, 20, 300], [30, 5, 50, 300], [60, 10, 80, 200]]
+        assert order(cols) == [cols[2], cols[1], cols[0]]
+
+    def test_block_placed_among_rows_by_top(self):
+        title, col_a, col_b, footer = [0, 0, 300, 20], [200, 40, 220, 300], [170, 45, 190, 300], [0, 400, 300, 420]
+        assert order([footer, col_b, title, col_a]) == [title, col_a, col_b, footer]
+
+    def test_distant_columns_are_separate_blocks(self):
+        left, right = [0, 100, 20, 300], [500, 0, 520, 300]
+        # not one block: placed by their own tops (right one is higher)
+        assert order([left, right]) == [right, left]

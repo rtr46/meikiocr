@@ -42,13 +42,13 @@ Runs the full pipeline: detection, then recognition of every detected line.
 | `rec_threshold` | Minimum score for a character candidate (candidates below it are discarded) |
 | `punct_conf_factor` | Multiplier for the confidence of punctuation characters (Unicode category `P*`) before overlap resolution. `< 1.0` makes punctuation lose ties to overlapping letters or kana. The adjusted confidence is the one reported in the output. |
 
-**Returns:** a list of line dicts, one per detected box, ordered by the box's top edge. See [output-format.md](output-format.md). Returns `[]` if nothing is detected. A detected box can still produce a line with empty `text` (for example a zero-size box or one where no character passed the threshold); filter on `line["text"]` if you only want lines with text.
+**Returns:** a list of line dicts, one per detected box, in reading order (rows top to bottom, blocks of vertical columns right to left). See [output-format.md](output-format.md). Returns `[]` if nothing is detected. A detected box can still produce a line with empty `text` (for example a zero-size box or one where no character passed the threshold); filter on `line["text"]` if you only want lines with text.
 
 ## `run_detection(image, conf_threshold=0.5)`
 
 Runs only the detection model. Faster than `run_ocr` when you only need line positions.
 
-**Returns:** a list of `{"bbox": [x1, y1, x2, y2], "conf": float}` dicts sorted by `y1`, where `conf` is the detector's score for the line box.
+**Returns:** a list of `{"bbox": [x1, y1, x2, y2], "conf": float}` dicts in reading order (the same order as `run_ocr`), where `conf` is the detector's score for the line box.
 
 > The top-level README shows `run_detection(self, image, det_threshold=..., rec_threshold=...)`. That is not the real signature: the only threshold argument is `conf_threshold`, and `self` should not be passed.
 

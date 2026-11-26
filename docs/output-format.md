@@ -37,7 +37,7 @@
 
 ## Ordering guarantees
 
-- **Lines** follow the detection order: sorted by the top edge (`y1`) of the detected box. There is no column- or reading-order logic beyond that, so vertical columns are not ordered right-to-left and side-by-side horizontal boxes are not ordered left-to-right.
+- **Lines** follow the detection order, which is reading order. Horizontal lines go top to bottom, then left to right when their top edges are equal. Vertical columns that overlap vertically and stand close together (less than 1.5 column widths apart) form a block read right to left. Each row and each block is placed by its top edge. There's no detection of multi-column page layouts beyond that.
 - **Characters** within a line are sorted along the reading axis: by `x1` for horizontal lines, by `y1` for vertical lines. The only exception is the `SWAPPED_PAIRS` fix (see [architecture.md](architecture.md#5-swapped-pair-correction)), which swaps the `char` values of two adjacent entries without moving their boxes.
 - In `run_ocr`, `results[i]` corresponds to the `i`-th detection box, so the list length equals the number of detected boxes. That's why lines with empty text are kept rather than removed.
 

@@ -25,7 +25,7 @@ See [architecture.md](architecture.md) for exactly where each threshold is appli
 
 ## Output
 
-**Plain text (default):** one recognized line per output line, in top-to-bottom order of the line's top edge. Lines with empty text are omitted. Note that the sort is by the top edge only, so vertical columns in right-to-left reading order are not reordered.
+**Plain text (default):** one recognized line per output line, in reading order: rows top to bottom, and a block of vertical columns right to left (see [output-format.md](output-format.md)). Lines with empty text are omitted.
 
 **JSON (`--json`):** the full list returned by `MeikiOCR.run_ocr`, pretty-printed with `ensure_ascii=False` so Japanese is readable. Unlike plain-text mode, lines with empty text are **included**, so array indices line up with detection boxes. The schema is in [output-format.md](output-format.md).
 

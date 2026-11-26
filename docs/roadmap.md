@@ -28,7 +28,7 @@ Layout rule: `meikiocr/` stays a lightweight inference package (numpy, opencv, o
 - [x] Port duplicate-box suppression to Hotaru (branch `fix/meiki-duplicate-lines`; synth-v2 page CER 0.179 → 0.160)
 - [x] Vertical recognizer drops the first character of a column: tried extra top padding and top context, none helps on synth-v2 (see [benchmark.md](benchmark.md)), so it's left to Phase 3
 - [ ] Spurious horizontal boxes across tightly packed column tops: not seen on the current set; revisit if real screenshots show it
-- [ ] Port right-to-left column order to the Python package (reference only)
+- [x] Port right-to-left column order to the Python package (`_reading_order`; page CER 0.240 → 0.097 on synth, 0.274 → 0.182 on synth-v2)
 - [ ] Retune `VREC_MAX_CONTENT_HEIGHT` / `VREC_OVERLAP_PX` on the benchmark
 - [ ] Optional `blocks` output, additive to the existing per-line schema
 

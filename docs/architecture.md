@@ -7,7 +7,7 @@ image (BGR)
   │
   ├─ _preprocess_for_detection ──► _run_detection_inference ──► _postprocess_detection_results
   │                                                                      │
-  │                                                    text_boxes, sorted by y1
+  │                                                    text_boxes, in reading order
   │                                                                      │
   │                                  split by aspect ratio (h > w → vertical)
   │                                     │                                 │
@@ -43,7 +43,7 @@ image (BGR)
 - Keep boxes with `score > det_threshold`.
 - Clamp them to the image bounds and cast to int32.
 - Drop duplicates (module-level `_suppress_contained_boxes`): the detector sometimes returns the same line twice, as a near-copy or as a fragment inside the full box. Visiting boxes largest first, a box is dropped when more than 80% of its area (`DET_CONTAINMENT_THRESHOLD`) lies inside an already kept box of about the same thickness (shorter side less than 1.5x its own, `DET_THICKNESS_RATIO`). A much thicker box is a bad detection spanning several lines, and the real line inside it is kept.
-- Sort by `y1` (top edge).
+- Sort into reading order (module-level `_reading_order`, ported from Hotaru): a box taller than wide is a column. Columns that overlap vertically and stand less than 1.5 column widths apart form a block, read right to left. Rows and blocks are placed by their top edge, then their left edge.
 
 ## 2. Orientation split
 
