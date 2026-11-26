@@ -12,6 +12,7 @@ Reference documentation for `meikiocr`, a local OCR pipeline for Japanese video-
 | [models.md](models.md) | The ONNX models, their inputs and outputs, caching, hard limits |
 | [development.md](development.md) | Repo layout, how to check changes, releasing, known quirks |
 | [benchmark.md](benchmark.md) | Synthetic data generator, scorer, metrics, current baseline numbers |
+| [training.md](training.md) | Training the models, and the live terminal panel and browser dashboard for runs |
 | [roadmap.md](roadmap.md) | Planned work for this fork, phase by phase |
 
 ## One-paragraph summary

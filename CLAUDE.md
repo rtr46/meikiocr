@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 `meikiocr` is a small Python package (published to PyPI) for local OCR of Japanese video-game text. It wraps two ONNX models hosted on Hugging Face: a text-line detector and a character recognizer (with separate horizontal and vertical recognition models). Nearly all logic lives in `meikiocr/ocr.py`; `meikiocr/cli.py` is a thin argparse wrapper exposed as the `meikiocr` console script.
 
-Full reference docs are in `docs/`: CLI, Python API, output schema, a detailed pipeline walkthrough, models and limits, development/known quirks (`docs/development.md`), the benchmark (`docs/benchmark.md`) and the fork's planned work (`docs/roadmap.md`). If a change affects behavior described there, update those docs in the same change, and tick off roadmap items when they're done.
+Full reference docs are in `docs/`: CLI, Python API, output schema, a detailed pipeline walkthrough, models and limits, development/known quirks (`docs/development.md`), the benchmark (`docs/benchmark.md`), model training and its live display (`docs/training.md`) and the fork's planned work (`docs/roadmap.md`). If a change affects behavior described there, update those docs in the same change, and tick off roadmap items when they're done.
 
 `meikiocr/` is the shipped package and must stay lightweight (numpy, opencv, onnxruntime, huggingface-hub). Tests, benchmark, data tools and future training code go in `tests/`, `bench/`, `tools/` and `training/`.
 
