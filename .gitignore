@@ -106,3 +106,7 @@ demo_result.jpg
 tools/synth/jmdict.sqlite
 tools/synth/fonts/
 tools/synth/corpus/
+
+# training: its own venv (PyTorch) and run outputs
+.venv-train/
+training/runs/

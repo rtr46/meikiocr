@@ -1,0 +1,256 @@
+# ./tools/synth/screens.py
+"""
+Full synthetic game screens for training the text detector.
+
+generate.make_sample draws one block of text per image (the benchmark format).
+A detector also has to cope with whole screens: several blocks at different
+sizes, menus with many short rows, labels without a panel, UI strings such as
+"HP 120/200", and clutter that isn't text. make_screen composes those, reusing
+generate.py's fonts, backgrounds, panels and layout. It never changes
+generate.make_sample, so the benchmark sets regenerate identically.
+
+    from screens import make_screen
+    img, lines = make_screen(random.Random(1), Corpus.default(), find_fonts())
+    # img: PIL RGB image; lines: [{"text", "is_vertical", "size", "bbox", "chars"}]
+
+Run directly to write a few screens (with boxes drawn) for a visual check:
+
+    python tools/synth/screens.py --out bench/data/screens-preview --count 8 --draw
+"""
+
+import argparse
+import json
+import random
+import sys
+from pathlib import Path
+
+from PIL import Image, ImageDraw, ImageFilter
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from generate import (  # noqa: E402
+    IMAGE_SIZES, VERTICAL_UNSUPPORTED, Corpus, FontInfo, as_corpus, draw_panel, find_fonts, layout_horizontal,
+    layout_vertical, luminance, make_background, random_color, union,
+)
+
+SCREEN_SIZES = IMAGE_SIZES + [(1600, 900), (1366, 768), (3840, 2160)]
+# (weight, min px, max px): weighted towards the 9-12 px text the detector misses most
+SCREEN_SIZE_BANDS = [(0.35, 9, 12), (0.25, 13, 16), (0.2, 17, 24), (0.2, 25, 48)]
+BLOCK_KINDS = [("dialogue", 0.3), ("menu", 0.2), ("vertical", 0.2), ("label", 0.2), ("dense", 0.1)]
+
+
+def pick(rng, weighted):
+    r = rng.random() * sum(w for _, w in weighted)
+    for item, w in weighted:
+        r -= w
+        if r <= 0:
+            return item
+    return weighted[-1][0]
+
+
+def pick_screen_size(rng):
+    lo, hi = pick(rng, [((lo, hi), w) for w, lo, hi in SCREEN_SIZE_BANDS])
+    return rng.randint(lo, hi)
+
+
+def ui_string(rng):
+    """Latin/digit UI text that games show next to Japanese (stats, counters, keys)."""
+    a, b = rng.randint(1, 999), rng.randint(1, 999)
+    return rng.choice([f"HP {a}/{max(a, b)}", f"MP {a}", f"LV {rng.randint(1, 99)}", f"{a * 10}G",
+                       f"x{rng.randint(1, 99)}", f"{rng.randint(0, 23):02d}:{rng.randint(0, 59):02d}",
+                       f"No.{a:03d}", f"{a}%", "START", "OK", "Lv.%d" % rng.randint(1, 99)])
+
+
+def draw_clutter(rng, img):
+    """Non-text shapes: they should not be detected as text."""
+    d = ImageDraw.Draw(img)
+    w, h = img.size
+    for _ in range(rng.randint(0, 25)):
+        x, y = rng.randint(0, w), rng.randint(0, h)
+        s = rng.randint(4, max(5, min(w, h) // 6))
+        col = random_color(rng, rng.random() < 0.5)
+        kind = rng.choice(["ellipse", "rect", "line", "poly", "bar", "dots"])
+        if kind == "ellipse":
+            d.ellipse([x, y, x + s, y + s * rng.uniform(0.5, 1.5)], fill=col if rng.random() < 0.6 else None,
+                      outline=col, width=rng.randint(1, 3))
+        elif kind == "rect":
+            d.rectangle([x, y, x + s, y + rng.randint(2, s)], fill=col if rng.random() < 0.5 else None,
+                        outline=col, width=rng.randint(1, 3))
+        elif kind == "line":
+            d.line([x, y, x + rng.randint(-s * 2, s * 2), y + rng.randint(-s, s)], fill=col, width=rng.randint(1, 4))
+        elif kind == "poly":
+            d.polygon([(x + rng.randint(-s, s), y + rng.randint(-s, s)) for _ in range(rng.randint(3, 6))], fill=col)
+        elif kind == "bar":  # gauges (HP bars) are long thin boxes, much like a text line
+            bw, bh = rng.randint(40, max(41, w // 5)), rng.randint(3, 14)
+            d.rectangle([x, y, x + bw, y + bh], outline=col, width=1)
+            d.rectangle([x + 1, y + 1, x + 1 + int(bw * rng.random()), y + bh - 1], fill=random_color(rng, False))
+        else:
+            for k in range(rng.randint(3, 12)):
+                r = rng.randint(1, 4)
+                d.ellipse([x + k * r * 3, y, x + k * r * 3 + r * 2, y + r * 2], fill=col)
+
+
+def _texts(rng, corpus, info, vertical, n, max_len=None, short=False):
+    def accept(line):
+        if vertical:
+            line = "".join(c for c in line if c not in VERTICAL_UNSUPPORTED)
+        line = line.strip()
+        return 1 <= len(line) and (not short or len(line) <= 8) and info.covers(line)
+
+    out = []
+    for _ in range(n):
+        if not vertical and rng.random() < 0.08 and info.covers("HP0123456789/:%.GxLVMNoSTARK"):
+            out.append(ui_string(rng))
+            continue
+        t = corpus.sample(rng, accept)
+        if t is None:
+            continue
+        if vertical:
+            t = "".join(c for c in t if c not in VERTICAL_UNSUPPORTED)
+        t = t.strip()
+        if max_len:
+            t = t[:max_len]
+        if t:
+            out.append(t)
+    return out
+
+
+def _block(rng, corpus, fonts, kind, w, h):
+    """Lays out one block: returns (font, size, vertical, [(text, x, y)], (bw, bh), panel?) or None."""
+    info = FontInfo.get(rng.choice(fonts))
+    size = pick_screen_size(rng)
+    vertical = kind == "vertical"
+    if kind == "dialogue":
+        texts = _texts(rng, corpus, info, False, rng.randint(1, 4))
+    elif kind == "menu":
+        texts = _texts(rng, corpus, info, False, rng.randint(3, 12), short=True)
+    elif kind == "label":
+        texts = _texts(rng, corpus, info, False, 1, max_len=rng.randint(2, 16))
+    elif kind == "dense":
+        size = rng.randint(9, 14)
+        texts = _texts(rng, corpus, info, False, rng.randint(8, 30))
+    else:
+        texts = _texts(rng, corpus, info, True, rng.randint(1, 6))
+    if not texts:
+        return None
+
+    font, _ = info.load(size, rng)
+    spots = []
+    if vertical:
+        longest = max(len(t) for t in texts)
+        spacing = int(size * rng.uniform(0.0, 0.15))
+        if longest * (size + spacing) > h * 0.9:
+            texts = [t[: max(1, int(h * 0.9 / (size + spacing)))] for t in texts]
+            longest = max(len(t) for t in texts)
+        col_gap = int(size * rng.uniform(0.3, 0.9))
+        bw = len(texts) * size + (len(texts) - 1) * col_gap
+        bh = longest * (size + spacing)
+        for ci, t in enumerate(texts):
+            spots.append((t, bw - size - ci * (size + col_gap), 0, spacing))
+    else:
+        if max(font.getlength(t) for t in texts) > w * 0.92:
+            texts = [t for t in texts if font.getlength(t) <= w * 0.92] or texts[:1]
+            if font.getlength(texts[0]) > w * 0.92:
+                return None
+        line_gap = int(size * rng.uniform(0.25, 0.9))
+        bw = int(max(font.getlength(t) for t in texts))
+        bh = len(texts) * size + (len(texts) - 1) * line_gap
+        for li, t in enumerate(texts):
+            spots.append((t, 0, li * (size + line_gap), 0))
+    panel = rng.random() < {"dialogue": 0.9, "menu": 0.8, "label": 0.4, "dense": 0.5, "vertical": 0.6}[kind]
+    return font, size, vertical, spots, (bw, bh), panel
+
+
+def _overlaps(box, taken):
+    return any(box[0] < t[2] and t[0] < box[2] and box[1] < t[3] and t[1] < box[3] for t in taken)
+
+
+def make_screen(rng, corpus, fonts, background_images=()):
+    """One synthetic screen: (PIL RGB image, lines). Line boxes are ink extents (plus stroke)."""
+    corpus = as_corpus(corpus)
+    W, H = rng.choice(SCREEN_SIZES)
+    if background_images and rng.random() < 0.5:
+        img = Image.open(rng.choice(background_images)).convert("RGB").resize((W, H))
+    else:
+        img = make_background(rng, W, H)
+    draw_clutter(rng, img)
+    draw = ImageDraw.Draw(img)
+
+    taken, lines = [], []
+    for _ in range(rng.choice([1, 1, 2, 2, 3, 4, 5, 6, 8])):
+        b = _block(rng, corpus, fonts, pick(rng, BLOCK_KINDS), W, H)
+        if b is None:
+            continue
+        font, size, vertical, spots, (bw, bh), panel = b
+        pad = int(size * rng.uniform(0.4, 1.0)) if panel else 2
+        for _ in range(20):  # find a free spot
+            x0 = rng.randint(pad + 2, max(pad + 3, W - bw - pad - 2))
+            y0 = rng.randint(pad + 2, max(pad + 3, H - bh - pad - 2))
+            outer = [x0 - pad, y0 - pad, x0 + bw + pad, y0 + bh + pad]
+            if not _overlaps(outer, taken):
+                break
+        else:
+            continue
+        taken.append(outer)
+        bg = draw_panel(rng, img, outer, size) if panel else img.getpixel((min(W - 1, x0 + 1), min(H - 1, y0 + 1)))
+        draw = ImageDraw.Draw(img)
+        color = random_color(rng, dark=luminance(bg) > 128)
+        stroke = rng.choice([0, 0, 0, 1, 2]) if size >= 14 else rng.choice([0, 0, 0, 1])
+        stroke_color = random_color(rng, dark=luminance(color) > 128)
+        shadow = rng.random() < 0.2
+        for t, dx, dy, spacing in spots:
+            if vertical:
+                placed, _ = layout_vertical(font, size, t, x0 + dx, y0 + dy, spacing)
+            else:
+                placed, _ = layout_horizontal(font, t, x0 + dx, y0 + dy)
+            if not placed:
+                continue
+            for ch, _, (px, py) in placed:
+                if shadow:
+                    off = max(1, size // 12)
+                    draw.text((px + off, py + off), ch, font=font, fill=(0, 0, 0))
+                draw.text((px, py), ch, font=font, fill=color, stroke_width=stroke, stroke_fill=stroke_color)
+            chars = []
+            for ch, bb, _ in placed:
+                bb = [int(round(v)) for v in (bb[0] - stroke, bb[1] - stroke, bb[2] + stroke, bb[3] + stroke)]
+                chars.append({"char": ch, "bbox": [max(0, min(bb[0], W)), max(0, min(bb[1], H)),
+                                                   max(0, min(bb[2], W)), max(0, min(bb[3], H))]})
+            lines.append({"text": "".join(c["char"] for c in chars), "is_vertical": vertical, "size": size,
+                          "bbox": union([c["bbox"] for c in chars]), "chars": chars})
+
+    if rng.random() < 0.15:
+        img = img.filter(ImageFilter.GaussianBlur(rng.uniform(0.3, 0.8)))
+    return img, lines
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--count", type=int, default=8)
+    ap.add_argument("--seed", type=int, default=1000)
+    ap.add_argument("--draw", action="store_true", help="also write <stem>.boxes.jpg with line boxes drawn")
+    ap.add_argument("--background-dir", type=Path, help="text-free images to use as backgrounds half the time")
+    args = ap.parse_args()
+
+    rng = random.Random(args.seed)
+    corpus, fonts = Corpus.default(), find_fonts()
+    bgs = sorted(str(p) for p in args.background_dir.iterdir()) if args.background_dir else ()
+    out = Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+    for i in range(args.count):
+        img, lines = make_screen(rng, corpus, fonts, bgs)
+        stem = f"{i:06d}"
+        img.save(out / f"{stem}.png")
+        gt = {"image": f"{stem}.png", "width": img.width, "height": img.height, "lines": lines}
+        (out / f"{stem}.json").write_text(json.dumps(gt, ensure_ascii=False, indent=1), encoding="utf-8")
+        if args.draw:
+            vis = img.copy()
+            d = ImageDraw.Draw(vis)
+            for line in lines:
+                d.rectangle(line["bbox"], outline=(255, 0, 255) if line["is_vertical"] else (0, 255, 0))
+            vis.save(out / f"{stem}.boxes.jpg", quality=85)
+    print(f"wrote {args.count} screens to {out}")
+
+
+if __name__ == "__main__":
+    main()
