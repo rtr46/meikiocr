@@ -92,9 +92,9 @@ For every tensor and every predicted `(label, box, score)`:
 
 1. Drop it if `score < rec_threshold`.
 2. `char = chr(label)`. The label is the character's Unicode code point.
-3. Drop it if it starts inside the padding (`x1 ≥ effective_w` for horizontal, `y1 ≥ effective_h` for vertical), and clip its end to the content edge.
+3. Drop it if it starts inside the padding (`x1 ≥ effective_w` for horizontal, `y1 ≥ effective_h` for vertical), and clip it to the content area.
 4. Map the box back to image coordinates (module-level `_map_char_box(box, meta, is_vertical)`, which returns `None` for dropped boxes):
-   - Horizontal: x is scaled by `crop_w / effective_w`, y by `crop_h / 32`.
+   - Horizontal: x is scaled by `crop_w / effective_w`, y by `crop_h / effective_h` (`effective_h` is 32 unless the line was too wide and got scaled down further).
    - Vertical: x is scaled by `crop_w / 32`, y by `crop_h / effective_h`. Boxes that collapse to zero height are dropped.
    - Add the offset of `orig_bbox`. For vertical segments, that is the segment's own top, so candidates from different segments land in a shared coordinate space.
 5. Record the candidate together with its **interval** along the reading axis: `(x1, x2)` for horizontal, `(y1, y2)` for vertical.

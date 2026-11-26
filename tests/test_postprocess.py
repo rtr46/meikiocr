@@ -4,7 +4,6 @@
 import pytest
 
 from meikiocr.ocr import (
-    INPUT_REC_HEIGHT,
     INPUT_VREC_HEIGHT,
     INPUT_VREC_WIDTH,
     VREC_MAX_CONTENT_HEIGHT,
@@ -94,10 +93,15 @@ class TestMapCharBoxHorizontal:
     def test_box_straddling_padding_clamped(self):
         assert _map_char_box([190, 0, 230, 32], self.META, False) == [290, 50, 300, 82]
 
-    def test_y_uses_full_rec_height(self):
-        # Known quirk: y is scaled by INPUT_REC_HEIGHT even when effective_h < 32.
+    def test_over_wide_line_y_uses_effective_height(self):
+        # A line scaled down to fit 960 px wide has content height < 32; a char
+        # spanning that content must map back to the full crop height.
+        meta = {"orig_bbox": [0, 0, 3840, 64], "effective_w": 960, "effective_h": 16}
+        assert _map_char_box([0, 0, 10, 16], meta, False) == [0, 0, 40, 64]
+
+    def test_y_clamped_to_content(self):
         meta = {"orig_bbox": [0, 0, 100, 32], "effective_w": 100, "effective_h": 16}
-        assert _map_char_box([0, 0, 10, 16], meta, False)[3] == int(16 / INPUT_REC_HEIGHT * 32)
+        assert _map_char_box([0, 4, 10, 30], meta, False) == [0, 8, 10, 32]
 
 
 class TestMapCharBoxVertical:

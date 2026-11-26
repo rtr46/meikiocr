@@ -16,7 +16,7 @@ Layout rule: `meikiocr/` stays a lightweight inference package (numpy, opencv, o
 ## Phase 2: Pipeline refinement (no training)
 
 **Known quirks** (see [development.md](development.md#known-quirks-and-sharp-edges)):
-- [ ] Over-wide horizontal lines: scale y by `effective_h`, not `INPUT_REC_HEIGHT` (`_map_char_box`)
+- [x] Over-wide horizontal lines: scale y by `effective_h`, not `INPUT_REC_HEIGHT` (`_map_char_box`)
 - [ ] `SWAPPED_PAIRS`: fix every occurrence, not just the first
 - [ ] Warn when the requested provider is unavailable
 - [ ] Accept grayscale and BGRA images

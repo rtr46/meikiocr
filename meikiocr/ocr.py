@@ -90,13 +90,16 @@ def _map_char_box(box, meta, is_vertical):
     rx1, ry1, rx2, ry2 = box
 
     if not is_vertical:
-        effective_w = meta['effective_w']
+        effective_w, effective_h = meta['effective_w'], meta['effective_h']
         if rx1 >= effective_w:
             return None
 
+        # Over-wide lines are scaled below INPUT_REC_HEIGHT, so y maps through
+        # the real content height, not the tensor height.
         rx1, rx2 = min(rx1, effective_w), min(rx2, effective_w)
+        ry1, ry2 = min(ry1, effective_h), min(ry2, effective_h)
         cx1, cx2 = (rx1 / effective_w) * crop_w, (rx2 / effective_w) * crop_w
-        cy1, cy2 = (ry1 / INPUT_REC_HEIGHT) * crop_h, (ry2 / INPUT_REC_HEIGHT) * crop_h
+        cy1, cy2 = (ry1 / effective_h) * crop_h, (ry2 / effective_h) * crop_h
     else:
         effective_h = meta['effective_h']
         if ry1 >= effective_h:
