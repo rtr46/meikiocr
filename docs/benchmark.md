@@ -67,7 +67,7 @@ Text is NFKC-normalized on both sides before comparison (the model outputs half-
 
 `bench/results/baseline.json`: 200 images (`--seed 0`, Windows system fonts), `CPUExecutionProvider`:
 
-The table is the upstream pipeline. `baseline.json` and `v2-python.json` were since re-recorded with duplicate-box suppression and right-to-left column order (det F1 0.984, line CER 0.106, page CER 0.097 here; synth-v2 page CER 0.182). Their latency (~150 ms p50 on both sets) is a noisier machine state, not a slowdown: compare latency only within one session.
+The table is the upstream pipeline. `baseline.json` and `v2-python.json` were since re-recorded with duplicate-box suppression, right-to-left column order and 320-pixel vertical segments (det F1 0.984, line CER 0.071, vertical 0.127, page CER 0.063 here; synth-v2 line CER 0.191, page CER 0.163). Their latency (~150 ms p50 on both sets) is a noisier machine state, not a slowdown: compare latency only within one session.
 
 | Metric | Value |
 | --- | --- |

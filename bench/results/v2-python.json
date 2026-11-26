@@ -1,8 +1,8 @@
 {
  "meta": {
-  "date": "2026-11-26T11:32:54",
+  "date": "2026-11-26T12:03:15",
   "meikiocr_version": "0.3.5",
-  "git_commit": "517d969",
+  "git_commit": "c50ba9e",
   "engine": "meikiocr-python",
   "provider": "CPUExecutionProvider",
   "models": [
@@ -27,18 +27,18 @@
   "det_precision": 0.9537037037037037,
   "det_recall": 0.9288577154308617,
   "det_f1": 0.9411167512690355,
-  "line_cer": 0.2093094006693033,
+  "line_cer": 0.1907514450867052,
   "line_cer_horizontal": 0.07215721572157216,
-  "line_cer_vertical": 0.4297339593114241,
-  "line_cer_small": 0.2810516772438803,
-  "line_cer_medium": 0.13804315696127697,
-  "line_cer_large": 0.14420952982013252,
-  "line_exact": 0.4649298597194389,
-  "page_cer": 0.18223303924551262,
+  "line_cer_vertical": 0.37120500782472615,
+  "line_cer_small": 0.2698700513750378,
+  "line_cer_medium": 0.11587348507242093,
+  "line_cer_large": 0.12054275796781319,
+  "line_exact": 0.4789579158316633,
+  "page_cer": 0.16337085488287192,
   "orientation_acc": 1.0,
-  "latency_ms_mean": 137.2408537514275,
-  "latency_ms_p50": 134.90199999068864,
-  "latency_ms_p95": 178.73317498306278
+  "latency_ms_mean": 157.58940475003328,
+  "latency_ms_p50": 152.56950000184588,
+  "latency_ms_p95": 212.88177000824362
  },
  "per_image": [
   {
@@ -99,7 +99,7 @@
    "page_chars": 41,
    "page_errors": 6,
    "image": "000000.png",
-   "latency_ms": 165.44480004813522
+   "latency_ms": 173.57220000121742
   },
   {
    "gt_lines": 2,
@@ -111,7 +111,7 @@
    },
    "errors": {
     "h": 0,
-    "v": 10
+    "v": 9
    },
    "exact": 0,
    "size_chars": {
@@ -120,7 +120,7 @@
     "large": 0
    },
    "size_errors": {
-    "small": 10,
+    "small": 9,
     "medium": 0,
     "large": 0
    },
@@ -129,23 +129,23 @@
    "lines": [
     {
      "gt": "首尾連れて行く要覧極点",
-     "pred": "首連れて行く、要�",
-     "errors": 5,
+     "pred": "首足速れて「行く西�極占",
+     "errors": 6,
      "is_vertical": true,
      "size": 11
     },
     {
      "gt": "魔王の城は北の山の向こうにあるらしい。",
-     "pred": "王の対は北の山の向こうあろらしい、",
-     "errors": 5,
+     "pred": "庭王の対は北の山の向こうにあるっらしい。",
+     "errors": 3,
      "is_vertical": true,
      "size": 11
     }
    ],
    "page_chars": 30,
-   "page_errors": 10,
+   "page_errors": 9,
    "image": "000001.png",
-   "latency_ms": 121.07490003108978
+   "latency_ms": 145.32579999649897
   },
   {
    "gt_lines": 1,
@@ -184,7 +184,7 @@
    "page_chars": 14,
    "page_errors": 0,
    "image": "000002.png",
-   "latency_ms": 107.43419994832948
+   "latency_ms": 126.5871999785304
   },
   {
    "gt_lines": 3,
@@ -237,7 +237,7 @@
    "page_chars": 19,
    "page_errors": 19,
    "image": "000003.png",
-   "latency_ms": 106.1290999641642
+   "latency_ms": 125.66069996682927
   },
   {
    "gt_lines": 4,
@@ -297,7 +297,7 @@
    "page_chars": 58,
    "page_errors": 0,
    "image": "000004.png",
-   "latency_ms": 163.18909998517483
+   "latency_ms": 180.4134999983944
   },
   {
    "gt_lines": 1,
@@ -336,7 +336,7 @@
    "page_chars": 14,
    "page_errors": 0,
    "image": "000005.png",
-   "latency_ms": 114.46409998461604
+   "latency_ms": 108.82239998318255
   },
   {
    "gt_lines": 1,
@@ -375,7 +375,7 @@
    "page_chars": 8,
    "page_errors": 4,
    "image": "000006.png",
-   "latency_ms": 148.80640001501888
+   "latency_ms": 154.3029000167735
   },
   {
    "gt_lines": 4,
@@ -435,7 +435,7 @@
    "page_chars": 57,
    "page_errors": 56,
    "image": "000007.png",
-   "latency_ms": 104.79330003727227
+   "latency_ms": 128.028400009498
   },
   {
    "gt_lines": 2,
@@ -481,7 +481,7 @@
    "page_chars": 24,
    "page_errors": 0,
    "image": "000008.png",
-   "latency_ms": 128.29730001976714
+   "latency_ms": 146.64169994648546
   },
   {
    "gt_lines": 2,
@@ -527,7 +527,7 @@
    "page_chars": 12,
    "page_errors": 1,
    "image": "000009.png",
-   "latency_ms": 150.54489998146892
+   "latency_ms": 133.37649998720735
   },
   {
    "gt_lines": 1,
@@ -566,7 +566,7 @@
    "page_chars": 15,
    "page_errors": 0,
    "image": "000010.png",
-   "latency_ms": 118.65469999611378
+   "latency_ms": 142.04839995363727
   },
   {
    "gt_lines": 2,
@@ -612,7 +612,7 @@
    "page_chars": 20,
    "page_errors": 0,
    "image": "000011.png",
-   "latency_ms": 130.48170000547543
+   "latency_ms": 173.85409999405965
   },
   {
    "gt_lines": 3,
@@ -624,7 +624,7 @@
    },
    "errors": {
     "h": 0,
-    "v": 9
+    "v": 3
    },
    "exact": 0,
    "size_chars": {
@@ -635,22 +635,22 @@
    "size_errors": {
     "small": 0,
     "medium": 0,
-    "large": 9
+    "large": 3
    },
    "orient_ok": 3,
    "fp_chars": 0,
    "lines": [
     {
      "gt": "出かけたのいつ以来かな",
-     "pred": "かけたの�いつかな",
-     "errors": 4,
+     "pred": "出かけたの�いつ以来かな",
+     "errors": 1,
      "is_vertical": true,
      "size": 37
     },
     {
      "gt": "お父さんもう戻ってこない?",
-     "pred": "お父さん・もう戻ってこない?...",
-     "errors": 4,
+     "pred": "お父さん・もう戻ってこない?",
+     "errors": 1,
      "is_vertical": true,
      "size": 37
     },
@@ -663,9 +663,9 @@
     }
    ],
    "page_chars": 26,
-   "page_errors": 9,
+   "page_errors": 3,
    "image": "000012.png",
-   "latency_ms": 126.50239997310564
+   "latency_ms": 165.53350002504885
   },
   {
    "gt_lines": 2,
@@ -677,7 +677,7 @@
    },
    "errors": {
     "h": 0,
-    "v": 8
+    "v": 2
    },
    "exact": 0,
    "size_chars": {
@@ -686,7 +686,7 @@
     "large": 0
    },
    "size_errors": {
-    "small": 8,
+    "small": 2,
     "medium": 0,
     "large": 0
    },
@@ -695,8 +695,8 @@
    "lines": [
     {
      "gt": "ワタシは昨日アナタに助けられた",
-     "pred": "ワはーロアナタに取げらた",
-     "errors": 7,
+     "pred": "ワタシは、昨日アナタに助けられた",
+     "errors": 1,
      "is_vertical": true,
      "size": 14
     },
@@ -709,9 +709,9 @@
     }
    ],
    "page_chars": 21,
-   "page_errors": 8,
+   "page_errors": 2,
    "image": "000013.png",
-   "latency_ms": 118.15369996475056
+   "latency_ms": 132.14579998748377
   },
   {
    "gt_lines": 4,
@@ -723,7 +723,7 @@
    },
    "errors": {
     "h": 0,
-    "v": 8
+    "v": 6
    },
    "exact": 0,
    "size_chars": {
@@ -733,7 +733,7 @@
    },
    "size_errors": {
     "small": 0,
-    "medium": 8,
+    "medium": 6,
     "large": 0
    },
    "orient_ok": 4,
@@ -755,8 +755,8 @@
     },
     {
      "gt": "たくましいおすがた!",
-     "pred": "たくきしい!だた!",
-     "errors": 4,
+     "pred": "たくきしいおすかた!",
+     "errors": 2,
      "is_vertical": true,
      "size": 21
     },
@@ -769,9 +769,9 @@
     }
    ],
    "page_chars": 25,
-   "page_errors": 8,
+   "page_errors": 6,
    "image": "000014.png",
-   "latency_ms": 133.0803000018932
+   "latency_ms": 150.62020003097132
   },
   {
    "gt_lines": 2,
@@ -817,7 +817,7 @@
    "page_chars": 21,
    "page_errors": 4,
    "image": "000015.png",
-   "latency_ms": 136.34059997275472
+   "latency_ms": 138.85849999496713
   },
   {
    "gt_lines": 1,
@@ -856,7 +856,7 @@
    "page_chars": 10,
    "page_errors": 1,
    "image": "000016.png",
-   "latency_ms": 109.294600028079
+   "latency_ms": 131.6592000075616
   },
   {
    "gt_lines": 3,
@@ -909,7 +909,7 @@
    "page_chars": 26,
    "page_errors": 0,
    "image": "000017.png",
-   "latency_ms": 160.34910001326352
+   "latency_ms": 146.49879996431991
   },
   {
    "gt_lines": 1,
@@ -948,7 +948,7 @@
    "page_chars": 11,
    "page_errors": 0,
    "image": "000018.png",
-   "latency_ms": 117.558799975086
+   "latency_ms": 118.15680004656315
   },
   {
    "gt_lines": 2,
@@ -960,7 +960,7 @@
    },
    "errors": {
     "h": 0,
-    "v": 3
+    "v": 2
    },
    "exact": 1,
    "size_chars": {
@@ -969,7 +969,7 @@
     "large": 0
    },
    "size_errors": {
-    "small": 3,
+    "small": 2,
     "medium": 0,
     "large": 0
    },
@@ -985,16 +985,16 @@
     },
     {
      "gt": "ネネちゃんもあいちゃんも",
-     "pred": "ネちゃんも、あいゃんも",
-     "errors": 3,
+     "pred": "ネネちやんも、あいちゃんも",
+     "errors": 2,
      "is_vertical": true,
      "size": 13
     }
    ],
    "page_chars": 21,
-   "page_errors": 3,
+   "page_errors": 2,
    "image": "000019.png",
-   "latency_ms": 113.53420000523329
+   "latency_ms": 123.12499998370185
   },
   {
    "gt_lines": 3,
@@ -1047,7 +1047,7 @@
    "page_chars": 29,
    "page_errors": 3,
    "image": "000020.png",
-   "latency_ms": 144.894800032489
+   "latency_ms": 174.70059997867793
   },
   {
    "gt_lines": 2,
@@ -1093,7 +1093,7 @@
    "page_chars": 16,
    "page_errors": 0,
    "image": "000021.png",
-   "latency_ms": 145.5889999633655
+   "latency_ms": 148.13159999903291
   },
   {
    "gt_lines": 1,
@@ -1132,7 +1132,7 @@
    "page_chars": 15,
    "page_errors": 0,
    "image": "000022.png",
-   "latency_ms": 115.6160999671556
+   "latency_ms": 126.1545000015758
   },
   {
    "gt_lines": 4,
@@ -1192,7 +1192,7 @@
    "page_chars": 27,
    "page_errors": 4,
    "image": "000023.png",
-   "latency_ms": 117.4682000419125
+   "latency_ms": 129.51449997490272
   },
   {
    "gt_lines": 3,
@@ -1245,7 +1245,7 @@
    "page_chars": 22,
    "page_errors": 4,
    "image": "000024.png",
-   "latency_ms": 147.22629997413605
+   "latency_ms": 151.34979999857023
   },
   {
    "gt_lines": 1,
@@ -1284,7 +1284,7 @@
    "page_chars": 10,
    "page_errors": 6,
    "image": "000025.png",
-   "latency_ms": 102.18679998070002
+   "latency_ms": 108.4438000107184
   },
   {
    "gt_lines": 3,
@@ -1337,7 +1337,7 @@
    "page_chars": 25,
    "page_errors": 1,
    "image": "000026.png",
-   "latency_ms": 147.2963999840431
+   "latency_ms": 148.200600000564
   },
   {
    "gt_lines": 3,
@@ -1390,7 +1390,7 @@
    "page_chars": 13,
    "page_errors": 4,
    "image": "000027.png",
-   "latency_ms": 122.37860000459477
+   "latency_ms": 114.56610000459477
   },
   {
    "gt_lines": 3,
@@ -1443,7 +1443,7 @@
    "page_chars": 24,
    "page_errors": 3,
    "image": "000028.png",
-   "latency_ms": 153.9723000023514
+   "latency_ms": 150.01380001194775
   },
   {
    "gt_lines": 1,
@@ -1482,7 +1482,7 @@
    "page_chars": 18,
    "page_errors": 1,
    "image": "000029.png",
-   "latency_ms": 101.97700001299381
+   "latency_ms": 110.08650000439957
   },
   {
    "gt_lines": 2,
@@ -1528,7 +1528,7 @@
    "page_chars": 9,
    "page_errors": 3,
    "image": "000030.png",
-   "latency_ms": 96.32509999210015
+   "latency_ms": 101.7664999817498
   },
   {
    "gt_lines": 3,
@@ -1581,7 +1581,7 @@
    "page_chars": 27,
    "page_errors": 3,
    "image": "000031.png",
-   "latency_ms": 144.81040003011003
+   "latency_ms": 163.50309998961166
   },
   {
    "gt_lines": 4,
@@ -1641,7 +1641,7 @@
    "page_chars": 19,
    "page_errors": 6,
    "image": "000032.png",
-   "latency_ms": 121.25919997924939
+   "latency_ms": 137.68899999558926
   },
   {
    "gt_lines": 1,
@@ -1680,7 +1680,7 @@
    "page_chars": 9,
    "page_errors": 9,
    "image": "000033.png",
-   "latency_ms": 84.34020000277087
+   "latency_ms": 108.27250004513189
   },
   {
    "gt_lines": 3,
@@ -1733,7 +1733,7 @@
    "page_chars": 36,
    "page_errors": 1,
    "image": "000034.png",
-   "latency_ms": 187.94210004853085
+   "latency_ms": 156.94320003967732
   },
   {
    "gt_lines": 4,
@@ -1793,7 +1793,7 @@
    "page_chars": 35,
    "page_errors": 5,
    "image": "000035.png",
-   "latency_ms": 177.02730000019073
+   "latency_ms": 180.78489997424185
   },
   {
    "gt_lines": 2,
@@ -1839,7 +1839,7 @@
    "page_chars": 13,
    "page_errors": 0,
    "image": "000036.png",
-   "latency_ms": 158.48509996430948
+   "latency_ms": 130.18779997946694
   },
   {
    "gt_lines": 2,
@@ -1851,7 +1851,7 @@
    },
    "errors": {
     "h": 0,
-    "v": 6
+    "v": 5
    },
    "exact": 0,
    "size_chars": {
@@ -1862,7 +1862,7 @@
    "size_errors": {
     "small": 0,
     "medium": 0,
-    "large": 6
+    "large": 5
    },
    "orient_ok": 2,
    "fp_chars": 0,
@@ -1876,16 +1876,16 @@
     },
     {
      "gt": "コスプレを強要したでありんすよ",
-     "pred": "スブしを強手したでありんすて",
-     "errors": 5,
+     "pred": "コスブしを強、したでありんすと",
+     "errors": 4,
      "is_vertical": true,
      "size": 24
     }
    ],
    "page_chars": 25,
-   "page_errors": 6,
+   "page_errors": 5,
    "image": "000037.png",
-   "latency_ms": 117.97930003376678
+   "latency_ms": 141.9278999674134
   },
   {
    "gt_lines": 1,
@@ -1924,7 +1924,7 @@
    "page_chars": 6,
    "page_errors": 0,
    "image": "000038.png",
-   "latency_ms": 122.51720001222566
+   "latency_ms": 133.11880000401288
   },
   {
    "gt_lines": 4,
@@ -1936,7 +1936,7 @@
    },
    "errors": {
     "h": 0,
-    "v": 8
+    "v": 7
    },
    "exact": 1,
    "size_chars": {
@@ -1945,7 +1945,7 @@
     "large": 0
    },
    "size_errors": {
-    "small": 8,
+    "small": 7,
     "medium": 0,
     "large": 0
    },
@@ -1975,16 +1975,16 @@
     },
     {
      "gt": "母さんがなりたかったものが",
-     "pred": "「さんが、なりたかったものが",
-     "errors": 2,
+     "pred": "母さんが、なりたかったものが",
+     "errors": 1,
      "is_vertical": true,
      "size": 15
     }
    ],
    "page_chars": 31,
-   "page_errors": 7,
+   "page_errors": 6,
    "image": "000039.png",
-   "latency_ms": 139.52879997668788
+   "latency_ms": 167.53480001352727
   },
   {
    "gt_lines": 4,
@@ -2044,7 +2044,7 @@
    "page_chars": 41,
    "page_errors": 0,
    "image": "000040.png",
-   "latency_ms": 165.6993000069633
+   "latency_ms": 201.37620001332834
   },
   {
    "gt_lines": 3,
@@ -2097,7 +2097,7 @@
    "page_chars": 31,
    "page_errors": 0,
    "image": "000041.png",
-   "latency_ms": 156.67060000123456
+   "latency_ms": 159.5519999973476
   },
   {
    "gt_lines": 3,
@@ -2109,9 +2109,9 @@
    },
    "errors": {
     "h": 0,
-    "v": 5
+    "v": 4
    },
-   "exact": 0,
+   "exact": 1,
    "size_chars": {
     "small": 0,
     "medium": 31,
@@ -2119,7 +2119,7 @@
    },
    "size_errors": {
     "small": 0,
-    "medium": 5,
+    "medium": 4,
     "large": 0
    },
    "orient_ok": 3,
@@ -2134,23 +2134,23 @@
     },
     {
      "gt": "砂塵はやっぱり全部テクスチャ",
-     "pred": "砂はやっり全部テクスチ",
+     "pred": "砂声はやつぱり全部テクスチヤ",
      "errors": 3,
      "is_vertical": true,
      "size": 23
     },
     {
      "gt": "誰かが呼んでいる気がする",
-     "pred": "誰かが呼んでいる気する",
-     "errors": 1,
+     "pred": "誰かが呼んでいる気がする",
+     "errors": 0,
      "is_vertical": true,
      "size": 23
     }
    ],
    "page_chars": 31,
-   "page_errors": 5,
+   "page_errors": 4,
    "image": "000042.png",
-   "latency_ms": 119.13690000073984
+   "latency_ms": 152.4959999951534
   },
   {
    "gt_lines": 4,
@@ -2210,7 +2210,7 @@
    "page_chars": 63,
    "page_errors": 1,
    "image": "000043.png",
-   "latency_ms": 173.92200004542246
+   "latency_ms": 179.8444000305608
   },
   {
    "gt_lines": 4,
@@ -2270,7 +2270,7 @@
    "page_chars": 54,
    "page_errors": 0,
    "image": "000044.png",
-   "latency_ms": 167.78170003090054
+   "latency_ms": 174.2635000264272
   },
   {
    "gt_lines": 3,
@@ -2282,7 +2282,7 @@
    },
    "errors": {
     "h": 0,
-    "v": 20
+    "v": 18
    },
    "exact": 0,
    "size_chars": {
@@ -2292,7 +2292,7 @@
    },
    "size_errors": {
     "small": 0,
-    "medium": 20,
+    "medium": 18,
     "large": 0
    },
    "orient_ok": 3,
@@ -2300,15 +2300,15 @@
    "lines": [
     {
      "gt": "冷静に死を選ぶことなどできない",
-     "pred": "部に死ヤ進おことむしで合ない",
+     "pred": "2部に死き世占ことむどでさむい",
      "errors": 8,
      "is_vertical": true,
      "size": 16
     },
     {
      "gt": "船は明日の正午に出港する予定です。",
-     "pred": "日明日の正午に出ロすき正です...",
-     "errors": 9,
+     "pred": "田時明日の正午に出すき下正です",
+     "errors": 7,
      "is_vertical": true,
      "size": 16
     },
@@ -2321,9 +2321,9 @@
     }
    ],
    "page_chars": 36,
-   "page_errors": 20,
+   "page_errors": 18,
    "image": "000045.png",
-   "latency_ms": 166.29309998825192
+   "latency_ms": 153.8361000129953
   },
   {
    "gt_lines": 4,
@@ -2383,7 +2383,7 @@
    "page_chars": 42,
    "page_errors": 1,
    "image": "000046.png",
-   "latency_ms": 164.77430000668392
+   "latency_ms": 170.43969995575026
   },
   {
    "gt_lines": 2,
@@ -2429,7 +2429,7 @@
    "page_chars": 21,
    "page_errors": 2,
    "image": "000047.png",
-   "latency_ms": 133.39620002079755
+   "latency_ms": 135.80729998648167
   },
   {
    "gt_lines": 4,
@@ -2489,7 +2489,7 @@
    "page_chars": 36,
    "page_errors": 5,
    "image": "000048.png",
-   "latency_ms": 134.78269998449832
+   "latency_ms": 151.45400003530085
   },
   {
    "gt_lines": 4,
@@ -2501,7 +2501,7 @@
    },
    "errors": {
     "h": 0,
-    "v": 7
+    "v": 6
    },
    "exact": 1,
    "size_chars": {
@@ -2512,15 +2512,15 @@
    "size_errors": {
     "small": 0,
     "medium": 0,
-    "large": 7
+    "large": 6
    },
    "orient_ok": 4,
    "fp_chars": 0,
    "lines": [
     {
      "gt": "それじゃおじいちゃんは",
-     "pred": "それじゃ、おじいちゃん",
-     "errors": 2,
+     "pred": "それじゃ、おじいちゃんは",
+     "errors": 1,
      "is_vertical": true,
      "size": 42
     },
@@ -2547,9 +2547,9 @@
     }
    ],
    "page_chars": 26,
-   "page_errors": 7,
+   "page_errors": 6,
    "image": "000049.png",
-   "latency_ms": 155.7766999467276
+   "latency_ms": 168.61180000705644
   },
   {
    "gt_lines": 4,
@@ -2609,7 +2609,7 @@
    "page_chars": 33,
    "page_errors": 2,
    "image": "000050.png",
-   "latency_ms": 147.5862999795936
+   "latency_ms": 181.09150003874674
   },
   {
    "gt_lines": 3,
@@ -2621,9 +2621,9 @@
    },
    "errors": {
     "h": 0,
-    "v": 3
+    "v": 1
    },
-   "exact": 1,
+   "exact": 2,
    "size_chars": {
     "small": 0,
     "medium": 0,
@@ -2632,7 +2632,7 @@
    "size_errors": {
     "small": 0,
     "medium": 0,
-    "large": 3
+    "large": 1
    },
    "orient_ok": 3,
    "fp_chars": 0,
@@ -2653,16 +2653,16 @@
     },
     {
      "gt": "ケンカする程度の仲が心地よかった",
-     "pred": "ケンカする程度の仲が心地上かっった",
-     "errors": 2,
+     "pred": "ケンカする程度の仲が心地よかった",
+     "errors": 0,
      "is_vertical": true,
      "size": 31
     }
    ],
    "page_chars": 34,
-   "page_errors": 3,
+   "page_errors": 1,
    "image": "000051.png",
-   "latency_ms": 145.69169998867437
+   "latency_ms": 185.75499998405576
   },
   {
    "gt_lines": 4,
@@ -2674,9 +2674,9 @@
    },
    "errors": {
     "h": 0,
-    "v": 7
+    "v": 4
    },
-   "exact": 1,
+   "exact": 2,
    "size_chars": {
     "small": 0,
     "medium": 0,
@@ -2685,7 +2685,7 @@
    "size_errors": {
     "small": 0,
     "medium": 0,
-    "large": 7
+    "large": 4
    },
    "orient_ok": 4,
    "fp_chars": 0,
@@ -2699,8 +2699,8 @@
     },
     {
      "gt": "ボクのあとをつけてたのって",
-     "pred": "ボのあとをつけたっって",
-     "errors": 3,
+     "pred": "ボクのあとをつけてたのって",
+     "errors": 0,
      "is_vertical": true,
      "size": 34
     },
@@ -2720,9 +2720,9 @@
     }
    ],
    "page_chars": 33,
-   "page_errors": 7,
+   "page_errors": 4,
    "image": "000052.png",
-   "latency_ms": 135.80830005230382
+   "latency_ms": 184.32470003608614
   },
   {
    "gt_lines": 1,
@@ -2761,7 +2761,7 @@
    "page_chars": 6,
    "page_errors": 0,
    "image": "000053.png",
-   "latency_ms": 128.13049997203052
+   "latency_ms": 119.66700002085418
   },
   {
    "gt_lines": 2,
@@ -2807,7 +2807,7 @@
    "page_chars": 18,
    "page_errors": 4,
    "image": "000054.png",
-   "latency_ms": 115.88710005162284
+   "latency_ms": 112.42879997007549
   },
   {
    "gt_lines": 4,
@@ -2819,7 +2819,7 @@
    },
    "errors": {
     "h": 0,
-    "v": 26
+    "v": 25
    },
    "exact": 0,
    "size_chars": {
@@ -2828,7 +2828,7 @@
     "large": 0
    },
    "size_errors": {
-    "small": 26,
+    "small": 25,
     "medium": 0,
     "large": 0
    },
@@ -2851,14 +2851,14 @@
     },
     {
      "gt": "ぶどうの渋さとともに",
-     "pred": "こうーの声」とこきに",
-     "errors": 7,
+     "pred": "ことうの声ごここもに",
+     "errors": 6,
      "is_vertical": true,
      "size": 11
     },
     {
      "gt": "8番ゲトスタンバイ完了",
-     "pred": "こ声トースろンパィニ",
+     "pred": "こ声トース今ンハニ",
      "errors": 9,
      "is_vertical": true,
      "size": 11
@@ -2867,7 +2867,7 @@
    "page_chars": 32,
    "page_errors": 25,
    "image": "000055.png",
-   "latency_ms": 158.20860001258552
+   "latency_ms": 159.55450001638383
   },
   {
    "gt_lines": 4,
@@ -2927,7 +2927,7 @@
    "page_chars": 31,
    "page_errors": 31,
    "image": "000056.png",
-   "latency_ms": 119.28420001640916
+   "latency_ms": 111.44379997858778
   },
   {
    "gt_lines": 2,
@@ -2973,7 +2973,7 @@
    "page_chars": 9,
    "page_errors": 0,
    "image": "000057.png",
-   "latency_ms": 172.9969999869354
+   "latency_ms": 200.96700004069135
   },
   {
    "gt_lines": 3,
@@ -3026,7 +3026,7 @@
    "page_chars": 35,
    "page_errors": 3,
    "image": "000058.png",
-   "latency_ms": 177.596400026232
+   "latency_ms": 138.9255000394769
   },
   {
    "gt_lines": 2,
@@ -3072,7 +3072,7 @@
    "page_chars": 21,
    "page_errors": 0,
    "image": "000059.png",
-   "latency_ms": 166.97850002674386
+   "latency_ms": 140.2574999956414
   },
   {
    "gt_lines": 4,
@@ -3132,7 +3132,7 @@
    "page_chars": 27,
    "page_errors": 1,
    "image": "000060.png",
-   "latency_ms": 211.88279998023063
+   "latency_ms": 172.42560000158846
   },
   {
    "gt_lines": 2,
@@ -3144,7 +3144,7 @@
    },
    "errors": {
     "h": 0,
-    "v": 5
+    "v": 3
    },
    "exact": 0,
    "size_chars": {
@@ -3155,7 +3155,7 @@
    "size_errors": {
     "small": 0,
     "medium": 0,
-    "large": 5
+    "large": 3
    },
    "orient_ok": 2,
    "fp_chars": 0,
@@ -3169,16 +3169,16 @@
     },
     {
      "gt": "わざわざ呼びつけてすまなかったな",
-     "pred": "わざわざ呼びつけて、すまなたな",
-     "errors": 3,
+     "pred": "わざわざ呼びつけて、すまなかったな",
+     "errors": 1,
      "is_vertical": true,
      "size": 46
     }
    ],
    "page_chars": 21,
-   "page_errors": 5,
+   "page_errors": 3,
    "image": "000061.png",
-   "latency_ms": 154.53770000021905
+   "latency_ms": 139.22370004002005
   },
   {
    "gt_lines": 4,
@@ -3238,7 +3238,7 @@
    "page_chars": 43,
    "page_errors": 5,
    "image": "000062.png",
-   "latency_ms": 205.5017999955453
+   "latency_ms": 171.5414000209421
   },
   {
    "gt_lines": 2,
@@ -3268,7 +3268,7 @@
    "lines": [
     {
      "gt": "時計台を破壊することに",
-     "pred": "時計台を破境することに",
+     "pred": "時計台を破域することに",
      "errors": 1,
      "is_vertical": true,
      "size": 22
@@ -3284,7 +3284,7 @@
    "page_chars": 15,
    "page_errors": 2,
    "image": "000063.png",
-   "latency_ms": 181.58179998863488
+   "latency_ms": 124.30839997250587
   },
   {
    "gt_lines": 4,
@@ -3344,7 +3344,7 @@
    "page_chars": 29,
    "page_errors": 2,
    "image": "000064.png",
-   "latency_ms": 267.46649999404326
+   "latency_ms": 165.40659999009222
   },
   {
    "gt_lines": 1,
@@ -3383,7 +3383,7 @@
    "page_chars": 9,
    "page_errors": 1,
    "image": "000065.png",
-   "latency_ms": 148.06709997355938
+   "latency_ms": 127.56539997644722
   },
   {
    "gt_lines": 2,
@@ -3429,7 +3429,7 @@
    "page_chars": 15,
    "page_errors": 1,
    "image": "000066.png",
-   "latency_ms": 159.62900000158697
+   "latency_ms": 170.62630003783852
   },
   {
    "gt_lines": 4,
@@ -3489,7 +3489,7 @@
    "page_chars": 49,
    "page_errors": 0,
    "image": "000067.png",
-   "latency_ms": 202.9014999861829
+   "latency_ms": 230.49300001002848
   },
   {
    "gt_lines": 1,
@@ -3528,7 +3528,7 @@
    "page_chars": 5,
    "page_errors": 0,
    "image": "000068.png",
-   "latency_ms": 134.48150001931936
+   "latency_ms": 150.72269999654964
   },
   {
    "gt_lines": 2,
@@ -3540,9 +3540,9 @@
    },
    "errors": {
     "h": 0,
-    "v": 10
+    "v": 2
    },
-   "exact": 0,
+   "exact": 1,
    "size_chars": {
     "small": 0,
     "medium": 27,
@@ -3550,7 +3550,7 @@
    },
    "size_errors": {
     "small": 0,
-    "medium": 10,
+    "medium": 2,
     "large": 0
    },
    "orient_ok": 2,
@@ -3558,23 +3558,23 @@
    "lines": [
     {
      "gt": "うわっなんで知ってるの?",
-     "pred": "うわつしなん知つて?",
-     "errors": 6,
+     "pred": "うわつ、なんで知ってるの?",
+     "errors": 2,
      "is_vertical": true,
      "size": 23
     },
     {
      "gt": "これで本当によろしいのですか?",
-     "pred": "二れで本当によろしいのでャ2",
-     "errors": 4,
+     "pred": "これで本当によろしいのですか?",
+     "errors": 0,
      "is_vertical": true,
      "size": 23
     }
    ],
    "page_chars": 27,
-   "page_errors": 10,
+   "page_errors": 2,
    "image": "000069.png",
-   "latency_ms": 139.33420000830665
+   "latency_ms": 140.1151999598369
   },
   {
    "gt_lines": 3,
@@ -3586,16 +3586,16 @@
    },
    "errors": {
     "h": 0,
-    "v": 8
+    "v": 6
    },
-   "exact": 0,
+   "exact": 1,
    "size_chars": {
     "small": 20,
     "medium": 0,
     "large": 0
    },
    "size_errors": {
-    "small": 8,
+    "small": 6,
     "medium": 0,
     "large": 0
    },
@@ -3611,8 +3611,8 @@
     },
     {
      "gt": "しっかりほぐさないと",
-     "pred": "しっかりほぐざいと",
-     "errors": 2,
+     "pred": "しっかりほぐさないと",
+     "errors": 0,
      "is_vertical": true,
      "size": 13
     },
@@ -3625,9 +3625,9 @@
     }
    ],
    "page_chars": 20,
-   "page_errors": 8,
+   "page_errors": 6,
    "image": "000070.png",
-   "latency_ms": 146.39920002082363
+   "latency_ms": 155.56240000296384
   },
   {
    "gt_lines": 3,
@@ -3680,7 +3680,7 @@
    "page_chars": 19,
    "page_errors": 14,
    "image": "000071.png",
-   "latency_ms": 137.98990001669154
+   "latency_ms": 157.37810003338382
   },
   {
    "gt_lines": 4,
@@ -3740,7 +3740,7 @@
    "page_chars": 30,
    "page_errors": 0,
    "image": "000072.png",
-   "latency_ms": 201.99830003548414
+   "latency_ms": 440.281999995932
   },
   {
    "gt_lines": 2,
@@ -3786,7 +3786,7 @@
    "page_chars": 12,
    "page_errors": 2,
    "image": "000073.png",
-   "latency_ms": 134.05220001004636
+   "latency_ms": 311.05189997470006
   },
   {
    "gt_lines": 1,
@@ -3825,7 +3825,7 @@
    "page_chars": 2,
    "page_errors": 0,
    "image": "000074.png",
-   "latency_ms": 138.67959997151047
+   "latency_ms": 166.02949996013194
   },
   {
    "gt_lines": 2,
@@ -3837,7 +3837,7 @@
    },
    "errors": {
     "h": 0,
-    "v": 4
+    "v": 1
    },
    "exact": 1,
    "size_chars": {
@@ -3848,15 +3848,15 @@
    "size_errors": {
     "small": 0,
     "medium": 0,
-    "large": 4
+    "large": 1
    },
    "orient_ok": 2,
    "fp_chars": 0,
    "lines": [
     {
      "gt": "先の大戦を最後にすべてが封印廃棄されている",
-     "pred": "の大戦を最後にすべてが封印廃葉ている",
-     "errors": 4,
+     "pred": "先の大戦を最後にすべてが封印廃葉されている",
+     "errors": 1,
      "is_vertical": true,
      "size": 24
     },
@@ -3869,9 +3869,9 @@
     }
    ],
    "page_chars": 25,
-   "page_errors": 4,
+   "page_errors": 1,
    "image": "000075.png",
-   "latency_ms": 146.5049999533221
+   "latency_ms": 213.61249999608845
   },
   {
    "gt_lines": 4,
@@ -3931,7 +3931,7 @@
    "page_chars": 29,
    "page_errors": 1,
    "image": "000076.png",
-   "latency_ms": 207.54650002345443
+   "latency_ms": 397.37840002635494
   },
   {
    "gt_lines": 2,
@@ -3977,7 +3977,7 @@
    "page_chars": 16,
    "page_errors": 10,
    "image": "000077.png",
-   "latency_ms": 134.22170002013445
+   "latency_ms": 158.6706000380218
   },
   {
    "gt_lines": 3,
@@ -4030,7 +4030,7 @@
    "page_chars": 32,
    "page_errors": 0,
    "image": "000078.png",
-   "latency_ms": 194.72959998529404
+   "latency_ms": 273.7497999914922
   },
   {
    "gt_lines": 1,
@@ -4060,7 +4060,7 @@
    "lines": [
     {
      "gt": "お1人さま1個なんだから",
-     "pred": "おー人さま1個なんだか",
+     "pred": "おー人さま1回なんだから",
      "errors": 2,
      "is_vertical": true,
      "size": 15
@@ -4069,7 +4069,7 @@
    "page_chars": 12,
    "page_errors": 2,
    "image": "000079.png",
-   "latency_ms": 130.39890001527965
+   "latency_ms": 180.04479998489842
   },
   {
    "gt_lines": 3,
@@ -4081,7 +4081,7 @@
    },
    "errors": {
     "h": 0,
-    "v": 24
+    "v": 21
    },
    "exact": 0,
    "size_chars": {
@@ -4090,7 +4090,7 @@
     "large": 0
    },
    "size_errors": {
-    "small": 24,
+    "small": 21,
     "medium": 0,
     "large": 0
    },
@@ -4106,8 +4106,8 @@
     },
     {
      "gt": "鎧化式派生ゼファルまといの数式!",
-     "pred": "追仁派生ーセファルまといのー",
-     "errors": 8,
+     "pred": "短化式派生「セフアルまといの数式",
+     "errors": 5,
      "is_vertical": true,
      "size": 12
     },
@@ -4120,9 +4120,9 @@
     }
    ],
    "page_chars": 32,
-   "page_errors": 14,
+   "page_errors": 11,
    "image": "000080.png",
-   "latency_ms": 152.93290000408888
+   "latency_ms": 294.97049999190494
   },
   {
    "gt_lines": 2,
@@ -4134,7 +4134,7 @@
    },
    "errors": {
     "h": 0,
-    "v": 6
+    "v": 5
    },
    "exact": 0,
    "size_chars": {
@@ -4145,15 +4145,15 @@
    "size_errors": {
     "small": 0,
     "medium": 0,
-    "large": 6
+    "large": 5
    },
    "orient_ok": 2,
    "fp_chars": 0,
    "lines": [
     {
      "gt": "ねえ、本当にそれでいいの?",
-     "pred": "何・・本当にきれでいいのん",
-     "errors": 5,
+     "pred": "ぬえ・本当にきれでいいのっ",
+     "errors": 4,
      "is_vertical": true,
      "size": 33
     },
@@ -4166,9 +4166,9 @@
     }
    ],
    "page_chars": 17,
-   "page_errors": 6,
+   "page_errors": 5,
    "image": "000081.png",
-   "latency_ms": 135.852099978365
+   "latency_ms": 164.1245000064373
   },
   {
    "gt_lines": 1,
@@ -4207,7 +4207,7 @@
    "page_chars": 8,
    "page_errors": 1,
    "image": "000082.png",
-   "latency_ms": 159.79850001167506
+   "latency_ms": 166.75889998441562
   },
   {
    "gt_lines": 1,
@@ -4219,7 +4219,7 @@
    },
    "errors": {
     "h": 0,
-    "v": 10
+    "v": 9
    },
    "exact": 0,
    "size_chars": {
@@ -4228,7 +4228,7 @@
     "large": 0
    },
    "size_errors": {
-    "small": 10,
+    "small": 9,
     "medium": 0,
     "large": 0
    },
@@ -4237,16 +4237,16 @@
    "lines": [
     {
      "gt": "最近肌が荒れてますわよ。",
-     "pred": "払近」刑が希説はむよ",
-     "errors": 10,
+     "pred": "払近」肌礼吊型~はすむよ",
+     "errors": 9,
      "is_vertical": true,
      "size": 10
     }
    ],
    "page_chars": 12,
-   "page_errors": 10,
+   "page_errors": 9,
    "image": "000083.png",
-   "latency_ms": 131.59110001288354
+   "latency_ms": 206.39860001392663
   },
   {
    "gt_lines": 4,
@@ -4306,7 +4306,7 @@
    "page_chars": 56,
    "page_errors": 1,
    "image": "000084.png",
-   "latency_ms": 210.65459999954328
+   "latency_ms": 223.59860001597553
   },
   {
    "gt_lines": 1,
@@ -4345,7 +4345,7 @@
    "page_chars": 6,
    "page_errors": 0,
    "image": "000085.png",
-   "latency_ms": 128.65040003089234
+   "latency_ms": 142.03819999238476
   },
   {
    "gt_lines": 4,
@@ -4357,7 +4357,7 @@
    },
    "errors": {
     "h": 0,
-    "v": 25
+    "v": 26
    },
    "exact": 0,
    "size_chars": {
@@ -4366,7 +4366,7 @@
     "large": 0
    },
    "size_errors": {
-    "small": 25,
+    "small": 26,
     "medium": 0,
     "large": 0
    },
@@ -4375,7 +4375,7 @@
    "lines": [
     {
      "gt": "何度か失敗しちゃったけど",
-     "pred": "何にが集集にしっくったけ",
+     "pred": "何「集にしっくったい",
      "errors": 8,
      "is_vertical": true,
      "size": 10
@@ -4389,8 +4389,8 @@
     },
     {
      "gt": "この先は危険だ。準備はできているか?",
-     "pred": "二完はたにた。�にはできでいうか",
-     "errors": 11,
+     "pred": "っ完はたにた。集にはで自っいれか",
+     "errors": 12,
      "is_vertical": true,
      "size": 10
     },
@@ -4403,9 +4403,9 @@
     }
    ],
    "page_chars": 40,
-   "page_errors": 25,
+   "page_errors": 26,
    "image": "000086.png",
-   "latency_ms": 167.72030002903193
+   "latency_ms": 187.42679996648803
   },
   {
    "gt_lines": 3,
@@ -4458,7 +4458,7 @@
    "page_chars": 29,
    "page_errors": 3,
    "image": "000087.png",
-   "latency_ms": 150.00729996245354
+   "latency_ms": 197.94799998635426
   },
   {
    "gt_lines": 1,
@@ -4497,7 +4497,7 @@
    "page_chars": 11,
    "page_errors": 0,
    "image": "000088.png",
-   "latency_ms": 107.7672999817878
+   "latency_ms": 154.54000001773238
   },
   {
    "gt_lines": 4,
@@ -4557,7 +4557,7 @@
    "page_chars": 40,
    "page_errors": 1,
    "image": "000089.png",
-   "latency_ms": 162.61619998840615
+   "latency_ms": 210.39840002777055
   },
   {
    "gt_lines": 3,
@@ -4610,7 +4610,7 @@
    "page_chars": 20,
    "page_errors": 0,
    "image": "000090.png",
-   "latency_ms": 147.6191999972798
+   "latency_ms": 200.29429998248816
   },
   {
    "gt_lines": 2,
@@ -4656,7 +4656,7 @@
    "page_chars": 19,
    "page_errors": 0,
    "image": "000091.png",
-   "latency_ms": 122.35789996339008
+   "latency_ms": 184.81130001600832
   },
   {
    "gt_lines": 1,
@@ -4695,7 +4695,7 @@
    "page_chars": 13,
    "page_errors": 0,
    "image": "000092.png",
-   "latency_ms": 119.94150001555681
+   "latency_ms": 145.084899966605
   },
   {
    "gt_lines": 2,
@@ -4707,7 +4707,7 @@
    },
    "errors": {
     "h": 0,
-    "v": 7
+    "v": 4
    },
    "exact": 0,
    "size_chars": {
@@ -4716,7 +4716,7 @@
     "large": 0
    },
    "size_errors": {
-    "small": 7,
+    "small": 4,
     "medium": 0,
     "large": 0
    },
@@ -4725,8 +4725,8 @@
    "lines": [
     {
      "gt": "ハアしょうがねえなあ。",
-     "pred": "八ア、しュうかわえなあ",
-     "errors": 6,
+     "pred": "八ア、しょうがねえなあ",
+     "errors": 3,
      "is_vertical": true,
      "size": 13
     },
@@ -4739,9 +4739,9 @@
     }
    ],
    "page_chars": 17,
-   "page_errors": 7,
+   "page_errors": 4,
    "image": "000093.png",
-   "latency_ms": 119.00300002889708
+   "latency_ms": 154.89260002505034
   },
   {
    "gt_lines": 2,
@@ -4787,7 +4787,7 @@
    "page_chars": 9,
    "page_errors": 0,
    "image": "000094.png",
-   "latency_ms": 127.51570000546053
+   "latency_ms": 165.26380000868812
   },
   {
    "gt_lines": 4,
@@ -4799,7 +4799,7 @@
    },
    "errors": {
     "h": 0,
-    "v": 6
+    "v": 4
    },
    "exact": 1,
    "size_chars": {
@@ -4808,7 +4808,7 @@
     "large": 0
    },
    "size_errors": {
-    "small": 6,
+    "small": 4,
     "medium": 0,
     "large": 0
    },
@@ -4831,8 +4831,8 @@
     },
     {
      "gt": "大丈夫さフシなら!!",
-     "pred": "大丈夫・フシならーー",
-     "errors": 3,
+     "pred": "大丈夫さ・フシなら!!",
+     "errors": 1,
      "is_vertical": true,
      "size": 13
     },
@@ -4845,9 +4845,9 @@
     }
    ],
    "page_chars": 28,
-   "page_errors": 6,
+   "page_errors": 4,
    "image": "000095.png",
-   "latency_ms": 147.5149000179954
+   "latency_ms": 172.66989999916404
   },
   {
    "gt_lines": 2,
@@ -4893,7 +4893,7 @@
    "page_chars": 18,
    "page_errors": 1,
    "image": "000096.png",
-   "latency_ms": 154.81279999949038
+   "latency_ms": 137.72649999009445
   },
   {
    "gt_lines": 3,
@@ -4946,7 +4946,7 @@
    "page_chars": 30,
    "page_errors": 1,
    "image": "000097.png",
-   "latency_ms": 164.27629999816418
+   "latency_ms": 157.78980002505705
   },
   {
    "gt_lines": 4,
@@ -5006,7 +5006,7 @@
    "page_chars": 32,
    "page_errors": 0,
    "image": "000098.png",
-   "latency_ms": 159.0979999746196
+   "latency_ms": 198.5458999988623
   },
   {
    "gt_lines": 4,
@@ -5018,7 +5018,7 @@
    },
    "errors": {
     "h": 0,
-    "v": 24
+    "v": 20
    },
    "exact": 0,
    "size_chars": {
@@ -5027,7 +5027,7 @@
     "large": 0
    },
    "size_errors": {
-    "small": 24,
+    "small": 20,
     "medium": 0,
     "large": 0
    },
@@ -5036,22 +5036,22 @@
    "lines": [
     {
      "gt": "さらにあいつのことだから",
-     "pred": "に!てらのとだか",
-     "errors": 7,
+     "pred": "すらに!ないらの台とだかい",
+     "errors": 6,
      "is_vertical": true,
      "size": 12
     },
     {
      "gt": "カゼひいたんじゃない?",
-     "pred": "っひたでいゃくっひち",
-     "errors": 9,
+     "pred": "かこひいたんでゃちいゃ",
+     "errors": 5,
      "is_vertical": true,
      "size": 12
     },
     {
      "gt": "うまくいってるみたいだね",
-     "pred": "ういくらって�たいだ�",
-     "errors": 5,
+     "pred": "ういくらって〇なた、だ�",
+     "errors": 6,
      "is_vertical": true,
      "size": 12
     },
@@ -5064,9 +5064,9 @@
     }
    ],
    "page_chars": 42,
-   "page_errors": 24,
+   "page_errors": 20,
    "image": "000099.png",
-   "latency_ms": 129.7238999977708
+   "latency_ms": 160.60880001168698
   },
   {
    "gt_lines": 2,
@@ -5112,7 +5112,7 @@
    "page_chars": 25,
    "page_errors": 1,
    "image": "000100.png",
-   "latency_ms": 118.59709996497259
+   "latency_ms": 143.6855000210926
   },
   {
    "gt_lines": 2,
@@ -5158,7 +5158,7 @@
    "page_chars": 29,
    "page_errors": 0,
    "image": "000101.png",
-   "latency_ms": 143.11710000038147
+   "latency_ms": 174.96079998090863
   },
   {
    "gt_lines": 1,
@@ -5197,7 +5197,7 @@
    "page_chars": 9,
    "page_errors": 0,
    "image": "000102.png",
-   "latency_ms": 118.4167000465095
+   "latency_ms": 126.61160004790872
   },
   {
    "gt_lines": 1,
@@ -5236,7 +5236,7 @@
    "page_chars": 8,
    "page_errors": 2,
    "image": "000103.png",
-   "latency_ms": 128.61259997589514
+   "latency_ms": 128.09919996652752
   },
   {
    "gt_lines": 3,
@@ -5289,7 +5289,7 @@
    "page_chars": 26,
    "page_errors": 0,
    "image": "000104.png",
-   "latency_ms": 151.99629997368902
+   "latency_ms": 162.66759997233748
   },
   {
    "gt_lines": 2,
@@ -5335,7 +5335,7 @@
    "page_chars": 35,
    "page_errors": 0,
    "image": "000105.png",
-   "latency_ms": 120.36259996239096
+   "latency_ms": 171.3719999534078
   },
   {
    "gt_lines": 1,
@@ -5374,7 +5374,7 @@
    "page_chars": 14,
    "page_errors": 1,
    "image": "000106.png",
-   "latency_ms": 112.42700001457706
+   "latency_ms": 132.3221999919042
   },
   {
    "gt_lines": 4,
@@ -5434,7 +5434,7 @@
    "page_chars": 34,
    "page_errors": 3,
    "image": "000107.png",
-   "latency_ms": 183.38390003191307
+   "latency_ms": 167.7471000002697
   },
   {
    "gt_lines": 2,
@@ -5480,7 +5480,7 @@
    "page_chars": 23,
    "page_errors": 1,
    "image": "000108.png",
-   "latency_ms": 128.6160000017844
+   "latency_ms": 170.71269999723881
   },
   {
    "gt_lines": 2,
@@ -5526,7 +5526,7 @@
    "page_chars": 16,
    "page_errors": 2,
    "image": "000109.png",
-   "latency_ms": 139.43570002447814
+   "latency_ms": 158.19440002087504
   },
   {
    "gt_lines": 3,
@@ -5579,7 +5579,7 @@
    "page_chars": 26,
    "page_errors": 1,
    "image": "000110.png",
-   "latency_ms": 153.39350001886487
+   "latency_ms": 175.43150001438335
   },
   {
    "gt_lines": 2,
@@ -5625,7 +5625,7 @@
    "page_chars": 24,
    "page_errors": 1,
    "image": "000111.png",
-   "latency_ms": 129.821999988053
+   "latency_ms": 128.0274000018835
   },
   {
    "gt_lines": 1,
@@ -5664,7 +5664,7 @@
    "page_chars": 12,
    "page_errors": 2,
    "image": "000112.png",
-   "latency_ms": 106.52309999568388
+   "latency_ms": 143.71410000603646
   },
   {
    "gt_lines": 4,
@@ -5724,7 +5724,7 @@
    "page_chars": 40,
    "page_errors": 0,
    "image": "000113.png",
-   "latency_ms": 147.71160000236705
+   "latency_ms": 212.88010000716895
   },
   {
    "gt_lines": 3,
@@ -5777,7 +5777,7 @@
    "page_chars": 23,
    "page_errors": 1,
    "image": "000114.png",
-   "latency_ms": 162.97530004521832
+   "latency_ms": 165.26570002315566
   },
   {
    "gt_lines": 1,
@@ -5816,7 +5816,7 @@
    "page_chars": 2,
    "page_errors": 2,
    "image": "000115.png",
-   "latency_ms": 95.23520001675934
+   "latency_ms": 115.89849996380508
   },
   {
    "gt_lines": 3,
@@ -5869,7 +5869,7 @@
    "page_chars": 20,
    "page_errors": 19,
    "image": "000116.png",
-   "latency_ms": 110.76760001014918
+   "latency_ms": 142.6045999978669
   },
   {
    "gt_lines": 2,
@@ -5881,7 +5881,7 @@
    },
    "errors": {
     "h": 0,
-    "v": 7
+    "v": 5
    },
    "exact": 0,
    "size_chars": {
@@ -5892,30 +5892,30 @@
    "size_errors": {
     "small": 0,
     "medium": 0,
-    "large": 7
+    "large": 5
    },
    "orient_ok": 2,
    "fp_chars": 0,
    "lines": [
     {
      "gt": "モンキ寒村アメリカ合衆国",
-     "pred": "モンキロアメリカ合黒",
-     "errors": 4,
+     "pred": "モンキ基ロアメリカ合国",
+     "errors": 3,
      "is_vertical": true,
      "size": 36
     },
     {
      "gt": "あたし会ったことがあるの",
-     "pred": "あたし、会ったこヒがある",
-     "errors": 3,
+     "pred": "あたし、会ったこ」があるの",
+     "errors": 2,
      "is_vertical": true,
      "size": 36
     }
    ],
    "page_chars": 24,
-   "page_errors": 7,
+   "page_errors": 5,
    "image": "000117.png",
-   "latency_ms": 103.4982000128366
+   "latency_ms": 165.7384000136517
   },
   {
    "gt_lines": 4,
@@ -5927,7 +5927,7 @@
    },
    "errors": {
     "h": 0,
-    "v": 4
+    "v": 3
    },
    "exact": 2,
    "size_chars": {
@@ -5937,7 +5937,7 @@
    },
    "size_errors": {
     "small": 0,
-    "medium": 4,
+    "medium": 3,
     "large": 0
    },
    "orient_ok": 4,
@@ -5966,16 +5966,16 @@
     },
     {
      "gt": "ボランティアとやらに",
-     "pred": "ボランディアどやらに",
-     "errors": 2,
+     "pred": "ボランティアどやらに",
+     "errors": 1,
      "is_vertical": true,
      "size": 16
     }
    ],
    "page_chars": 35,
-   "page_errors": 4,
+   "page_errors": 3,
    "image": "000118.png",
-   "latency_ms": 131.13570003770292
+   "latency_ms": 161.5138000342995
   },
   {
    "gt_lines": 3,
@@ -6028,7 +6028,7 @@
    "page_chars": 30,
    "page_errors": 22,
    "image": "000119.png",
-   "latency_ms": 118.30909998388961
+   "latency_ms": 151.365400000941
   },
   {
    "gt_lines": 1,
@@ -6067,7 +6067,7 @@
    "page_chars": 7,
    "page_errors": 0,
    "image": "000120.png",
-   "latency_ms": 108.49089996190742
+   "latency_ms": 146.78060001460835
   },
   {
    "gt_lines": 1,
@@ -6106,7 +6106,7 @@
    "page_chars": 2,
    "page_errors": 2,
    "image": "000121.png",
-   "latency_ms": 105.03909998806193
+   "latency_ms": 118.77290002303198
   },
   {
    "gt_lines": 1,
@@ -6145,7 +6145,7 @@
    "page_chars": 8,
    "page_errors": 2,
    "image": "000122.png",
-   "latency_ms": 104.31530000641942
+   "latency_ms": 109.23000000184402
   },
   {
    "gt_lines": 4,
@@ -6205,7 +6205,7 @@
    "page_chars": 51,
    "page_errors": 8,
    "image": "000123.png",
-   "latency_ms": 176.68119998415932
+   "latency_ms": 204.1050000116229
   },
   {
    "gt_lines": 2,
@@ -6251,7 +6251,7 @@
    "page_chars": 27,
    "page_errors": 0,
    "image": "000124.png",
-   "latency_ms": 141.48590003605932
+   "latency_ms": 138.59069999307394
   },
   {
    "gt_lines": 1,
@@ -6290,7 +6290,7 @@
    "page_chars": 8,
    "page_errors": 0,
    "image": "000125.png",
-   "latency_ms": 112.86009999457747
+   "latency_ms": 135.45539998449385
   },
   {
    "gt_lines": 4,
@@ -6302,9 +6302,9 @@
    },
    "errors": {
     "h": 0,
-    "v": 12
+    "v": 3
    },
-   "exact": 0,
+   "exact": 1,
    "size_chars": {
     "small": 0,
     "medium": 68,
@@ -6312,7 +6312,7 @@
    },
    "size_errors": {
     "small": 0,
-    "medium": 12,
+    "medium": 3,
     "large": 0
    },
    "orient_ok": 4,
@@ -6320,37 +6320,37 @@
    "lines": [
     {
      "gt": "戦いは果てしなく続くように思えた",
-     "pred": "戦いは果てしなく続くようにえた",
+     "pred": "戦いは、果てしなく続くように思えた",
      "errors": 1,
      "is_vertical": true,
      "size": 22
     },
     {
      "gt": "おいしいですうちではよく絞めて食べてしました",
-     "pred": "いしいです、うっではよく彼めて食べてしました",
-     "errors": 4,
+     "pred": "おいしいです、うちではよく絞めて食べてしました",
+     "errors": 1,
      "is_vertical": true,
      "size": 22
     },
     {
      "gt": "私たちは必ず生きて帰る。約束だ。",
-     "pred": "たちは必ず生きて帰るのだ。",
-     "errors": 4,
+     "pred": "私たちは必ず生きて帰る。約束だ。",
+     "errors": 0,
      "is_vertical": true,
      "size": 22
     },
     {
      "gt": "近くに他のトレントはおらん。",
-     "pred": "くにー他のトレントはおらん",
-     "errors": 3,
+     "pred": "近くに、他のトレントはおらん。",
+     "errors": 1,
      "is_vertical": true,
      "size": 22
     }
    ],
    "page_chars": 68,
-   "page_errors": 12,
+   "page_errors": 3,
    "image": "000126.png",
-   "latency_ms": 181.56420002924278
+   "latency_ms": 218.0118000251241
   },
   {
    "gt_lines": 4,
@@ -6410,7 +6410,7 @@
    "page_chars": 31,
    "page_errors": 0,
    "image": "000127.png",
-   "latency_ms": 165.73290002997965
+   "latency_ms": 197.09970004623756
   },
   {
    "gt_lines": 2,
@@ -6456,7 +6456,7 @@
    "page_chars": 12,
    "page_errors": 0,
    "image": "000128.png",
-   "latency_ms": 143.5417999746278
+   "latency_ms": 138.5098000173457
   },
   {
    "gt_lines": 4,
@@ -6516,7 +6516,7 @@
    "page_chars": 41,
    "page_errors": 1,
    "image": "000129.png",
-   "latency_ms": 162.23439999157563
+   "latency_ms": 179.69520000042394
   },
   {
    "gt_lines": 2,
@@ -6562,7 +6562,7 @@
    "page_chars": 15,
    "page_errors": 0,
    "image": "000130.png",
-   "latency_ms": 138.79019999876618
+   "latency_ms": 164.46239996002987
   },
   {
    "gt_lines": 3,
@@ -6615,7 +6615,7 @@
    "page_chars": 30,
    "page_errors": 2,
    "image": "000131.png",
-   "latency_ms": 143.19760003127158
+   "latency_ms": 185.0677000475116
   },
   {
    "gt_lines": 1,
@@ -6654,7 +6654,7 @@
    "page_chars": 5,
    "page_errors": 0,
    "image": "000132.png",
-   "latency_ms": 116.44539999542758
+   "latency_ms": 127.39799998234957
   },
   {
    "gt_lines": 2,
@@ -6666,9 +6666,9 @@
    },
    "errors": {
     "h": 0,
-    "v": 3
+    "v": 1
    },
-   "exact": 0,
+   "exact": 1,
    "size_chars": {
     "small": 0,
     "medium": 0,
@@ -6677,30 +6677,30 @@
    "size_errors": {
     "small": 0,
     "medium": 0,
-    "large": 3
+    "large": 1
    },
    "orient_ok": 2,
    "fp_chars": 0,
    "lines": [
     {
      "gt": "施設じと消失してしまった",
-     "pred": "認じと消失してしまった",
-     "errors": 2,
+     "pred": "施認じと消失してしまった",
+     "errors": 1,
      "is_vertical": true,
      "size": 28
     },
     {
      "gt": "まさか、あなたが犯人だったなんて。",
-     "pred": "まさか、あなたが犯人だったなんてっ",
-     "errors": 1,
+     "pred": "まさか、あなたが犯人だったなんて。",
+     "errors": 0,
      "is_vertical": true,
      "size": 28
     }
    ],
    "page_chars": 29,
-   "page_errors": 3,
+   "page_errors": 1,
    "image": "000133.png",
-   "latency_ms": 127.45969998650253
+   "latency_ms": 156.6525000380352
   },
   {
    "gt_lines": 1,
@@ -6739,7 +6739,7 @@
    "page_chars": 14,
    "page_errors": 14,
    "image": "000134.png",
-   "latency_ms": 92.54149999469519
+   "latency_ms": 104.53790001338348
   },
   {
    "gt_lines": 2,
@@ -6751,7 +6751,7 @@
    },
    "errors": {
     "h": 0,
-    "v": 7
+    "v": 4
    },
    "exact": 0,
    "size_chars": {
@@ -6762,15 +6762,15 @@
    "size_errors": {
     "small": 0,
     "medium": 0,
-    "large": 7
+    "large": 4
    },
    "orient_ok": 2,
    "fp_chars": 0,
    "lines": [
     {
      "gt": "この先は危険だ。準備はできているか?",
-     "pred": "この先は危医だ。�信はできてるか",
-     "errors": 5,
+     "pred": "この先は危医だ。準信はできているか?",
+     "errors": 2,
      "is_vertical": true,
      "size": 28
     },
@@ -6783,9 +6783,9 @@
     }
    ],
    "page_chars": 23,
-   "page_errors": 7,
+   "page_errors": 4,
    "image": "000135.png",
-   "latency_ms": 139.69119999092072
+   "latency_ms": 138.86760000605136
   },
   {
    "gt_lines": 3,
@@ -6838,7 +6838,7 @@
    "page_chars": 28,
    "page_errors": 1,
    "image": "000136.png",
-   "latency_ms": 166.54760000528768
+   "latency_ms": 158.99659995920956
   },
   {
    "gt_lines": 1,
@@ -6877,7 +6877,7 @@
    "page_chars": 2,
    "page_errors": 2,
    "image": "000137.png",
-   "latency_ms": 81.00920001743361
+   "latency_ms": 114.18759997468442
   },
   {
    "gt_lines": 3,
@@ -6930,7 +6930,7 @@
    "page_chars": 21,
    "page_errors": 4,
    "image": "000138.png",
-   "latency_ms": 117.49470001086593
+   "latency_ms": 149.24290002090856
   },
   {
    "gt_lines": 4,
@@ -6990,7 +6990,7 @@
    "page_chars": 49,
    "page_errors": 22,
    "image": "000139.png",
-   "latency_ms": 160.02349997870624
+   "latency_ms": 176.25889996998012
   },
   {
    "gt_lines": 1,
@@ -7029,7 +7029,7 @@
    "page_chars": 4,
    "page_errors": 2,
    "image": "000140.png",
-   "latency_ms": 103.09279995271936
+   "latency_ms": 113.40229999041185
   },
   {
    "gt_lines": 2,
@@ -7075,7 +7075,7 @@
    "page_chars": 13,
    "page_errors": 3,
    "image": "000141.png",
-   "latency_ms": 136.85950002400205
+   "latency_ms": 163.18949998822063
   },
   {
    "gt_lines": 2,
@@ -7121,7 +7121,7 @@
    "page_chars": 19,
    "page_errors": 2,
    "image": "000142.png",
-   "latency_ms": 133.86820000596344
+   "latency_ms": 172.0111999893561
   },
   {
    "gt_lines": 3,
@@ -7174,7 +7174,7 @@
    "page_chars": 27,
    "page_errors": 1,
    "image": "000143.png",
-   "latency_ms": 161.2741999560967
+   "latency_ms": 184.4462999724783
   },
   {
    "gt_lines": 4,
@@ -7234,7 +7234,7 @@
    "page_chars": 33,
    "page_errors": 6,
    "image": "000144.png",
-   "latency_ms": 169.29370001889765
+   "latency_ms": 205.02779999515042
   },
   {
    "gt_lines": 1,
@@ -7273,7 +7273,7 @@
    "page_chars": 10,
    "page_errors": 0,
    "image": "000145.png",
-   "latency_ms": 117.65129998093471
+   "latency_ms": 136.8658000137657
   },
   {
    "gt_lines": 3,
@@ -7326,7 +7326,7 @@
    "page_chars": 43,
    "page_errors": 2,
    "image": "000146.png",
-   "latency_ms": 153.6744000040926
+   "latency_ms": 188.83790000109002
   },
   {
    "gt_lines": 2,
@@ -7372,7 +7372,7 @@
    "page_chars": 33,
    "page_errors": 4,
    "image": "000147.png",
-   "latency_ms": 133.88999999733642
+   "latency_ms": 218.25930004706606
   },
   {
    "gt_lines": 3,
@@ -7416,7 +7416,7 @@
     },
     {
      "gt": "本当だ。確かに反応があるわ。",
-     "pred": "当だ。�確かに!反心があるわ。",
+     "pred": "本当だ。...確かに、反応があるわ。",
      "errors": 4,
      "is_vertical": true,
      "size": 16
@@ -7425,7 +7425,7 @@
    "page_chars": 28,
    "page_errors": 8,
    "image": "000148.png",
-   "latency_ms": 132.79420003527775
+   "latency_ms": 160.2265000110492
   },
   {
    "gt_lines": 4,
@@ -7437,7 +7437,7 @@
    },
    "errors": {
     "h": 0,
-    "v": 5
+    "v": 2
    },
    "exact": 2,
    "size_chars": {
@@ -7447,7 +7447,7 @@
    },
    "size_errors": {
     "small": 0,
-    "medium": 5,
+    "medium": 2,
     "large": 0
    },
    "orient_ok": 4,
@@ -7455,8 +7455,8 @@
    "lines": [
     {
      "gt": "本当は一緒にいてやりたいが",
-     "pred": "本は一緒にいてやっいが。",
-     "errors": 4,
+     "pred": "本当は一結にいてやりたいが",
+     "errors": 1,
      "is_vertical": true,
      "size": 20
     },
@@ -7483,9 +7483,9 @@
     }
    ],
    "page_chars": 32,
-   "page_errors": 5,
+   "page_errors": 2,
    "image": "000149.png",
-   "latency_ms": 136.63900003302842
+   "latency_ms": 195.00430003972724
   },
   {
    "gt_lines": 3,
@@ -7538,7 +7538,7 @@
    "page_chars": 29,
    "page_errors": 4,
    "image": "000150.png",
-   "latency_ms": 202.26540003204718
+   "latency_ms": 180.9584999573417
   },
   {
    "gt_lines": 2,
@@ -7584,7 +7584,7 @@
    "page_chars": 26,
    "page_errors": 0,
    "image": "000151.png",
-   "latency_ms": 129.06760000623763
+   "latency_ms": 168.66229998413473
   },
   {
    "gt_lines": 1,
@@ -7623,7 +7623,7 @@
    "page_chars": 8,
    "page_errors": 6,
    "image": "000152.png",
-   "latency_ms": 110.76609999872744
+   "latency_ms": 134.34280001092702
   },
   {
    "gt_lines": 4,
@@ -7683,7 +7683,7 @@
    "page_chars": 44,
    "page_errors": 2,
    "image": "000153.png",
-   "latency_ms": 158.16940000513569
+   "latency_ms": 201.95419999072328
   },
   {
    "gt_lines": 1,
@@ -7722,7 +7722,7 @@
    "page_chars": 9,
    "page_errors": 0,
    "image": "000154.png",
-   "latency_ms": 122.03320005210117
+   "latency_ms": 146.59139997093007
   },
   {
    "gt_lines": 1,
@@ -7761,7 +7761,7 @@
    "page_chars": 18,
    "page_errors": 0,
    "image": "000155.png",
-   "latency_ms": 117.42729996331036
+   "latency_ms": 141.30949997343123
   },
   {
    "gt_lines": 4,
@@ -7821,7 +7821,7 @@
    "page_chars": 28,
    "page_errors": 4,
    "image": "000156.png",
-   "latency_ms": 156.1204000026919
+   "latency_ms": 205.54970001103356
   },
   {
    "gt_lines": 4,
@@ -7881,7 +7881,7 @@
    "page_chars": 34,
    "page_errors": 3,
    "image": "000157.png",
-   "latency_ms": 152.2211999981664
+   "latency_ms": 204.68530000653118
   },
   {
    "gt_lines": 4,
@@ -7941,7 +7941,7 @@
    "page_chars": 32,
    "page_errors": 1,
    "image": "000158.png",
-   "latency_ms": 157.26939996238798
+   "latency_ms": 216.3602999644354
   },
   {
    "gt_lines": 3,
@@ -7994,7 +7994,7 @@
    "page_chars": 19,
    "page_errors": 1,
    "image": "000159.png",
-   "latency_ms": 145.47470002435148
+   "latency_ms": 188.42829996719956
   },
   {
    "gt_lines": 2,
@@ -8006,7 +8006,7 @@
    },
    "errors": {
     "h": 0,
-    "v": 4
+    "v": 1
    },
    "exact": 1,
    "size_chars": {
@@ -8016,7 +8016,7 @@
    },
    "size_errors": {
     "small": 0,
-    "medium": 4,
+    "medium": 1,
     "large": 0
    },
    "orient_ok": 2,
@@ -8031,16 +8031,16 @@
     },
     {
      "gt": "バイオテクノロジ高周波被災",
-     "pred": "バイオテクノロジ周彼党",
-     "errors": 4,
+     "pred": "バイオテクノロジ高周波彼災",
+     "errors": 1,
      "is_vertical": true,
      "size": 16
     }
    ],
    "page_chars": 20,
-   "page_errors": 4,
+   "page_errors": 1,
    "image": "000160.png",
-   "latency_ms": 112.18110000481829
+   "latency_ms": 152.0864999620244
   },
   {
    "gt_lines": 3,
@@ -8066,7 +8066,7 @@
     "large": 20
    },
    "orient_ok": 2,
-   "fp_chars": 20,
+   "fp_chars": 21,
    "lines": [
     {
      "gt": "もういいから立ってくれ",
@@ -8091,9 +8091,9 @@
     }
    ],
    "page_chars": 37,
-   "page_errors": 11,
+   "page_errors": 10,
    "image": "000161.png",
-   "latency_ms": 136.72239996958524
+   "latency_ms": 178.21680003544316
   },
   {
    "gt_lines": 1,
@@ -8105,7 +8105,7 @@
    },
    "errors": {
     "h": 0,
-    "v": 4
+    "v": 2
    },
    "exact": 0,
    "size_chars": {
@@ -8115,7 +8115,7 @@
    },
    "size_errors": {
     "small": 0,
-    "medium": 4,
+    "medium": 2,
     "large": 0
    },
    "orient_ok": 1,
@@ -8123,16 +8123,16 @@
    "lines": [
     {
      "gt": "んまあちょっとは関係あるけど",
-     "pred": "まあちょっとは目係るけ",
-     "errors": 4,
+     "pred": "まあちょっとは目係あるけど",
+     "errors": 2,
      "is_vertical": true,
      "size": 17
     }
    ],
    "page_chars": 14,
-   "page_errors": 4,
+   "page_errors": 2,
    "image": "000162.png",
-   "latency_ms": 89.58210004493594
+   "latency_ms": 140.29010001104325
   },
   {
    "gt_lines": 3,
@@ -8185,7 +8185,7 @@
    "page_chars": 42,
    "page_errors": 0,
    "image": "000163.png",
-   "latency_ms": 144.962000020314
+   "latency_ms": 195.41549996938556
   },
   {
    "gt_lines": 1,
@@ -8224,7 +8224,7 @@
    "page_chars": 15,
    "page_errors": 2,
    "image": "000164.png",
-   "latency_ms": 134.53879998996854
+   "latency_ms": 135.6841999804601
   },
   {
    "gt_lines": 2,
@@ -8270,7 +8270,7 @@
    "page_chars": 27,
    "page_errors": 1,
    "image": "000165.png",
-   "latency_ms": 138.16050003515556
+   "latency_ms": 132.44199997279793
   },
   {
    "gt_lines": 4,
@@ -8282,7 +8282,7 @@
    },
    "errors": {
     "h": 0,
-    "v": 17
+    "v": 7
    },
    "exact": 2,
    "size_chars": {
@@ -8293,7 +8293,7 @@
    "size_errors": {
     "small": 0,
     "medium": 0,
-    "large": 17
+    "large": 7
    },
    "orient_ok": 4,
    "fp_chars": 0,
@@ -8314,23 +8314,23 @@
     },
     {
      "gt": "いや違う下の階にいる誰かが",
-     "pred": "コャー遺ラー下ィ間にい",
-     "errors": 12,
+     "pred": "いャー追う「下の間にいる誰かが",
+     "errors": 5,
      "is_vertical": true,
      "size": 24
     },
     {
      "gt": "地震を起こす力なんてないのよ!",
-     "pred": "声を起こす力なんて�なのよ",
-     "errors": 5,
+     "pred": "地声を起こす力なんて、ないのよ!",
+     "errors": 2,
      "is_vertical": true,
      "size": 24
     }
    ],
    "page_chars": 41,
-   "page_errors": 17,
+   "page_errors": 7,
    "image": "000166.png",
-   "latency_ms": 131.05289998929948
+   "latency_ms": 184.83650003327057
   },
   {
    "gt_lines": 1,
@@ -8369,7 +8369,7 @@
    "page_chars": 6,
    "page_errors": 0,
    "image": "000167.png",
-   "latency_ms": 116.77340004825965
+   "latency_ms": 129.4279999565333
   },
   {
    "gt_lines": 4,
@@ -8429,7 +8429,7 @@
    "page_chars": 30,
    "page_errors": 2,
    "image": "000168.png",
-   "latency_ms": 160.7629000209272
+   "latency_ms": 185.84109999937937
   },
   {
    "gt_lines": 4,
@@ -8459,8 +8459,8 @@
    "lines": [
     {
      "gt": "いやそこは伸びないから!",
-     "pred": "いやそこよ時けないかう",
-     "errors": 5,
+     "pred": "いやそこは時ゆないかう!",
+     "errors": 3,
      "is_vertical": true,
      "size": 14
     },
@@ -8480,8 +8480,8 @@
     },
     {
      "gt": "だってそうでしょう?",
-     "pred": "だって、そうでしいう?",
-     "errors": 2,
+     "pred": "だって、そうてしいう",
+     "errors": 4,
      "is_vertical": true,
      "size": 14
     }
@@ -8489,7 +8489,7 @@
    "page_chars": 46,
    "page_errors": 43,
    "image": "000169.png",
-   "latency_ms": 110.09450000710785
+   "latency_ms": 131.21260004118085
   },
   {
    "gt_lines": 3,
@@ -8542,7 +8542,7 @@
    "page_chars": 38,
    "page_errors": 3,
    "image": "000170.png",
-   "latency_ms": 148.42520002275705
+   "latency_ms": 174.24550000578165
   },
   {
    "gt_lines": 1,
@@ -8581,7 +8581,7 @@
    "page_chars": 11,
    "page_errors": 3,
    "image": "000171.png",
-   "latency_ms": 107.71950002526864
+   "latency_ms": 143.3977999840863
   },
   {
    "gt_lines": 2,
@@ -8627,7 +8627,7 @@
    "page_chars": 29,
    "page_errors": 1,
    "image": "000172.png",
-   "latency_ms": 129.69470000825822
+   "latency_ms": 152.43140002712607
   },
   {
    "gt_lines": 1,
@@ -8666,7 +8666,7 @@
    "page_chars": 13,
    "page_errors": 0,
    "image": "000173.png",
-   "latency_ms": 109.770999988541
+   "latency_ms": 119.21129998518154
   },
   {
    "gt_lines": 1,
@@ -8705,7 +8705,7 @@
    "page_chars": 8,
    "page_errors": 0,
    "image": "000174.png",
-   "latency_ms": 110.07910000625998
+   "latency_ms": 123.29139997018501
   },
   {
    "gt_lines": 2,
@@ -8751,7 +8751,7 @@
    "page_chars": 17,
    "page_errors": 16,
    "image": "000175.png",
-   "latency_ms": 111.77830002270639
+   "latency_ms": 131.97119999676943
   },
   {
    "gt_lines": 4,
@@ -8811,7 +8811,7 @@
    "page_chars": 39,
    "page_errors": 39,
    "image": "000176.png",
-   "latency_ms": 90.98209999501705
+   "latency_ms": 105.44349998235703
   },
   {
    "gt_lines": 4,
@@ -8871,7 +8871,7 @@
    "page_chars": 58,
    "page_errors": 0,
    "image": "000177.png",
-   "latency_ms": 169.01239997241646
+   "latency_ms": 193.7000000034459
   },
   {
    "gt_lines": 4,
@@ -8931,7 +8931,7 @@
    "page_chars": 51,
    "page_errors": 1,
    "image": "000178.png",
-   "latency_ms": 171.45100003108382
+   "latency_ms": 180.75170001247898
   },
   {
    "gt_lines": 1,
@@ -8970,7 +8970,7 @@
    "page_chars": 7,
    "page_errors": 0,
    "image": "000179.png",
-   "latency_ms": 109.39440003130585
+   "latency_ms": 132.74089997867122
   },
   {
    "gt_lines": 4,
@@ -8982,7 +8982,7 @@
    },
    "errors": {
     "h": 0,
-    "v": 28
+    "v": 27
    },
    "exact": 0,
    "size_chars": {
@@ -8991,7 +8991,7 @@
     "large": 0
    },
    "size_errors": {
-    "small": 28,
+    "small": 27,
     "medium": 0,
     "large": 0
    },
@@ -9000,37 +9000,37 @@
    "lines": [
     {
      "gt": "宝冠淑やか熱射病駅舎",
-     "pred": "宝西刺符が、熱職刺刑",
+     "pred": "宝恋刺やが、「熱職刺、現",
      "errors": 9,
      "is_vertical": true,
      "size": 12
     },
     {
      "gt": "でもいいの?おごってもらって",
-     "pred": "でもいぶののーうてしあっう",
+     "pred": "でものぶののおーのてれうっで",
      "errors": 8,
      "is_vertical": true,
      "size": 12
     },
     {
      "gt": "扉には鍵がかかっている。",
-     "pred": "日は越好ががている",
+     "pred": "耳日は理売ががってい",
      "errors": 8,
      "is_vertical": true,
      "size": 12
     },
     {
      "gt": "誰が茶州の長であるかを",
-     "pred": "誰が幕刑の長であるを",
-     "errors": 3,
+     "pred": "誰が幕刑の長であるかを",
+     "errors": 2,
      "is_vertical": true,
      "size": 12
     }
    ],
    "page_chars": 47,
-   "page_errors": 28,
+   "page_errors": 27,
    "image": "000180.png",
-   "latency_ms": 148.0325000011362
+   "latency_ms": 165.80229997634888
   },
   {
    "gt_lines": 1,
@@ -9069,7 +9069,7 @@
    "page_chars": 8,
    "page_errors": 1,
    "image": "000181.png",
-   "latency_ms": 127.02930002706125
+   "latency_ms": 124.87279996275902
   },
   {
    "gt_lines": 3,
@@ -9122,7 +9122,7 @@
    "page_chars": 29,
    "page_errors": 7,
    "image": "000182.png",
-   "latency_ms": 153.9968000142835
+   "latency_ms": 182.9781000269577
   },
   {
    "gt_lines": 2,
@@ -9152,14 +9152,14 @@
    "lines": [
     {
      "gt": "あのお店の前通っちゃうから?",
-     "pred": "あのおEの前・通っちゃうら",
+     "pred": "あのおEの前、通つちロうから?",
      "errors": 4,
      "is_vertical": true,
      "size": 28
     },
     {
      "gt": "全てを2人分要求します",
-     "pred": "全てを・ク人分・求しま",
+     "pred": "全てを・「2人分ー妻求します",
      "errors": 4,
      "is_vertical": true,
      "size": 28
@@ -9168,7 +9168,7 @@
    "page_chars": 25,
    "page_errors": 8,
    "image": "000183.png",
-   "latency_ms": 124.91539999609813
+   "latency_ms": 175.10809999657795
   },
   {
    "gt_lines": 3,
@@ -9221,7 +9221,7 @@
    "page_chars": 23,
    "page_errors": 9,
    "image": "000184.png",
-   "latency_ms": 124.06170001486316
+   "latency_ms": 127.88589997217059
   },
   {
    "gt_lines": 3,
@@ -9233,7 +9233,7 @@
    },
    "errors": {
     "h": 0,
-    "v": 14
+    "v": 10
    },
    "exact": 0,
    "size_chars": {
@@ -9242,7 +9242,7 @@
     "large": 0
    },
    "size_errors": {
-    "small": 14,
+    "small": 10,
     "medium": 0,
     "large": 0
    },
@@ -9251,15 +9251,15 @@
    "lines": [
     {
      "gt": "あっ!サヴァリスさん!",
-     "pred": "あっーイュフスリスさー",
-     "errors": 7,
+     "pred": "あっー�「ッブァリスさん!",
+     "errors": 5,
      "is_vertical": true,
      "size": 11
     },
     {
      "gt": "今の説明どおりに作れる?",
-     "pred": "今の!チとおりにれ?",
-     "errors": 5,
+     "pred": "今の幸っとおりに作れる?",
+     "errors": 3,
      "is_vertical": true,
      "size": 11
     },
@@ -9272,9 +9272,9 @@
     }
    ],
    "page_chars": 31,
-   "page_errors": 14,
+   "page_errors": 10,
    "image": "000185.png",
-   "latency_ms": 126.43740000203252
+   "latency_ms": 134.9830999970436
   },
   {
    "gt_lines": 1,
@@ -9313,7 +9313,7 @@
    "page_chars": 15,
    "page_errors": 0,
    "image": "000186.png",
-   "latency_ms": 103.32260001450777
+   "latency_ms": 138.93189997179434
   },
   {
    "gt_lines": 3,
@@ -9350,7 +9350,7 @@
     },
     {
      "gt": "早瀬さんにも特別にって言って",
-     "pred": "早違さんにも、特別に!つて言って",
+     "pred": "早違さんにも「特別に、つて言って",
      "errors": 4,
      "is_vertical": true,
      "size": 37
@@ -9366,7 +9366,7 @@
    "page_chars": 25,
    "page_errors": 6,
    "image": "000187.png",
-   "latency_ms": 111.1611999804154
+   "latency_ms": 147.4496999871917
   },
   {
    "gt_lines": 4,
@@ -9426,7 +9426,7 @@
    "page_chars": 30,
    "page_errors": 2,
    "image": "000188.png",
-   "latency_ms": 160.76449997490272
+   "latency_ms": 182.8160000150092
   },
   {
    "gt_lines": 1,
@@ -9465,7 +9465,7 @@
    "page_chars": 8,
    "page_errors": 3,
    "image": "000189.png",
-   "latency_ms": 114.13220001850277
+   "latency_ms": 125.75499998638406
   },
   {
    "gt_lines": 3,
@@ -9518,7 +9518,7 @@
    "page_chars": 48,
    "page_errors": 7,
    "image": "000190.png",
-   "latency_ms": 167.92550001991913
+   "latency_ms": 172.2799999988638
   },
   {
    "gt_lines": 2,
@@ -9564,7 +9564,7 @@
    "page_chars": 16,
    "page_errors": 3,
    "image": "000191.png",
-   "latency_ms": 133.6591000435874
+   "latency_ms": 135.20650001009926
   },
   {
    "gt_lines": 2,
@@ -9610,7 +9610,7 @@
    "page_chars": 15,
    "page_errors": 1,
    "image": "000192.png",
-   "latency_ms": 130.57939999271184
+   "latency_ms": 134.39850002760068
   },
   {
    "gt_lines": 3,
@@ -9663,7 +9663,7 @@
    "page_chars": 32,
    "page_errors": 0,
    "image": "000193.png",
-   "latency_ms": 162.68000000854954
+   "latency_ms": 179.49970002518967
   },
   {
    "gt_lines": 4,
@@ -9675,9 +9675,9 @@
    },
    "errors": {
     "h": 0,
-    "v": 13
+    "v": 3
    },
-   "exact": 0,
+   "exact": 2,
    "size_chars": {
     "small": 0,
     "medium": 55,
@@ -9685,7 +9685,7 @@
    },
    "size_errors": {
     "small": 0,
-    "medium": 13,
+    "medium": 3,
     "large": 0
    },
    "orient_ok": 4,
@@ -9693,15 +9693,15 @@
    "lines": [
     {
      "gt": "新しいクエストが追加されました。",
-     "pred": "いクエストが追加れまた。",
-     "errors": 4,
+     "pred": "新しいクエストが追加されました。",
+     "errors": 0,
      "is_vertical": true,
      "size": 18
     },
     {
      "gt": "この扉を開けるには三つの宝石が必要だ。",
-     "pred": "の扉を開けるには三つの宝石が2だ",
-     "errors": 4,
+     "pred": "この扉をけるにはニつの宝石が必要だ。",
+     "errors": 2,
      "is_vertical": true,
      "size": 18
     },
@@ -9714,16 +9714,16 @@
     },
     {
      "gt": "今日は先約のお客様がいるのよ",
-     "pred": "っ日先約の客がいるのよ",
-     "errors": 4,
+     "pred": "今日は先約のお客様がいるのよ",
+     "errors": 0,
      "is_vertical": true,
      "size": 18
     }
    ],
    "page_chars": 55,
-   "page_errors": 13,
+   "page_errors": 3,
    "image": "000194.png",
-   "latency_ms": 145.02979995450005
+   "latency_ms": 170.72160000680014
   },
   {
    "gt_lines": 1,
@@ -9735,7 +9735,7 @@
    },
    "errors": {
     "h": 0,
-    "v": 2
+    "v": 1
    },
    "exact": 0,
    "size_chars": {
@@ -9746,23 +9746,23 @@
    "size_errors": {
     "small": 0,
     "medium": 0,
-    "large": 2
+    "large": 1
    },
    "orient_ok": 1,
    "fp_chars": 0,
    "lines": [
     {
      "gt": "知っちゃってるからさ。",
-     "pred": "知っちやってるからさ",
-     "errors": 2,
+     "pred": "知っちやってるからさ。",
+     "errors": 1,
      "is_vertical": true,
      "size": 24
     }
    ],
    "page_chars": 11,
-   "page_errors": 2,
+   "page_errors": 1,
    "image": "000195.png",
-   "latency_ms": 102.95790003146976
+   "latency_ms": 117.07059998298064
   },
   {
    "gt_lines": 3,
@@ -9815,7 +9815,7 @@
    "page_chars": 31,
    "page_errors": 1,
    "image": "000196.png",
-   "latency_ms": 141.334000043571
+   "latency_ms": 145.92810004251078
   },
   {
    "gt_lines": 3,
@@ -9868,7 +9868,7 @@
    "page_chars": 24,
    "page_errors": 0,
    "image": "000197.png",
-   "latency_ms": 158.00840000156313
+   "latency_ms": 190.62220002524555
   },
   {
    "gt_lines": 2,
@@ -9914,7 +9914,7 @@
    "page_chars": 19,
    "page_errors": 3,
    "image": "000198.png",
-   "latency_ms": 169.74019998451695
+   "latency_ms": 153.32380001200363
   },
   {
    "gt_lines": 4,
@@ -9974,7 +9974,7 @@
    "page_chars": 53,
    "page_errors": 0,
    "image": "000199.png",
-   "latency_ms": 163.62669999944046
+   "latency_ms": 165.17120000207797
   },
   {
    "gt_lines": 1,
@@ -10013,7 +10013,7 @@
    "page_chars": 11,
    "page_errors": 0,
    "image": "000200.png",
-   "latency_ms": 112.27840004721656
+   "latency_ms": 117.34579998301342
   },
   {
    "gt_lines": 3,
@@ -10025,7 +10025,7 @@
    },
    "errors": {
     "h": 0,
-    "v": 16
+    "v": 13
    },
    "exact": 0,
    "size_chars": {
@@ -10035,7 +10035,7 @@
    },
    "size_errors": {
     "small": 0,
-    "medium": 16,
+    "medium": 13,
     "large": 0
    },
    "orient_ok": 2,
@@ -10043,15 +10043,15 @@
    "lines": [
     {
      "gt": "元の時代に帰れなくなるから。",
-     "pred": "テのに代に帰れななるから",
-     "errors": 4,
+     "pred": "元の、代に帰れなくなるから",
+     "errors": 2,
      "is_vertical": true,
      "size": 19
     },
     {
      "gt": "所持金が足りません。",
-     "pred": "ア、奥完が足りェせん",
-     "errors": 6,
+     "pred": "ア奥完が足りェせん",
+     "errors": 5,
      "is_vertical": true,
      "size": 19
     },
@@ -10064,9 +10064,9 @@
     }
    ],
    "page_chars": 30,
-   "page_errors": 15,
+   "page_errors": 13,
    "image": "000201.png",
-   "latency_ms": 168.0579999811016
+   "latency_ms": 160.5320000089705
   },
   {
    "gt_lines": 4,
@@ -10126,7 +10126,7 @@
    "page_chars": 41,
    "page_errors": 0,
    "image": "000202.png",
-   "latency_ms": 184.16639999486506
+   "latency_ms": 203.19760002894327
   },
   {
    "gt_lines": 3,
@@ -10179,7 +10179,7 @@
    "page_chars": 30,
    "page_errors": 0,
    "image": "000203.png",
-   "latency_ms": 167.47939999913797
+   "latency_ms": 183.22170001920313
   },
   {
    "gt_lines": 2,
@@ -10225,7 +10225,7 @@
    "page_chars": 24,
    "page_errors": 0,
    "image": "000204.png",
-   "latency_ms": 135.01129997894168
+   "latency_ms": 153.50809996016324
   },
   {
    "gt_lines": 4,
@@ -10285,7 +10285,7 @@
    "page_chars": 49,
    "page_errors": 48,
    "image": "000205.png",
-   "latency_ms": 100.03359999973327
+   "latency_ms": 115.18129997421056
   },
   {
    "gt_lines": 2,
@@ -10331,7 +10331,7 @@
    "page_chars": 23,
    "page_errors": 0,
    "image": "000206.png",
-   "latency_ms": 151.46209998056293
+   "latency_ms": 161.55660001095384
   },
   {
    "gt_lines": 3,
@@ -10384,7 +10384,7 @@
    "page_chars": 21,
    "page_errors": 6,
    "image": "000207.png",
-   "latency_ms": 108.03890001261607
+   "latency_ms": 110.29570002574474
   },
   {
    "gt_lines": 4,
@@ -10444,7 +10444,7 @@
    "page_chars": 49,
    "page_errors": 1,
    "image": "000208.png",
-   "latency_ms": 174.65910001192242
+   "latency_ms": 204.52969998586923
   },
   {
    "gt_lines": 1,
@@ -10483,7 +10483,7 @@
    "page_chars": 3,
    "page_errors": 3,
    "image": "000209.png",
-   "latency_ms": 80.46649995958433
+   "latency_ms": 118.38190001435578
   },
   {
    "gt_lines": 4,
@@ -10495,7 +10495,7 @@
    },
    "errors": {
     "h": 0,
-    "v": 7
+    "v": 5
    },
    "exact": 1,
    "size_chars": {
@@ -10506,21 +10506,21 @@
    "size_errors": {
     "small": 0,
     "medium": 0,
-    "large": 7
+    "large": 5
    },
    "orient_ok": 4,
    "fp_chars": 0,
    "lines": [
     {
      "gt": "最初は大抵みんなこの本ですよね",
-     "pred": "ヨ初は・大抵みんなこの本ですよね",
-     "errors": 2,
+     "pred": "最初は、大抵みんなこの本ですよね",
+     "errors": 1,
      "is_vertical": true,
      "size": 36
     },
     {
      "gt": "剣士様大変失礼しました。",
-     "pred": "士様・大変失礼しした。",
+     "pred": "剣士様、「大変失礼しました",
      "errors": 3,
      "is_vertical": true,
      "size": 36
@@ -10534,16 +10534,16 @@
     },
     {
      "gt": "フンフンフンフンフフン",
-     "pred": "フンフンフンフンフ",
-     "errors": 2,
+     "pred": "フンフンフンーフンフフン",
+     "errors": 1,
      "is_vertical": true,
      "size": 36
     }
    ],
    "page_chars": 48,
-   "page_errors": 7,
+   "page_errors": 5,
    "image": "000210.png",
-   "latency_ms": 151.37310000136495
+   "latency_ms": 159.63720000581816
   },
   {
    "gt_lines": 3,
@@ -10596,7 +10596,7 @@
    "page_chars": 36,
    "page_errors": 1,
    "image": "000211.png",
-   "latency_ms": 138.84050003252923
+   "latency_ms": 236.5661000367254
   },
   {
    "gt_lines": 1,
@@ -10635,7 +10635,7 @@
    "page_chars": 16,
    "page_errors": 4,
    "image": "000212.png",
-   "latency_ms": 107.92350000701845
+   "latency_ms": 122.35349998809397
   },
   {
    "gt_lines": 1,
@@ -10674,7 +10674,7 @@
    "page_chars": 8,
    "page_errors": 0,
    "image": "000213.png",
-   "latency_ms": 122.73599999025464
+   "latency_ms": 130.10999996913597
   },
   {
    "gt_lines": 1,
@@ -10713,7 +10713,7 @@
    "page_chars": 9,
    "page_errors": 3,
    "image": "000214.png",
-   "latency_ms": 120.57570001343265
+   "latency_ms": 115.71400001412258
   },
   {
    "gt_lines": 2,
@@ -10759,7 +10759,7 @@
    "page_chars": 15,
    "page_errors": 10,
    "image": "000215.png",
-   "latency_ms": 134.40739997895434
+   "latency_ms": 141.06749999336898
   },
   {
    "gt_lines": 3,
@@ -10812,7 +10812,7 @@
    "page_chars": 18,
    "page_errors": 0,
    "image": "000216.png",
-   "latency_ms": 152.89940004004166
+   "latency_ms": 144.86340002622455
   },
   {
    "gt_lines": 1,
@@ -10851,7 +10851,7 @@
    "page_chars": 9,
    "page_errors": 0,
    "image": "000217.png",
-   "latency_ms": 113.15310001373291
+   "latency_ms": 115.32740003895015
   },
   {
    "gt_lines": 4,
@@ -10863,7 +10863,7 @@
    },
    "errors": {
     "h": 0,
-    "v": 15
+    "v": 14
    },
    "exact": 0,
    "size_chars": {
@@ -10874,22 +10874,22 @@
    "size_errors": {
     "small": 0,
     "medium": 0,
-    "large": 15
+    "large": 14
    },
    "orient_ok": 4,
    "fp_chars": 0,
    "lines": [
     {
      "gt": "誰か優しくてきれいな人が",
-     "pred": "誰が!良しくーれなんが",
-     "errors": 7,
+     "pred": "誰か、良しくて、ぎれいな人が",
+     "errors": 4,
      "is_vertical": true,
      "size": 39
     },
     {
      "gt": "おう!じゃあ帰るべ",
-     "pred": "おう!...じゃホ帰るっ",
-     "errors": 5,
+     "pred": "おう!...じやお席るっ",
+     "errors": 7,
      "is_vertical": true,
      "size": 39
     },
@@ -10909,9 +10909,9 @@
     }
    ],
    "page_chars": 33,
-   "page_errors": 15,
+   "page_errors": 14,
    "image": "000218.png",
-   "latency_ms": 135.10149996727705
+   "latency_ms": 140.38689999142662
   },
   {
    "gt_lines": 3,
@@ -10964,7 +10964,7 @@
    "page_chars": 21,
    "page_errors": 18,
    "image": "000219.png",
-   "latency_ms": 96.65640001185238
+   "latency_ms": 117.35079996287823
   },
   {
    "gt_lines": 3,
@@ -11017,7 +11017,7 @@
    "page_chars": 35,
    "page_errors": 3,
    "image": "000220.png",
-   "latency_ms": 178.31869999645278
+   "latency_ms": 155.83530004369095
   },
   {
    "gt_lines": 1,
@@ -11056,7 +11056,7 @@
    "page_chars": 11,
    "page_errors": 0,
    "image": "000221.png",
-   "latency_ms": 112.88289999356493
+   "latency_ms": 134.7996999975294
   },
   {
    "gt_lines": 3,
@@ -11109,7 +11109,7 @@
    "page_chars": 34,
    "page_errors": 4,
    "image": "000222.png",
-   "latency_ms": 188.43669997295365
+   "latency_ms": 145.14599996618927
   },
   {
    "gt_lines": 3,
@@ -11162,7 +11162,7 @@
    "page_chars": 33,
    "page_errors": 1,
    "image": "000223.png",
-   "latency_ms": 144.4152999902144
+   "latency_ms": 195.0576000381261
   },
   {
    "gt_lines": 3,
@@ -11215,7 +11215,7 @@
    "page_chars": 39,
    "page_errors": 2,
    "image": "000224.png",
-   "latency_ms": 140.99320000968874
+   "latency_ms": 160.97060003085062
   },
   {
    "gt_lines": 4,
@@ -11275,7 +11275,7 @@
    "page_chars": 35,
    "page_errors": 29,
    "image": "000225.png",
-   "latency_ms": 159.50869995867833
+   "latency_ms": 183.5840999847278
   },
   {
    "gt_lines": 3,
@@ -11328,7 +11328,7 @@
    "page_chars": 35,
    "page_errors": 13,
    "image": "000226.png",
-   "latency_ms": 163.48320001270622
+   "latency_ms": 166.62279999582097
   },
   {
    "gt_lines": 1,
@@ -11367,7 +11367,7 @@
    "page_chars": 11,
    "page_errors": 4,
    "image": "000227.png",
-   "latency_ms": 119.37380000017583
+   "latency_ms": 137.4737999867648
   },
   {
    "gt_lines": 3,
@@ -11420,7 +11420,7 @@
    "page_chars": 15,
    "page_errors": 1,
    "image": "000228.png",
-   "latency_ms": 144.2490000044927
+   "latency_ms": 216.02530003292486
   },
   {
    "gt_lines": 3,
@@ -11473,7 +11473,7 @@
    "page_chars": 26,
    "page_errors": 3,
    "image": "000229.png",
-   "latency_ms": 164.27649999968708
+   "latency_ms": 180.5476999725215
   },
   {
    "gt_lines": 1,
@@ -11512,7 +11512,7 @@
    "page_chars": 2,
    "page_errors": 2,
    "image": "000230.png",
-   "latency_ms": 117.56729998160154
+   "latency_ms": 127.07859999500215
   },
   {
    "gt_lines": 2,
@@ -11558,7 +11558,7 @@
    "page_chars": 10,
    "page_errors": 2,
    "image": "000231.png",
-   "latency_ms": 137.18540000263602
+   "latency_ms": 144.97030002530664
   },
   {
    "gt_lines": 4,
@@ -11618,7 +11618,7 @@
    "page_chars": 30,
    "page_errors": 1,
    "image": "000232.png",
-   "latency_ms": 153.78220001002774
+   "latency_ms": 166.05109994998202
   },
   {
    "gt_lines": 4,
@@ -11678,7 +11678,7 @@
    "page_chars": 34,
    "page_errors": 3,
    "image": "000233.png",
-   "latency_ms": 146.3715999852866
+   "latency_ms": 174.6904999599792
   },
   {
    "gt_lines": 4,
@@ -11738,7 +11738,7 @@
    "page_chars": 39,
    "page_errors": 3,
    "image": "000234.png",
-   "latency_ms": 181.68109998805448
+   "latency_ms": 176.15349998231977
   },
   {
    "gt_lines": 2,
@@ -11784,7 +11784,7 @@
    "page_chars": 14,
    "page_errors": 0,
    "image": "000235.png",
-   "latency_ms": 125.49790000775829
+   "latency_ms": 145.22279996890575
   },
   {
    "gt_lines": 3,
@@ -11837,7 +11837,7 @@
    "page_chars": 25,
    "page_errors": 1,
    "image": "000236.png",
-   "latency_ms": 144.44130001356825
+   "latency_ms": 181.1036000144668
   },
   {
    "gt_lines": 4,
@@ -11849,9 +11849,9 @@
    },
    "errors": {
     "h": 0,
-    "v": 22
+    "v": 15
    },
-   "exact": 0,
+   "exact": 1,
    "size_chars": {
     "small": 0,
     "medium": 0,
@@ -11860,44 +11860,44 @@
    "size_errors": {
     "small": 0,
     "medium": 0,
-    "large": 22
+    "large": 15
    },
    "orient_ok": 4,
    "fp_chars": 0,
    "lines": [
     {
      "gt": "冗談はさておき、本題に入ろう。",
-     "pred": "「読はておき、に入うっ",
-     "errors": 7,
-     "is_vertical": true,
-     "size": 32
-    },
-    {
-     "gt": "親友からも変わった子だって",
-     "pred": "親友からも変わっただって",
+     "pred": "冗談はさておき、本週に入ろう。",
      "errors": 1,
      "is_vertical": true,
      "size": 32
     },
     {
+     "gt": "親友からも変わった子だって",
+     "pred": "親友からも変わった子だって",
+     "errors": 0,
+     "is_vertical": true,
+     "size": 32
+    },
+    {
      "gt": "遠くから鐘の音が聞こえてくる。",
-     "pred": "違からの音が間えてくる",
-     "errors": 6,
+     "pred": "遠くから宣の音が間こえてくる",
+     "errors": 3,
      "is_vertical": true,
      "size": 32
     },
     {
      "gt": "供述画期的先進粗大",
-     "pred": "問述・画・・",
-     "errors": 8,
+     "pred": "供池、・画非的...・・先進、",
+     "errors": 11,
      "is_vertical": true,
      "size": 32
     }
    ],
    "page_chars": 52,
-   "page_errors": 22,
+   "page_errors": 15,
    "image": "000237.png",
-   "latency_ms": 138.8310000183992
+   "latency_ms": 176.19399999966845
   },
   {
    "gt_lines": 1,
@@ -11936,7 +11936,7 @@
    "page_chars": 4,
    "page_errors": 5,
    "image": "000238.png",
-   "latency_ms": 100.6448999978602
+   "latency_ms": 125.203599978704
   },
   {
    "gt_lines": 2,
@@ -11982,7 +11982,7 @@
    "page_chars": 7,
    "page_errors": 0,
    "image": "000239.png",
-   "latency_ms": 107.85949998535216
+   "latency_ms": 135.49549999879673
   },
   {
    "gt_lines": 2,
@@ -12028,7 +12028,7 @@
    "page_chars": 13,
    "page_errors": 9,
    "image": "000240.png",
-   "latency_ms": 118.66069998359308
+   "latency_ms": 142.62040000176057
   },
   {
    "gt_lines": 2,
@@ -12040,7 +12040,7 @@
    },
    "errors": {
     "h": 0,
-    "v": 12
+    "v": 10
    },
    "exact": 0,
    "size_chars": {
@@ -12050,7 +12050,7 @@
    },
    "size_errors": {
     "small": 0,
-    "medium": 12,
+    "medium": 10,
     "large": 0
    },
    "orient_ok": 1,
@@ -12058,8 +12058,8 @@
    "lines": [
     {
      "gt": "レポトやるってうそ?",
-     "pred": "レかーゃゃっで、ららっ",
-     "errors": 9,
+     "pred": "レかだゃこって、らち?",
+     "errors": 7,
      "is_vertical": true,
      "size": 23
     },
@@ -12072,9 +12072,9 @@
     }
    ],
    "page_chars": 13,
-   "page_errors": 11,
+   "page_errors": 10,
    "image": "000241.png",
-   "latency_ms": 92.99950004788116
+   "latency_ms": 108.54629997629672
   },
   {
    "gt_lines": 1,
@@ -12113,7 +12113,7 @@
    "page_chars": 12,
    "page_errors": 2,
    "image": "000242.png",
-   "latency_ms": 144.2338999477215
+   "latency_ms": 146.66170004056767
   },
   {
    "gt_lines": 1,
@@ -12152,7 +12152,7 @@
    "page_chars": 7,
    "page_errors": 5,
    "image": "000243.png",
-   "latency_ms": 138.09660001425073
+   "latency_ms": 157.49030001461506
   },
   {
    "gt_lines": 1,
@@ -12164,7 +12164,7 @@
    },
    "errors": {
     "h": 0,
-    "v": 5
+    "v": 6
    },
    "exact": 0,
    "size_chars": {
@@ -12175,23 +12175,23 @@
    "size_errors": {
     "small": 0,
     "medium": 0,
-    "large": 5
+    "large": 6
    },
    "orient_ok": 1,
    "fp_chars": 0,
    "lines": [
     {
      "gt": "参加表明がとどいています",
-     "pred": "芸0三明がとどいでいま",
-     "errors": 5,
+     "pred": "芸1三明がとどいでいき",
+     "errors": 6,
      "is_vertical": true,
      "size": 24
     }
    ],
    "page_chars": 12,
-   "page_errors": 5,
+   "page_errors": 6,
    "image": "000244.png",
-   "latency_ms": 105.40180001407862
+   "latency_ms": 124.94670000160113
   },
   {
    "gt_lines": 1,
@@ -12230,7 +12230,7 @@
    "page_chars": 11,
    "page_errors": 0,
    "image": "000245.png",
-   "latency_ms": 106.24200000893325
+   "latency_ms": 142.60629995260388
   },
   {
    "gt_lines": 1,
@@ -12242,7 +12242,7 @@
    },
    "errors": {
     "h": 0,
-    "v": 4
+    "v": 2
    },
    "exact": 0,
    "size_chars": {
@@ -12253,23 +12253,23 @@
    "size_errors": {
     "small": 0,
     "medium": 0,
-    "large": 4
+    "large": 2
    },
    "orient_ok": 1,
    "fp_chars": 0,
    "lines": [
     {
      "gt": "とうとう類来なかったな",
-     "pred": "とうとう�類、�来なったな",
-     "errors": 4,
+     "pred": "とうとう、類、来なかったな",
+     "errors": 2,
      "is_vertical": true,
      "size": 34
     }
    ],
    "page_chars": 11,
-   "page_errors": 4,
+   "page_errors": 2,
    "image": "000246.png",
-   "latency_ms": 99.82800000580028
+   "latency_ms": 133.9604000095278
   },
   {
    "gt_lines": 3,
@@ -12322,7 +12322,7 @@
    "page_chars": 16,
    "page_errors": 12,
    "image": "000247.png",
-   "latency_ms": 123.66049998672679
+   "latency_ms": 144.82220000354573
   },
   {
    "gt_lines": 3,
@@ -12375,7 +12375,7 @@
    "page_chars": 43,
    "page_errors": 0,
    "image": "000248.png",
-   "latency_ms": 142.4500999855809
+   "latency_ms": 152.39519998431206
   },
   {
    "gt_lines": 2,
@@ -12421,7 +12421,7 @@
    "page_chars": 11,
    "page_errors": 1,
    "image": "000249.png",
-   "latency_ms": 141.49940002243966
+   "latency_ms": 152.72870002081618
   },
   {
    "gt_lines": 3,
@@ -12433,7 +12433,7 @@
    },
    "errors": {
     "h": 0,
-    "v": 11
+    "v": 7
    },
    "exact": 0,
    "size_chars": {
@@ -12443,7 +12443,7 @@
    },
    "size_errors": {
     "small": 0,
-    "medium": 11,
+    "medium": 7,
     "large": 0
    },
    "orient_ok": 3,
@@ -12451,8 +12451,8 @@
    "lines": [
     {
      "gt": "影の世界聖国領エバナテンの滅亡。",
-     "pred": "の世界ー型田頭エバナテテンの東亡",
-     "errors": 8,
+     "pred": "努の世界型田領エバナテンの滅亡・",
+     "errors": 4,
      "is_vertical": true,
      "size": 20
     },
@@ -12472,9 +12472,9 @@
     }
    ],
    "page_chars": 26,
-   "page_errors": 11,
+   "page_errors": 7,
    "image": "000250.png",
-   "latency_ms": 129.3574000010267
+   "latency_ms": 121.72250001458451
   },
   {
    "gt_lines": 3,
@@ -12486,7 +12486,7 @@
    },
    "errors": {
     "h": 0,
-    "v": 20
+    "v": 18
    },
    "exact": 0,
    "size_chars": {
@@ -12495,12 +12495,12 @@
     "large": 0
    },
    "size_errors": {
-    "small": 20,
+    "small": 18,
     "medium": 0,
     "large": 0
    },
    "orient_ok": 2,
-   "fp_chars": 9,
+   "fp_chars": 11,
    "lines": [
     {
      "gt": "レッツ・フィッシング!",
@@ -12511,8 +12511,8 @@
     },
     {
      "gt": "こらこらゾロ!サンジ!",
-     "pred": "るーゾロ!ーサジー",
-     "errors": 7,
+     "pred": "こ色こるージロ!ーサンジ!",
+     "errors": 5,
      "is_vertical": true,
      "size": 13
     },
@@ -12525,9 +12525,9 @@
     }
    ],
    "page_chars": 27,
-   "page_errors": 20,
+   "page_errors": 17,
    "image": "000251.png",
-   "latency_ms": 125.91099995188415
+   "latency_ms": 174.73209998570383
   },
   {
    "gt_lines": 4,
@@ -12587,7 +12587,7 @@
    "page_chars": 40,
    "page_errors": 0,
    "image": "000252.png",
-   "latency_ms": 168.62319997744635
+   "latency_ms": 207.23840000573546
   },
   {
    "gt_lines": 4,
@@ -12647,7 +12647,7 @@
    "page_chars": 37,
    "page_errors": 0,
    "image": "000253.png",
-   "latency_ms": 165.57990002911538
+   "latency_ms": 164.66220002621412
   },
   {
    "gt_lines": 2,
@@ -12693,7 +12693,7 @@
    "page_chars": 20,
    "page_errors": 3,
    "image": "000254.png",
-   "latency_ms": 136.96649996563792
+   "latency_ms": 152.64300000853837
   },
   {
    "gt_lines": 4,
@@ -12753,7 +12753,7 @@
    "page_chars": 42,
    "page_errors": 1,
    "image": "000255.png",
-   "latency_ms": 159.6323000267148
+   "latency_ms": 220.18529998604208
   },
   {
    "gt_lines": 2,
@@ -12799,7 +12799,7 @@
    "page_chars": 20,
    "page_errors": 3,
    "image": "000256.png",
-   "latency_ms": 139.8604999994859
+   "latency_ms": 152.4222000152804
   },
   {
    "gt_lines": 3,
@@ -12852,7 +12852,7 @@
    "page_chars": 17,
    "page_errors": 11,
    "image": "000257.png",
-   "latency_ms": 118.84870001813397
+   "latency_ms": 141.64810004876927
   },
   {
    "gt_lines": 3,
@@ -12905,7 +12905,7 @@
    "page_chars": 23,
    "page_errors": 0,
    "image": "000258.png",
-   "latency_ms": 147.48629997484386
+   "latency_ms": 162.02730004442856
   },
   {
    "gt_lines": 3,
@@ -12958,7 +12958,7 @@
    "page_chars": 20,
    "page_errors": 10,
    "image": "000259.png",
-   "latency_ms": 129.0838000131771
+   "latency_ms": 146.26100001623854
   },
   {
    "gt_lines": 4,
@@ -13018,7 +13018,7 @@
    "page_chars": 43,
    "page_errors": 4,
    "image": "000260.png",
-   "latency_ms": 167.82279999461025
+   "latency_ms": 190.01409999327734
   },
   {
    "gt_lines": 4,
@@ -13030,7 +13030,7 @@
    },
    "errors": {
     "h": 0,
-    "v": 22
+    "v": 18
    },
    "exact": 1,
    "size_chars": {
@@ -13041,15 +13041,15 @@
    "size_errors": {
     "small": 0,
     "medium": 0,
-    "large": 22
+    "large": 18
    },
    "orient_ok": 3,
-   "fp_chars": 13,
+   "fp_chars": 14,
    "lines": [
     {
      "gt": "もう半年になるのか",
-     "pred": "もう半年になるのか",
-     "errors": 0,
+     "pred": "もう�半年になるのか",
+     "errors": 1,
      "is_vertical": true,
      "size": 25
     },
@@ -13062,23 +13062,23 @@
     },
     {
      "gt": "次回は映画スタジオの怖い話",
-     "pred": "ロは映スタジオのい話",
-     "errors": 4,
+     "pred": "次回は映画スタジオの怖い話",
+     "errors": 0,
      "is_vertical": true,
      "size": 25
     },
     {
      "gt": "所持金が足りません。",
-     "pred": "所持令が足りません",
-     "errors": 2,
+     "pred": "所持令が足りません。",
+     "errors": 1,
      "is_vertical": true,
      "size": 25
     }
    ],
    "page_chars": 48,
-   "page_errors": 19,
+   "page_errors": 15,
    "image": "000261.png",
-   "latency_ms": 143.5501000378281
+   "latency_ms": 165.98789999261498
   },
   {
    "gt_lines": 1,
@@ -13117,7 +13117,7 @@
    "page_chars": 6,
    "page_errors": 0,
    "image": "000262.png",
-   "latency_ms": 120.37040002178401
+   "latency_ms": 135.98530000308529
   },
   {
    "gt_lines": 3,
@@ -13170,7 +13170,7 @@
    "page_chars": 38,
    "page_errors": 5,
    "image": "000263.png",
-   "latency_ms": 146.4597000158392
+   "latency_ms": 157.43690001545474
   },
   {
    "gt_lines": 3,
@@ -13223,7 +13223,7 @@
    "page_chars": 36,
    "page_errors": 0,
    "image": "000264.png",
-   "latency_ms": 149.430499994196
+   "latency_ms": 183.08610003441572
   },
   {
    "gt_lines": 4,
@@ -13283,7 +13283,7 @@
    "page_chars": 44,
    "page_errors": 0,
    "image": "000265.png",
-   "latency_ms": 155.87880002567545
+   "latency_ms": 197.7008000249043
   },
   {
    "gt_lines": 3,
@@ -13336,7 +13336,7 @@
    "page_chars": 22,
    "page_errors": 0,
    "image": "000266.png",
-   "latency_ms": 166.57129995292053
+   "latency_ms": 182.74850002489984
   },
   {
    "gt_lines": 2,
@@ -13382,7 +13382,7 @@
    "page_chars": 24,
    "page_errors": 1,
    "image": "000267.png",
-   "latency_ms": 129.3388000340201
+   "latency_ms": 153.11600000131875
   },
   {
    "gt_lines": 2,
@@ -13428,7 +13428,7 @@
    "page_chars": 17,
    "page_errors": 2,
    "image": "000268.png",
-   "latency_ms": 106.28349997568876
+   "latency_ms": 120.52699999185279
   },
   {
    "gt_lines": 3,
@@ -13481,7 +13481,7 @@
    "page_chars": 35,
    "page_errors": 3,
    "image": "000269.png",
-   "latency_ms": 135.18159999512136
+   "latency_ms": 194.00870002573356
   },
   {
    "gt_lines": 2,
@@ -13527,7 +13527,7 @@
    "page_chars": 10,
    "page_errors": 3,
    "image": "000270.png",
-   "latency_ms": 132.00209999922663
+   "latency_ms": 164.24650000408292
   },
   {
    "gt_lines": 1,
@@ -13566,7 +13566,7 @@
    "page_chars": 20,
    "page_errors": 2,
    "image": "000271.png",
-   "latency_ms": 116.30809999769554
+   "latency_ms": 138.85669998126104
   },
   {
    "gt_lines": 2,
@@ -13612,7 +13612,7 @@
    "page_chars": 24,
    "page_errors": 0,
    "image": "000272.png",
-   "latency_ms": 123.72099998174235
+   "latency_ms": 140.88749996153638
   },
   {
    "gt_lines": 3,
@@ -13665,7 +13665,7 @@
    "page_chars": 34,
    "page_errors": 0,
    "image": "000273.png",
-   "latency_ms": 142.5810999935493
+   "latency_ms": 157.87400002591312
   },
   {
    "gt_lines": 4,
@@ -13677,7 +13677,7 @@
    },
    "errors": {
     "h": 0,
-    "v": 14
+    "v": 16
    },
    "exact": 0,
    "size_chars": {
@@ -13687,7 +13687,7 @@
    },
    "size_errors": {
     "small": 0,
-    "medium": 14,
+    "medium": 16,
     "large": 0
    },
    "orient_ok": 4,
@@ -13702,8 +13702,8 @@
     },
     {
      "gt": "仲間になりたそうにこちらを見ている。",
-     "pred": "仲間になりたそうにこちらを見でいる。",
-     "errors": 1,
+     "pred": "仲間になりたそうにコちら者見でいる。",
+     "errors": 3,
      "is_vertical": true,
      "size": 17
     },
@@ -13723,9 +13723,9 @@
     }
    ],
    "page_chars": 43,
-   "page_errors": 14,
+   "page_errors": 16,
    "image": "000274.png",
-   "latency_ms": 141.18509995751083
+   "latency_ms": 154.71119998255745
   },
   {
    "gt_lines": 1,
@@ -13764,7 +13764,7 @@
    "page_chars": 9,
    "page_errors": 0,
    "image": "000275.png",
-   "latency_ms": 109.31169998366386
+   "latency_ms": 127.57770001189783
   },
   {
    "gt_lines": 3,
@@ -13776,7 +13776,7 @@
    },
    "errors": {
     "h": 0,
-    "v": 10
+    "v": 11
    },
    "exact": 0,
    "size_chars": {
@@ -13785,7 +13785,7 @@
     "large": 0
    },
    "size_errors": {
-    "small": 10,
+    "small": 11,
     "medium": 0,
     "large": 0
    },
@@ -13801,8 +13801,8 @@
     },
     {
      "gt": "敵を見た事はあるのか?",
-     "pred": "輝を見たはあるのが?",
-     "errors": 3,
+     "pred": "いを見だ中はあるのが?",
+     "errors": 4,
      "is_vertical": true,
      "size": 11
     },
@@ -13815,9 +13815,9 @@
     }
    ],
    "page_chars": 27,
-   "page_errors": 10,
+   "page_errors": 11,
    "image": "000276.png",
-   "latency_ms": 119.32070000329986
+   "latency_ms": 145.0481999781914
   },
   {
    "gt_lines": 2,
@@ -13854,7 +13854,7 @@
     },
     {
      "gt": "うん。はゆちゃんにお似合いの",
-     "pred": "うん1日っゃんに店る合し",
+     "pred": "うん�にはっゃんに店い合し",
      "errors": 8,
      "is_vertical": true,
      "size": 10
@@ -13863,7 +13863,7 @@
    "page_chars": 21,
    "page_errors": 11,
    "image": "000277.png",
-   "latency_ms": 109.89339998923242
+   "latency_ms": 116.33630003780127
   },
   {
    "gt_lines": 4,
@@ -13923,7 +13923,7 @@
    "page_chars": 37,
    "page_errors": 0,
    "image": "000278.png",
-   "latency_ms": 178.94169996725395
+   "latency_ms": 163.73580001527444
   },
   {
    "gt_lines": 4,
@@ -13983,7 +13983,7 @@
    "page_chars": 36,
    "page_errors": 4,
    "image": "000279.png",
-   "latency_ms": 160.39909998653457
+   "latency_ms": 204.02780000586063
   },
   {
    "gt_lines": 2,
@@ -14029,7 +14029,7 @@
    "page_chars": 29,
    "page_errors": 3,
    "image": "000280.png",
-   "latency_ms": 131.04000000748783
+   "latency_ms": 163.97669998696074
   },
   {
    "gt_lines": 4,
@@ -14089,7 +14089,7 @@
    "page_chars": 42,
    "page_errors": 9,
    "image": "000281.png",
-   "latency_ms": 175.93939998187125
+   "latency_ms": 157.98189997440204
   },
   {
    "gt_lines": 1,
@@ -14128,7 +14128,7 @@
    "page_chars": 10,
    "page_errors": 0,
    "image": "000282.png",
-   "latency_ms": 112.43580002337694
+   "latency_ms": 142.06630003172904
   },
   {
    "gt_lines": 1,
@@ -14140,7 +14140,7 @@
    },
    "errors": {
     "h": 0,
-    "v": 8
+    "v": 6
    },
    "exact": 0,
    "size_chars": {
@@ -14151,23 +14151,23 @@
    "size_errors": {
     "small": 0,
     "medium": 0,
-    "large": 8
+    "large": 6
    },
    "orient_ok": 1,
    "fp_chars": 0,
    "lines": [
     {
      "gt": "マレイア峡谷のプラトナ資源層が狙いのようね。",
-     "pred": "レイア供谷のプフトナ混信が、狙いのようね",
-     "errors": 8,
+     "pred": "マレイア供谷のプラトナ舎病にが狙いいのようね、",
+     "errors": 6,
      "is_vertical": true,
      "size": 39
     }
    ],
    "page_chars": 22,
-   "page_errors": 8,
+   "page_errors": 6,
    "image": "000283.png",
-   "latency_ms": 108.50430000573397
+   "latency_ms": 116.87540001003072
   },
   {
    "gt_lines": 2,
@@ -14213,7 +14213,7 @@
    "page_chars": 14,
    "page_errors": 0,
    "image": "000284.png",
-   "latency_ms": 162.4984999652952
+   "latency_ms": 156.6354000242427
   },
   {
    "gt_lines": 2,
@@ -14259,7 +14259,7 @@
    "page_chars": 13,
    "page_errors": 1,
    "image": "000285.png",
-   "latency_ms": 112.7200000337325
+   "latency_ms": 113.26949996873736
   },
   {
    "gt_lines": 1,
@@ -14298,7 +14298,7 @@
    "page_chars": 16,
    "page_errors": 1,
    "image": "000286.png",
-   "latency_ms": 123.41629998991266
+   "latency_ms": 111.57690000254661
   },
   {
    "gt_lines": 1,
@@ -14328,7 +14328,7 @@
    "lines": [
     {
      "gt": "いらないよそんなの暑いし",
-     "pred": "いらないよ、そんなの言い",
+     "pred": "いらないよ、そんなの、言いし",
      "errors": 3,
      "is_vertical": true,
      "size": 35
@@ -14337,7 +14337,7 @@
    "page_chars": 12,
    "page_errors": 3,
    "image": "000287.png",
-   "latency_ms": 115.5865999753587
+   "latency_ms": 122.75649997172877
   },
   {
    "gt_lines": 1,
@@ -14376,7 +14376,7 @@
    "page_chars": 12,
    "page_errors": 0,
    "image": "000288.png",
-   "latency_ms": 129.13499999558553
+   "latency_ms": 135.39089995902032
   },
   {
    "gt_lines": 3,
@@ -14429,7 +14429,7 @@
    "page_chars": 45,
    "page_errors": 3,
    "image": "000289.png",
-   "latency_ms": 159.20669998740777
+   "latency_ms": 179.44410000927746
   },
   {
    "gt_lines": 1,
@@ -14468,7 +14468,7 @@
    "page_chars": 12,
    "page_errors": 1,
    "image": "000290.png",
-   "latency_ms": 114.41609996836632
+   "latency_ms": 141.73379994463176
   },
   {
    "gt_lines": 1,
@@ -14507,7 +14507,7 @@
    "page_chars": 10,
    "page_errors": 0,
    "image": "000291.png",
-   "latency_ms": 118.2983000180684
+   "latency_ms": 128.53159999940544
   },
   {
    "gt_lines": 3,
@@ -14560,7 +14560,7 @@
    "page_chars": 31,
    "page_errors": 3,
    "image": "000292.png",
-   "latency_ms": 147.54059998085722
+   "latency_ms": 157.46320004109293
   },
   {
    "gt_lines": 3,
@@ -14572,7 +14572,7 @@
    },
    "errors": {
     "h": 0,
-    "v": 6
+    "v": 4
    },
    "exact": 1,
    "size_chars": {
@@ -14582,7 +14582,7 @@
    },
    "size_errors": {
     "small": 0,
-    "medium": 6,
+    "medium": 4,
     "large": 0
    },
    "orient_ok": 3,
@@ -14597,8 +14597,8 @@
     },
     {
      "gt": "てめぇ食ってんじゃねぇよ!",
-     "pred": "てっめえ一食てんじゃねよ!",
-     "errors": 5,
+     "pred": "てめえ、食ってんじゃねえよ!",
+     "errors": 3,
      "is_vertical": true,
      "size": 22
     },
@@ -14611,9 +14611,9 @@
     }
    ],
    "page_chars": 24,
-   "page_errors": 6,
+   "page_errors": 4,
    "image": "000293.png",
-   "latency_ms": 111.57900001853704
+   "latency_ms": 161.92149999551475
   },
   {
    "gt_lines": 3,
@@ -14666,7 +14666,7 @@
    "page_chars": 22,
    "page_errors": 18,
    "image": "000294.png",
-   "latency_ms": 103.64609997486696
+   "latency_ms": 109.12879998795688
   },
   {
    "gt_lines": 1,
@@ -14705,7 +14705,7 @@
    "page_chars": 9,
    "page_errors": 1,
    "image": "000295.png",
-   "latency_ms": 110.1953000179492
+   "latency_ms": 123.70060000102967
   },
   {
    "gt_lines": 4,
@@ -14765,7 +14765,7 @@
    "page_chars": 31,
    "page_errors": 1,
    "image": "000296.png",
-   "latency_ms": 160.942199989222
+   "latency_ms": 203.89669999713078
   },
   {
    "gt_lines": 3,
@@ -14818,7 +14818,7 @@
    "page_chars": 39,
    "page_errors": 15,
    "image": "000297.png",
-   "latency_ms": 130.34570001764223
+   "latency_ms": 174.41669997060671
   },
   {
    "gt_lines": 4,
@@ -14878,7 +14878,7 @@
    "page_chars": 41,
    "page_errors": 1,
    "image": "000298.png",
-   "latency_ms": 170.77899997821078
+   "latency_ms": 212.91350002866238
   },
   {
    "gt_lines": 3,
@@ -14931,7 +14931,7 @@
    "page_chars": 29,
    "page_errors": 1,
    "image": "000299.png",
-   "latency_ms": 169.26049999892712
+   "latency_ms": 198.44209996517748
   },
   {
    "gt_lines": 3,
@@ -14984,7 +14984,7 @@
    "page_chars": 31,
    "page_errors": 0,
    "image": "000300.png",
-   "latency_ms": 155.16979998210445
+   "latency_ms": 166.50260001188144
   },
   {
    "gt_lines": 4,
@@ -15044,7 +15044,7 @@
    "page_chars": 25,
    "page_errors": 1,
    "image": "000301.png",
-   "latency_ms": 163.96109998458996
+   "latency_ms": 171.2176000000909
   },
   {
    "gt_lines": 1,
@@ -15083,7 +15083,7 @@
    "page_chars": 5,
    "page_errors": 0,
    "image": "000302.png",
-   "latency_ms": 111.62030004197732
+   "latency_ms": 136.44830003613606
   },
   {
    "gt_lines": 2,
@@ -15129,7 +15129,7 @@
    "page_chars": 17,
    "page_errors": 2,
    "image": "000303.png",
-   "latency_ms": 144.99629999045283
+   "latency_ms": 135.20299998344854
   },
   {
    "gt_lines": 3,
@@ -15182,7 +15182,7 @@
    "page_chars": 23,
    "page_errors": 0,
    "image": "000304.png",
-   "latency_ms": 138.92169995233417
+   "latency_ms": 156.03430004557595
   },
   {
    "gt_lines": 2,
@@ -15228,7 +15228,7 @@
    "page_chars": 45,
    "page_errors": 1,
    "image": "000305.png",
-   "latency_ms": 124.08989999676123
+   "latency_ms": 167.76460001710802
   },
   {
    "gt_lines": 3,
@@ -15281,7 +15281,7 @@
    "page_chars": 31,
    "page_errors": 0,
    "image": "000306.png",
-   "latency_ms": 162.87370002828538
+   "latency_ms": 203.0510000186041
   },
   {
    "gt_lines": 1,
@@ -15320,7 +15320,7 @@
    "page_chars": 11,
    "page_errors": 1,
    "image": "000307.png",
-   "latency_ms": 129.38800000119954
+   "latency_ms": 124.39250003080815
   },
   {
    "gt_lines": 1,
@@ -15332,9 +15332,9 @@
    },
    "errors": {
     "h": 0,
-    "v": 1
+    "v": 0
    },
-   "exact": 0,
+   "exact": 1,
    "size_chars": {
     "small": 0,
     "medium": 11,
@@ -15342,7 +15342,7 @@
    },
    "size_errors": {
     "small": 0,
-    "medium": 1,
+    "medium": 0,
     "large": 0
    },
    "orient_ok": 1,
@@ -15350,16 +15350,16 @@
    "lines": [
     {
      "gt": "こいつに赤石を渡すのは",
-     "pred": "こいつに元石を渡すのは",
-     "errors": 1,
+     "pred": "こいつに赤石を渡すのは",
+     "errors": 0,
      "is_vertical": true,
      "size": 18
     }
    ],
    "page_chars": 11,
-   "page_errors": 1,
+   "page_errors": 0,
    "image": "000308.png",
-   "latency_ms": 103.38440001942217
+   "latency_ms": 116.42430000938475
   },
   {
    "gt_lines": 3,
@@ -15412,7 +15412,7 @@
    "page_chars": 57,
    "page_errors": 1,
    "image": "000309.png",
-   "latency_ms": 149.74209998035803
+   "latency_ms": 187.80499999411404
   },
   {
    "gt_lines": 1,
@@ -15451,7 +15451,7 @@
    "page_chars": 13,
    "page_errors": 3,
    "image": "000310.png",
-   "latency_ms": 132.62530002975836
+   "latency_ms": 139.1977000166662
   },
   {
    "gt_lines": 2,
@@ -15463,7 +15463,7 @@
    },
    "errors": {
     "h": 0,
-    "v": 20
+    "v": 15
    },
    "exact": 0,
    "size_chars": {
@@ -15472,7 +15472,7 @@
     "large": 0
    },
    "size_errors": {
-    "small": 20,
+    "small": 15,
     "medium": 0,
     "large": 0
    },
@@ -15488,16 +15488,16 @@
     },
     {
      "gt": "後日赤子が取り換えられたのが",
-     "pred": "学ー年テがズリえュたの",
-     "errors": 10,
+     "pred": "楽ヨテが取り真えられたのが",
+     "errors": 5,
      "is_vertical": true,
      "size": 11
     }
    ],
    "page_chars": 24,
-   "page_errors": 18,
+   "page_errors": 13,
    "image": "000311.png",
-   "latency_ms": 122.6658999803476
+   "latency_ms": 128.4604999818839
   },
   {
    "gt_lines": 4,
@@ -15557,7 +15557,7 @@
    "page_chars": 28,
    "page_errors": 0,
    "image": "000312.png",
-   "latency_ms": 163.09759998694062
+   "latency_ms": 188.63129999954253
   },
   {
    "gt_lines": 4,
@@ -15617,7 +15617,7 @@
    "page_chars": 47,
    "page_errors": 0,
    "image": "000313.png",
-   "latency_ms": 168.64419996272773
+   "latency_ms": 170.4166000126861
   },
   {
    "gt_lines": 2,
@@ -15629,7 +15629,7 @@
    },
    "errors": {
     "h": 0,
-    "v": 14
+    "v": 8
    },
    "exact": 0,
    "size_chars": {
@@ -15639,7 +15639,7 @@
    },
    "size_errors": {
     "small": 0,
-    "medium": 14,
+    "medium": 8,
     "large": 0
    },
    "orient_ok": 1,
@@ -15647,8 +15647,8 @@
    "lines": [
     {
      "gt": "特務課からしても頭の痛い存在だ",
-     "pred": "発�がらして頭の肩宿",
-     "errors": 10,
+     "pred": "特務訳がらしても頭の痛い官面だ",
+     "errors": 4,
      "is_vertical": true,
      "size": 17
     },
@@ -15661,9 +15661,9 @@
     }
    ],
    "page_chars": 19,
-   "page_errors": 14,
+   "page_errors": 8,
    "image": "000314.png",
-   "latency_ms": 97.26840001530945
+   "latency_ms": 134.39190003555268
   },
   {
    "gt_lines": 3,
@@ -15675,9 +15675,9 @@
    },
    "errors": {
     "h": 0,
-    "v": 5
+    "v": 1
    },
-   "exact": 1,
+   "exact": 2,
    "size_chars": {
     "small": 0,
     "medium": 39,
@@ -15685,7 +15685,7 @@
    },
    "size_errors": {
     "small": 0,
-    "medium": 5,
+    "medium": 1,
     "large": 0
    },
    "orient_ok": 3,
@@ -15693,8 +15693,8 @@
    "lines": [
     {
      "gt": "コノハもウィンドウズ以外知らないもん",
-     "pred": "コハもウィンドウズ以外知ないもん",
-     "errors": 2,
+     "pred": "コノバもウィンドウズ以外知らないもん",
+     "errors": 1,
      "is_vertical": true,
      "size": 21
     },
@@ -15707,16 +15707,16 @@
     },
     {
      "gt": "その話、詳しく聞かせてくれないか。",
-     "pred": "その話、詳しく聞がせてくれいか",
-     "errors": 3,
+     "pred": "その話、詳しく聞かせてくれないか。",
+     "errors": 0,
      "is_vertical": true,
      "size": 21
     }
    ],
    "page_chars": 39,
-   "page_errors": 5,
+   "page_errors": 1,
    "image": "000315.png",
-   "latency_ms": 134.32789995567873
+   "latency_ms": 176.1059999698773
   },
   {
    "gt_lines": 1,
@@ -15755,7 +15755,7 @@
    "page_chars": 3,
    "page_errors": 0,
    "image": "000316.png",
-   "latency_ms": 103.4356999443844
+   "latency_ms": 147.06739998655394
   },
   {
    "gt_lines": 1,
@@ -15794,7 +15794,7 @@
    "page_chars": 9,
    "page_errors": 0,
    "image": "000317.png",
-   "latency_ms": 132.50020000850782
+   "latency_ms": 109.54420000780374
   },
   {
    "gt_lines": 2,
@@ -15840,7 +15840,7 @@
    "page_chars": 25,
    "page_errors": 0,
    "image": "000318.png",
-   "latency_ms": 135.68969996413216
+   "latency_ms": 146.70270000351593
   },
   {
    "gt_lines": 4,
@@ -15852,7 +15852,7 @@
    },
    "errors": {
     "h": 0,
-    "v": 9
+    "v": 3
    },
    "exact": 1,
    "size_chars": {
@@ -15863,7 +15863,7 @@
    "size_errors": {
     "small": 0,
     "medium": 0,
-    "large": 9
+    "large": 3
    },
    "orient_ok": 4,
    "fp_chars": 0,
@@ -15884,23 +15884,23 @@
     },
     {
      "gt": "敵の気配を感じる。気をつけて。",
-     "pred": "敵の配を辰じる・気をうけて。",
-     "errors": 4,
+     "pred": "敵の気配を感じるゅ気をつけて。",
+     "errors": 1,
      "is_vertical": true,
      "size": 34
     },
     {
      "gt": "戸部に貸し出してやってほしい",
-     "pred": "「部に貸ししってほしい",
-     "errors": 4,
+     "pred": "戸部に貸し出してやつてほしい",
+     "errors": 1,
      "is_vertical": true,
      "size": 34
     }
    ],
    "page_chars": 35,
-   "page_errors": 9,
+   "page_errors": 3,
    "image": "000319.png",
-   "latency_ms": 131.11040001967922
+   "latency_ms": 152.0752999931574
   },
   {
    "gt_lines": 3,
@@ -15953,7 +15953,7 @@
    "page_chars": 39,
    "page_errors": 0,
    "image": "000320.png",
-   "latency_ms": 157.09290001541376
+   "latency_ms": 223.3181000337936
   },
   {
    "gt_lines": 2,
@@ -15999,7 +15999,7 @@
    "page_chars": 10,
    "page_errors": 7,
    "image": "000321.png",
-   "latency_ms": 113.45459998119622
+   "latency_ms": 147.4574999883771
   },
   {
    "gt_lines": 3,
@@ -16052,7 +16052,7 @@
    "page_chars": 29,
    "page_errors": 8,
    "image": "000322.png",
-   "latency_ms": 139.35130002209917
+   "latency_ms": 138.7700999621302
   },
   {
    "gt_lines": 3,
@@ -16105,7 +16105,7 @@
    "page_chars": 33,
    "page_errors": 5,
    "image": "000323.png",
-   "latency_ms": 166.88440000871196
+   "latency_ms": 176.13630002597347
   },
   {
    "gt_lines": 2,
@@ -16151,7 +16151,7 @@
    "page_chars": 20,
    "page_errors": 2,
    "image": "000324.png",
-   "latency_ms": 139.47350002126768
+   "latency_ms": 176.99959996389225
   },
   {
    "gt_lines": 1,
@@ -16190,7 +16190,7 @@
    "page_chars": 18,
    "page_errors": 18,
    "image": "000325.png",
-   "latency_ms": 90.24819999467582
+   "latency_ms": 127.94849998317659
   },
   {
    "gt_lines": 3,
@@ -16202,7 +16202,7 @@
    },
    "errors": {
     "h": 0,
-    "v": 4
+    "v": 6
    },
    "exact": 1,
    "size_chars": {
@@ -16211,7 +16211,7 @@
     "large": 0
    },
    "size_errors": {
-    "small": 4,
+    "small": 6,
     "medium": 0,
     "large": 0
    },
@@ -16234,16 +16234,16 @@
     },
     {
      "gt": "ああ。夕べいきなり",
-     "pred": "ああ。タバ!きなり",
-     "errors": 3,
+     "pred": "あ、あ。�タバ・いきなり",
+     "errors": 5,
      "is_vertical": true,
      "size": 15
     }
    ],
    "page_chars": 23,
-   "page_errors": 4,
+   "page_errors": 6,
    "image": "000326.png",
-   "latency_ms": 117.6658000331372
+   "latency_ms": 167.3307999735698
   },
   {
    "gt_lines": 4,
@@ -16255,7 +16255,7 @@
    },
    "errors": {
     "h": 0,
-    "v": 9
+    "v": 6
    },
    "exact": 0,
    "size_chars": {
@@ -16265,7 +16265,7 @@
    },
    "size_errors": {
     "small": 0,
-    "medium": 9,
+    "medium": 6,
     "large": 0
    },
    "orient_ok": 3,
@@ -16280,15 +16280,15 @@
     },
     {
      "gt": "地図を確認してから出発しよう。",
-     "pred": "地図を確認してかっ出しよう",
-     "errors": 3,
+     "pred": "地図を確認してから出発しよう、",
+     "errors": 1,
      "is_vertical": true,
      "size": 17
     },
     {
      "gt": "ナルセナさんナルセナさん!",
-     "pred": "ナルヤナさんナルセナんー",
-     "errors": 3,
+     "pred": "ナルセナさん、ナルセナさんー",
+     "errors": 2,
      "is_vertical": true,
      "size": 17
     },
@@ -16301,9 +16301,9 @@
     }
    ],
    "page_chars": 38,
-   "page_errors": 9,
+   "page_errors": 6,
    "image": "000327.png",
-   "latency_ms": 114.12689997814596
+   "latency_ms": 178.96680004196241
   },
   {
    "gt_lines": 4,
@@ -16363,7 +16363,7 @@
    "page_chars": 32,
    "page_errors": 0,
    "image": "000328.png",
-   "latency_ms": 156.6154999891296
+   "latency_ms": 198.86840000981465
   },
   {
    "gt_lines": 1,
@@ -16402,7 +16402,7 @@
    "page_chars": 9,
    "page_errors": 0,
    "image": "000329.png",
-   "latency_ms": 115.58159999549389
+   "latency_ms": 153.05050002643839
   },
   {
    "gt_lines": 2,
@@ -16448,7 +16448,7 @@
    "page_chars": 29,
    "page_errors": 5,
    "image": "000330.png",
-   "latency_ms": 143.33069999702275
+   "latency_ms": 168.9773999969475
   },
   {
    "gt_lines": 4,
@@ -16460,7 +16460,7 @@
    },
    "errors": {
     "h": 0,
-    "v": 7
+    "v": 3
    },
    "exact": 1,
    "size_chars": {
@@ -16471,14 +16471,14 @@
    "size_errors": {
     "small": 0,
     "medium": 0,
-    "large": 7
+    "large": 3
    },
    "orient_ok": 4,
    "fp_chars": 0,
    "lines": [
     {
      "gt": "いっそ死んでしまった方が",
-     "pred": "いっそ・死んでしまった方が",
+     "pred": "いっそ�死んでしまった方が",
      "errors": 1,
      "is_vertical": true,
      "size": 26
@@ -16499,16 +16499,16 @@
     },
     {
      "gt": "私たちは必ず生きて帰る。約束だ。",
-     "pred": "たちは必ず生ぎて帰る。�だ",
-     "errors": 5,
+     "pred": "私たちは必ず生きて帰るっ約束だ。",
+     "errors": 1,
      "is_vertical": true,
      "size": 26
     }
    ],
    "page_chars": 42,
-   "page_errors": 7,
+   "page_errors": 3,
    "image": "000331.png",
-   "latency_ms": 137.16569996904582
+   "latency_ms": 239.76369999581948
   },
   {
    "gt_lines": 4,
@@ -16568,7 +16568,7 @@
    "page_chars": 28,
    "page_errors": 0,
    "image": "000332.png",
-   "latency_ms": 198.37270001880825
+   "latency_ms": 215.83459997782484
   },
   {
    "gt_lines": 1,
@@ -16607,7 +16607,7 @@
    "page_chars": 13,
    "page_errors": 0,
    "image": "000333.png",
-   "latency_ms": 114.30570000084117
+   "latency_ms": 168.23999996995553
   },
   {
    "gt_lines": 1,
@@ -16646,7 +16646,7 @@
    "page_chars": 6,
    "page_errors": 1,
    "image": "000334.png",
-   "latency_ms": 117.70960001740605
+   "latency_ms": 141.27379999263212
   },
   {
    "gt_lines": 1,
@@ -16685,7 +16685,7 @@
    "page_chars": 4,
    "page_errors": 1,
    "image": "000335.png",
-   "latency_ms": 121.38710002182052
+   "latency_ms": 125.14309998368844
   },
   {
    "gt_lines": 2,
@@ -16731,7 +16731,7 @@
    "page_chars": 22,
    "page_errors": 1,
    "image": "000336.png",
-   "latency_ms": 178.72219998389482
+   "latency_ms": 170.92040000716224
   },
   {
    "gt_lines": 2,
@@ -16777,7 +16777,7 @@
    "page_chars": 21,
    "page_errors": 0,
    "image": "000337.png",
-   "latency_ms": 131.2191000324674
+   "latency_ms": 166.47360002389178
   },
   {
    "gt_lines": 4,
@@ -16837,7 +16837,7 @@
    "page_chars": 48,
    "page_errors": 2,
    "image": "000338.png",
-   "latency_ms": 167.07630001474172
+   "latency_ms": 211.9846999994479
   },
   {
    "gt_lines": 1,
@@ -16876,7 +16876,7 @@
    "page_chars": 10,
    "page_errors": 1,
    "image": "000339.png",
-   "latency_ms": 116.54030001955107
+   "latency_ms": 127.99270002869889
   },
   {
    "gt_lines": 1,
@@ -16888,7 +16888,7 @@
    },
    "errors": {
     "h": 0,
-    "v": 3
+    "v": 2
    },
    "exact": 0,
    "size_chars": {
@@ -16898,7 +16898,7 @@
    },
    "size_errors": {
     "small": 0,
-    "medium": 3,
+    "medium": 2,
     "large": 0
    },
    "orient_ok": 1,
@@ -16906,16 +16906,16 @@
    "lines": [
     {
      "gt": "うがったことを言う",
-     "pred": "うかごたことを言っう",
-     "errors": 3,
+     "pred": "うかったことを言」う",
+     "errors": 2,
      "is_vertical": true,
      "size": 20
     }
    ],
    "page_chars": 9,
-   "page_errors": 3,
+   "page_errors": 2,
    "image": "000340.png",
-   "latency_ms": 103.66319998865947
+   "latency_ms": 139.14380001369864
   },
   {
    "gt_lines": 4,
@@ -16975,7 +16975,7 @@
    "page_chars": 35,
    "page_errors": 5,
    "image": "000341.png",
-   "latency_ms": 166.96969995973632
+   "latency_ms": 217.82010002061725
   },
   {
    "gt_lines": 4,
@@ -17035,7 +17035,7 @@
    "page_chars": 42,
    "page_errors": 1,
    "image": "000342.png",
-   "latency_ms": 168.8280000234954
+   "latency_ms": 223.38270000182092
   },
   {
    "gt_lines": 2,
@@ -17081,7 +17081,7 @@
    "page_chars": 24,
    "page_errors": 0,
    "image": "000343.png",
-   "latency_ms": 145.08909999858588
+   "latency_ms": 149.98809999087825
   },
   {
    "gt_lines": 1,
@@ -17120,7 +17120,7 @@
    "page_chars": 7,
    "page_errors": 0,
    "image": "000344.png",
-   "latency_ms": 112.85169998882338
+   "latency_ms": 149.8470000224188
   },
   {
    "gt_lines": 2,
@@ -17132,7 +17132,7 @@
    },
    "errors": {
     "h": 0,
-    "v": 14
+    "v": 13
    },
    "exact": 0,
    "size_chars": {
@@ -17141,7 +17141,7 @@
     "large": 0
    },
    "size_errors": {
-    "small": 14,
+    "small": 13,
     "medium": 0,
     "large": 0
    },
@@ -17150,23 +17150,23 @@
    "lines": [
     {
      "gt": "ほらポッドの件もありますし",
-     "pred": "らホッドのもおリきすし",
+     "pred": "ほらーボッドのFも去りきコし",
      "errors": 6,
      "is_vertical": true,
      "size": 11
     },
     {
      "gt": "弟子に反則をけしかけるような",
-     "pred": "テテに反員きけしかう",
-     "errors": 8,
+     "pred": "テテに反見きけしかけろう",
+     "errors": 7,
      "is_vertical": true,
      "size": 11
     }
    ],
    "page_chars": 27,
-   "page_errors": 14,
+   "page_errors": 13,
    "image": "000345.png",
-   "latency_ms": 115.16250000568107
+   "latency_ms": 175.65229994943365
   },
   {
    "gt_lines": 1,
@@ -17205,7 +17205,7 @@
    "page_chars": 17,
    "page_errors": 1,
    "image": "000346.png",
-   "latency_ms": 111.05790000874549
+   "latency_ms": 140.08949999697506
   },
   {
    "gt_lines": 2,
@@ -17251,7 +17251,7 @@
    "page_chars": 24,
    "page_errors": 4,
    "image": "000347.png",
-   "latency_ms": 132.74179998552427
+   "latency_ms": 164.01110001606867
   },
   {
    "gt_lines": 3,
@@ -17263,7 +17263,7 @@
    },
    "errors": {
     "h": 0,
-    "v": 30
+    "v": 29
    },
    "exact": 0,
    "size_chars": {
@@ -17272,7 +17272,7 @@
     "large": 0
    },
    "size_errors": {
-    "small": 30,
+    "small": 29,
     "medium": 0,
     "large": 0
    },
@@ -17281,8 +17281,8 @@
    "lines": [
     {
      "gt": "私の役目なのではないかという妙な使命感で",
-     "pred": "目なではないかいうな取で",
-     "errors": 9,
+     "pred": "私色目なではないかという使取",
+     "errors": 8,
      "is_vertical": true,
      "size": 15
     },
@@ -17302,9 +17302,9 @@
     }
    ],
    "page_chars": 41,
-   "page_errors": 30,
+   "page_errors": 29,
    "image": "000348.png",
-   "latency_ms": 100.15249997377396
+   "latency_ms": 106.67190002277493
   },
   {
    "gt_lines": 2,
@@ -17350,7 +17350,7 @@
    "page_chars": 8,
    "page_errors": 1,
    "image": "000349.png",
-   "latency_ms": 127.48869997449219
+   "latency_ms": 153.83999998448417
   },
   {
    "gt_lines": 1,
@@ -17389,7 +17389,7 @@
    "page_chars": 14,
    "page_errors": 3,
    "image": "000350.png",
-   "latency_ms": 102.44230000535026
+   "latency_ms": 136.2387000117451
   },
   {
    "gt_lines": 3,
@@ -17442,7 +17442,7 @@
    "page_chars": 13,
    "page_errors": 4,
    "image": "000351.png",
-   "latency_ms": 108.20900002727285
+   "latency_ms": 112.80529998475686
   },
   {
    "gt_lines": 3,
@@ -17495,7 +17495,7 @@
    "page_chars": 47,
    "page_errors": 1,
    "image": "000352.png",
-   "latency_ms": 156.76990000065416
+   "latency_ms": 156.069100019522
   },
   {
    "gt_lines": 3,
@@ -17507,7 +17507,7 @@
    },
    "errors": {
     "h": 0,
-    "v": 6
+    "v": 8
    },
    "exact": 0,
    "size_chars": {
@@ -17517,7 +17517,7 @@
    },
    "size_errors": {
     "small": 0,
-    "medium": 6,
+    "medium": 8,
     "large": 0
    },
    "orient_ok": 3,
@@ -17525,15 +17525,15 @@
    "lines": [
     {
      "gt": "ええっそんなもの",
-     "pred": "ええっらんらもの",
-     "errors": 2,
+     "pred": "ええっ1ちんともの",
+     "errors": 3,
      "is_vertical": true,
      "size": 21
     },
     {
      "gt": "ちゃんとしなさいよ!",
-     "pred": "こゃんらしなさいち!",
-     "errors": 3,
+     "pred": "こゃんらしなこいら!",
+     "errors": 4,
      "is_vertical": true,
      "size": 21
     },
@@ -17546,9 +17546,9 @@
     }
    ],
    "page_chars": 22,
-   "page_errors": 6,
+   "page_errors": 8,
    "image": "000353.png",
-   "latency_ms": 136.17719995090738
+   "latency_ms": 167.09160001482815
   },
   {
    "gt_lines": 3,
@@ -17601,7 +17601,7 @@
    "page_chars": 49,
    "page_errors": 3,
    "image": "000354.png",
-   "latency_ms": 148.41070002876222
+   "latency_ms": 193.62479995470494
   },
   {
    "gt_lines": 2,
@@ -17647,7 +17647,7 @@
    "page_chars": 16,
    "page_errors": 10,
    "image": "000355.png",
-   "latency_ms": 97.9833000455983
+   "latency_ms": 132.1782000013627
   },
   {
    "gt_lines": 1,
@@ -17686,7 +17686,7 @@
    "page_chars": 10,
    "page_errors": 0,
    "image": "000356.png",
-   "latency_ms": 107.96370002208278
+   "latency_ms": 124.96760004432872
   },
   {
    "gt_lines": 2,
@@ -17732,7 +17732,7 @@
    "page_chars": 20,
    "page_errors": 0,
    "image": "000357.png",
-   "latency_ms": 120.84520002827048
+   "latency_ms": 133.5823999834247
   },
   {
    "gt_lines": 2,
@@ -17778,7 +17778,7 @@
    "page_chars": 20,
    "page_errors": 3,
    "image": "000358.png",
-   "latency_ms": 123.3757000300102
+   "latency_ms": 136.47000002674758
   },
   {
    "gt_lines": 3,
@@ -17831,7 +17831,7 @@
    "page_chars": 39,
    "page_errors": 8,
    "image": "000359.png",
-   "latency_ms": 143.53370002936572
+   "latency_ms": 165.8074000151828
   },
   {
    "gt_lines": 2,
@@ -17877,7 +17877,7 @@
    "page_chars": 21,
    "page_errors": 0,
    "image": "000360.png",
-   "latency_ms": 134.7927000024356
+   "latency_ms": 132.66949995886534
   },
   {
    "gt_lines": 3,
@@ -17889,7 +17889,7 @@
    },
    "errors": {
     "h": 0,
-    "v": 6
+    "v": 2
    },
    "exact": 1,
    "size_chars": {
@@ -17900,15 +17900,15 @@
    "size_errors": {
     "small": 0,
     "medium": 0,
-    "large": 6
+    "large": 2
    },
    "orient_ok": 3,
    "fp_chars": 0,
    "lines": [
     {
      "gt": "子供にも人権があるっつうの",
-     "pred": "子にも確があるつうの、",
-     "errors": 5,
+     "pred": "子供にも人確があるっつうの",
+     "errors": 1,
      "is_vertical": true,
      "size": 34
     },
@@ -17921,16 +17921,16 @@
     },
     {
      "gt": "会ってみたくなっちゃった。",
-     "pred": "会ってみたくなっちゃったゃ",
+     "pred": "会ってみたくなっちゃった",
      "errors": 1,
      "is_vertical": true,
      "size": 34
     }
    ],
    "page_chars": 36,
-   "page_errors": 6,
+   "page_errors": 2,
    "image": "000361.png",
-   "latency_ms": 121.26230000285432
+   "latency_ms": 148.61869998276234
   },
   {
    "gt_lines": 1,
@@ -17969,7 +17969,7 @@
    "page_chars": 7,
    "page_errors": 1,
    "image": "000362.png",
-   "latency_ms": 117.29620001278818
+   "latency_ms": 115.76570000033826
   },
   {
    "gt_lines": 3,
@@ -18022,7 +18022,7 @@
    "page_chars": 30,
    "page_errors": 1,
    "image": "000363.png",
-   "latency_ms": 137.83899997361004
+   "latency_ms": 150.61660000355914
   },
   {
    "gt_lines": 4,
@@ -18082,7 +18082,7 @@
    "page_chars": 34,
    "page_errors": 3,
    "image": "000364.png",
-   "latency_ms": 174.4516000035219
+   "latency_ms": 175.49609998241067
   },
   {
    "gt_lines": 3,
@@ -18135,7 +18135,7 @@
    "page_chars": 44,
    "page_errors": 0,
    "image": "000365.png",
-   "latency_ms": 144.24650004366413
+   "latency_ms": 186.68409995734692
   },
   {
    "gt_lines": 2,
@@ -18181,7 +18181,7 @@
    "page_chars": 21,
    "page_errors": 0,
    "image": "000366.png",
-   "latency_ms": 139.3891999614425
+   "latency_ms": 137.4165000161156
   },
   {
    "gt_lines": 2,
@@ -18227,7 +18227,7 @@
    "page_chars": 24,
    "page_errors": 1,
    "image": "000367.png",
-   "latency_ms": 131.46170001709834
+   "latency_ms": 139.67530004447326
   },
   {
    "gt_lines": 2,
@@ -18273,7 +18273,7 @@
    "page_chars": 17,
    "page_errors": 1,
    "image": "000368.png",
-   "latency_ms": 106.76429996965453
+   "latency_ms": 133.04230000358075
   },
   {
    "gt_lines": 4,
@@ -18285,9 +18285,9 @@
    },
    "errors": {
     "h": 0,
-    "v": 12
+    "v": 5
    },
-   "exact": 1,
+   "exact": 2,
    "size_chars": {
     "small": 0,
     "medium": 0,
@@ -18296,7 +18296,7 @@
    "size_errors": {
     "small": 0,
     "medium": 0,
-    "large": 12
+    "large": 5
    },
    "orient_ok": 4,
    "fp_chars": 0,
@@ -18310,15 +18310,15 @@
     },
     {
      "gt": "船舶提出冷やす",
-     "pred": "船船・提出、や",
+     "pred": "船�・提出の冷や",
      "errors": 4,
      "is_vertical": true,
      "size": 35
     },
     {
      "gt": "ああそういう言い方やめて",
-     "pred": "ああっそう言い",
-     "errors": 7,
+     "pred": "ああそういう言い方やめて",
+     "errors": 0,
      "is_vertical": true,
      "size": 35
     },
@@ -18331,9 +18331,9 @@
     }
    ],
    "page_chars": 32,
-   "page_errors": 12,
+   "page_errors": 5,
    "image": "000369.png",
-   "latency_ms": 124.36000001616776
+   "latency_ms": 178.55449998751283
   },
   {
    "gt_lines": 4,
@@ -18393,7 +18393,7 @@
    "page_chars": 34,
    "page_errors": 0,
    "image": "000370.png",
-   "latency_ms": 179.55980001715943
+   "latency_ms": 183.5280999657698
   },
   {
    "gt_lines": 1,
@@ -18432,7 +18432,7 @@
    "page_chars": 6,
    "page_errors": 1,
    "image": "000371.png",
-   "latency_ms": 92.44390000822023
+   "latency_ms": 103.21580001618713
   },
   {
    "gt_lines": 3,
@@ -18476,7 +18476,7 @@
     },
     {
      "gt": "ってただ縫ってるだけじゃん!",
-     "pred": "って、ただってるだけじゃん!",
+     "pred": "って、ただにってるだけじゃん!",
      "errors": 2,
      "is_vertical": true,
      "size": 15
@@ -18485,7 +18485,7 @@
    "page_chars": 25,
    "page_errors": 3,
    "image": "000372.png",
-   "latency_ms": 130.0650000339374
+   "latency_ms": 131.2296999967657
   },
   {
    "gt_lines": 2,
@@ -18531,7 +18531,7 @@
    "page_chars": 20,
    "page_errors": 1,
    "image": "000373.png",
-   "latency_ms": 123.5854999977164
+   "latency_ms": 176.67319998145103
   },
   {
    "gt_lines": 1,
@@ -18570,7 +18570,7 @@
    "page_chars": 7,
    "page_errors": 0,
    "image": "000374.png",
-   "latency_ms": 118.91600000672042
+   "latency_ms": 140.26099996408448
   },
   {
    "gt_lines": 1,
@@ -18609,7 +18609,7 @@
    "page_chars": 10,
    "page_errors": 1,
    "image": "000375.png",
-   "latency_ms": 117.90880002081394
+   "latency_ms": 115.63010001555085
   },
   {
    "gt_lines": 3,
@@ -18662,7 +18662,7 @@
    "page_chars": 23,
    "page_errors": 2,
    "image": "000376.png",
-   "latency_ms": 124.92670002393425
+   "latency_ms": 134.93659999221563
   },
   {
    "gt_lines": 1,
@@ -18674,7 +18674,7 @@
    },
    "errors": {
     "h": 0,
-    "v": 3
+    "v": 2
    },
    "exact": 0,
    "size_chars": {
@@ -18684,7 +18684,7 @@
    },
    "size_errors": {
     "small": 0,
-    "medium": 3,
+    "medium": 2,
     "large": 0
    },
    "orient_ok": 1,
@@ -18692,16 +18692,16 @@
    "lines": [
     {
      "gt": "先生頭でもぶつけたのかな",
-     "pred": "先生頭でも一ぶつけたの",
-     "errors": 3,
+     "pred": "先生、頭でも、ぶつけたのかな",
+     "errors": 2,
      "is_vertical": true,
      "size": 23
     }
    ],
    "page_chars": 12,
-   "page_errors": 3,
+   "page_errors": 2,
    "image": "000377.png",
-   "latency_ms": 96.53759998036548
+   "latency_ms": 131.36499997926876
   },
   {
    "gt_lines": 3,
@@ -18754,7 +18754,7 @@
    "page_chars": 35,
    "page_errors": 1,
    "image": "000378.png",
-   "latency_ms": 150.68610000889748
+   "latency_ms": 145.3765999758616
   },
   {
    "gt_lines": 1,
@@ -18793,7 +18793,7 @@
    "page_chars": 12,
    "page_errors": 11,
    "image": "000379.png",
-   "latency_ms": 103.17109996685758
+   "latency_ms": 109.02360000181943
   },
   {
    "gt_lines": 2,
@@ -18839,7 +18839,7 @@
    "page_chars": 11,
    "page_errors": 1,
    "image": "000380.png",
-   "latency_ms": 115.70750002283603
+   "latency_ms": 101.5204000286758
   },
   {
    "gt_lines": 3,
@@ -18892,7 +18892,7 @@
    "page_chars": 33,
    "page_errors": 1,
    "image": "000381.png",
-   "latency_ms": 154.00769998086616
+   "latency_ms": 176.49949999758974
   },
   {
    "gt_lines": 4,
@@ -18904,7 +18904,7 @@
    },
    "errors": {
     "h": 0,
-    "v": 6
+    "v": 5
    },
    "exact": 0,
    "size_chars": {
@@ -18913,7 +18913,7 @@
     "large": 0
    },
    "size_errors": {
-    "small": 6,
+    "small": 5,
     "medium": 0,
     "large": 0
    },
@@ -18922,7 +18922,7 @@
    "lines": [
     {
      "gt": "ちょきんしてるってうわさだぞ",
-     "pred": "ちょきんしてるって、うわさだそ",
+     "pred": "ちょぎんしてるって、うわさだぞ",
      "errors": 2,
      "is_vertical": true,
      "size": 13
@@ -18943,16 +18943,16 @@
     },
     {
      "gt": "はぐらかすことばっかり言って",
-     "pred": "はくらかすことはっかり言って",
-     "errors": 2,
+     "pred": "はぐらかすことはっかり言って",
+     "errors": 1,
      "is_vertical": true,
      "size": 13
     }
    ],
    "page_chars": 41,
-   "page_errors": 6,
+   "page_errors": 5,
    "image": "000382.png",
-   "latency_ms": 150.50059999339283
+   "latency_ms": 145.83530003437772
   },
   {
    "gt_lines": 4,
@@ -18964,7 +18964,7 @@
    },
    "errors": {
     "h": 0,
-    "v": 23
+    "v": 12
    },
    "exact": 0,
    "size_chars": {
@@ -18974,7 +18974,7 @@
    },
    "size_errors": {
     "small": 0,
-    "medium": 23,
+    "medium": 12,
     "large": 0
    },
    "orient_ok": 2,
@@ -18982,8 +18982,8 @@
    "lines": [
     {
      "gt": "名前付けて呼んじゃうあるある。",
-     "pred": "�前付け呼しゃうあるるっ",
-     "errors": 6,
+     "pred": "そ前付けてロんじゃうあるある。",
+     "errors": 2,
      "is_vertical": true,
      "size": 18
     },
@@ -18996,8 +18996,8 @@
     },
     {
      "gt": "ふふっ、驚いた顔をしているわね。",
-     "pred": "ううつい�いをしていった",
-     "errors": 11,
+     "pred": "ふうつ、�いた匹をしているわね。",
+     "errors": 4,
      "is_vertical": true,
      "size": 18
     },
@@ -19010,9 +19010,9 @@
     }
    ],
    "page_chars": 37,
-   "page_errors": 21,
+   "page_errors": 10,
    "image": "000383.png",
-   "latency_ms": 129.90180001361296
+   "latency_ms": 140.9978999872692
   },
   {
    "gt_lines": 3,
@@ -19065,7 +19065,7 @@
    "page_chars": 21,
    "page_errors": 0,
    "image": "000384.png",
-   "latency_ms": 139.87050001742318
+   "latency_ms": 151.25909994821995
   },
   {
    "gt_lines": 2,
@@ -19077,7 +19077,7 @@
    },
    "errors": {
     "h": 0,
-    "v": 13
+    "v": 14
    },
    "exact": 0,
    "size_chars": {
@@ -19086,7 +19086,7 @@
     "large": 0
    },
    "size_errors": {
-    "small": 13,
+    "small": 14,
     "medium": 0,
     "large": 0
    },
@@ -19102,16 +19102,16 @@
     },
     {
      "gt": "今年も頂きますわ。天然氷の。",
-     "pred": "ラ手ュ頂・ますな。天旅光",
-     "errors": 9,
+     "pred": "白ュ・ますな。「天旅力の",
+     "errors": 10,
      "is_vertical": true,
      "size": 11
     }
    ],
    "page_chars": 19,
-   "page_errors": 13,
+   "page_errors": 14,
    "image": "000385.png",
-   "latency_ms": 115.9763999748975
+   "latency_ms": 140.5727999517694
   },
   {
    "gt_lines": 2,
@@ -19157,7 +19157,7 @@
    "page_chars": 16,
    "page_errors": 0,
    "image": "000386.png",
-   "latency_ms": 129.41789999604225
+   "latency_ms": 122.6606999989599
   },
   {
    "gt_lines": 3,
@@ -19210,7 +19210,7 @@
    "page_chars": 39,
    "page_errors": 4,
    "image": "000387.png",
-   "latency_ms": 171.08830000506714
+   "latency_ms": 148.16589996917173
   },
   {
    "gt_lines": 2,
@@ -19256,7 +19256,7 @@
    "page_chars": 22,
    "page_errors": 2,
    "image": "000388.png",
-   "latency_ms": 124.97710000025108
+   "latency_ms": 141.18729997426271
   },
   {
    "gt_lines": 3,
@@ -19309,7 +19309,7 @@
    "page_chars": 32,
    "page_errors": 0,
    "image": "000389.png",
-   "latency_ms": 144.68299999134615
+   "latency_ms": 175.70190003607422
   },
   {
    "gt_lines": 2,
@@ -19355,7 +19355,7 @@
    "page_chars": 30,
    "page_errors": 0,
    "image": "000390.png",
-   "latency_ms": 151.1297000106424
+   "latency_ms": 144.02060001157224
   },
   {
    "gt_lines": 2,
@@ -19401,7 +19401,7 @@
    "page_chars": 45,
    "page_errors": 2,
    "image": "000391.png",
-   "latency_ms": 153.48450001329184
+   "latency_ms": 150.90479998616502
   },
   {
    "gt_lines": 2,
@@ -19447,7 +19447,7 @@
    "page_chars": 19,
    "page_errors": 18,
    "image": "000392.png",
-   "latency_ms": 106.40480002621189
+   "latency_ms": 110.78700004145503
   },
   {
    "gt_lines": 4,
@@ -19507,7 +19507,7 @@
    "page_chars": 33,
    "page_errors": 2,
    "image": "000393.png",
-   "latency_ms": 171.9328000326641
+   "latency_ms": 160.67010001279414
   },
   {
    "gt_lines": 3,
@@ -19519,7 +19519,7 @@
    },
    "errors": {
     "h": 0,
-    "v": 5
+    "v": 3
    },
    "exact": 0,
    "size_chars": {
@@ -19528,7 +19528,7 @@
     "large": 0
    },
    "size_errors": {
-    "small": 5,
+    "small": 3,
     "medium": 0,
     "large": 0
    },
@@ -19551,16 +19551,16 @@
     },
     {
      "gt": "コヒって飲んだことある?",
-     "pred": "ヒって救んだことる?",
-     "errors": 3,
+     "pred": "コヒって救んだことある?",
+     "errors": 1,
      "is_vertical": true,
      "size": 12
     }
    ],
    "page_chars": 26,
-   "page_errors": 5,
+   "page_errors": 3,
    "image": "000394.png",
-   "latency_ms": 149.13269999669865
+   "latency_ms": 140.5996999819763
   },
   {
    "gt_lines": 4,
@@ -19620,7 +19620,7 @@
    "page_chars": 32,
    "page_errors": 0,
    "image": "000395.png",
-   "latency_ms": 192.06259999191388
+   "latency_ms": 176.14359996514395
   },
   {
    "gt_lines": 4,
@@ -19634,7 +19634,7 @@
     "h": 0,
     "v": 11
    },
-   "exact": 0,
+   "exact": 1,
    "size_chars": {
     "small": 0,
     "medium": 0,
@@ -19650,8 +19650,8 @@
    "lines": [
     {
      "gt": "もうそれを確めることができない今",
-     "pred": "もうそれを確めることがでない今",
-     "errors": 1,
+     "pred": "もうそれを確めることができない今",
+     "errors": 0,
      "is_vertical": true,
      "size": 24
     },
@@ -19664,15 +19664,15 @@
     },
     {
      "gt": "ろうをぜんぶ開けなさぁい。",
-     "pred": "ろうをせんぶ開けなざい",
-     "errors": 4,
+     "pred": "ろうをせんぶ開けなざあい。",
+     "errors": 3,
      "is_vertical": true,
      "size": 24
     },
     {
      "gt": "出ました3等の",
-     "pred": "出ました!9等の",
-     "errors": 2,
+     "pred": "出ました!9空、の",
+     "errors": 4,
      "is_vertical": true,
      "size": 24
     }
@@ -19680,7 +19680,7 @@
    "page_chars": 43,
    "page_errors": 11,
    "image": "000396.png",
-   "latency_ms": 131.45129999611527
+   "latency_ms": 169.11850002361462
   },
   {
    "gt_lines": 2,
@@ -19726,7 +19726,7 @@
    "page_chars": 22,
    "page_errors": 8,
    "image": "000397.png",
-   "latency_ms": 136.97819999651983
+   "latency_ms": 128.87369998497888
   },
   {
    "gt_lines": 1,
@@ -19765,7 +19765,7 @@
    "page_chars": 6,
    "page_errors": 1,
    "image": "000398.png",
-   "latency_ms": 120.71640003705397
+   "latency_ms": 119.18909999076277
   },
   {
    "gt_lines": 4,
@@ -19825,7 +19825,7 @@
    "page_chars": 45,
    "page_errors": 2,
    "image": "000399.png",
-   "latency_ms": 155.54489998612553
+   "latency_ms": 160.80809995764866
   }
  ]
 }
