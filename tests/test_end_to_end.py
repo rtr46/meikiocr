@@ -100,3 +100,7 @@ def test_region_matches_cropped_read(ocr, synth_samples):
     dets = ocr.run_detection(image, region=region)
     assert len(dets) == len(full)
     assert all(d["bbox"][0] >= x1 and d["bbox"][1] >= y1 for d in dets)
+
+
+def test_warmup_runs(ocr):
+    ocr.warmup()  # every session accepts its blank input

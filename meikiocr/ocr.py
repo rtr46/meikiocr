@@ -318,7 +318,7 @@ def _get_model_path(repo_id, filename):
 
 
 class MeikiOCR:
-    def __init__(self, provider=None, max_batch_size=8):
+    def __init__(self, provider=None, max_batch_size=8, warmup=False):
         """
         Initializes the meikiocr pipeline by loading detection and recognition models.
 
@@ -329,6 +329,9 @@ class MeikiOCR:
                                       'CPUExecutionProvider' for CPU.
             max_batch_size (int, optional): The maximum batch size for the recognition model
                                             to control memory usage. Defaults to 8.
+            warmup (bool, optional): Run each model once on a blank input during construction,
+                                     so the first real call isn't slowed by ONNX Runtime's
+                                     lazy initialization. Defaults to False.
         """
         ort.set_default_logger_severity(3)
 
@@ -350,6 +353,15 @@ class MeikiOCR:
         self.active_provider = self.det_session.get_providers()[0]
         self.max_batch_size = max_batch_size
         logger.info(f"meikiocr initialized on: {self.active_provider}; max_batch_size = {self.max_batch_size}")
+        if warmup:
+            self.warmup()
+
+    def warmup(self):
+        """Runs the detector and both recognizers once on blank inputs (see `warmup` in __init__)."""
+        det_input, scale = self._preprocess_for_detection(np.zeros((INPUT_DET_HEIGHT, INPUT_DET_WIDTH, 3), np.uint8))
+        self._run_detection_inference(det_input, scale)
+        self._run_recognition_inference(np.zeros((1, 3, INPUT_REC_HEIGHT, INPUT_REC_WIDTH), np.float32), False)
+        self._run_recognition_inference(np.zeros((1, 3, INPUT_VREC_HEIGHT, INPUT_VREC_WIDTH), np.float32), True)
 
     def run_ocr(self, image, det_threshold=0.5, rec_threshold=0.1, punct_conf_factor=1.0, region=None):
         """

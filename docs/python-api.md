@@ -8,7 +8,7 @@ from meikiocr import MeikiOCR
 
 Coordinates in results are integer pixels in the input image's coordinate space, as `[x1, y1, x2, y2]` with `(x1, y1)` the top-left corner.
 
-## `MeikiOCR(provider=None, max_batch_size=8)`
+## `MeikiOCR(provider=None, max_batch_size=8, warmup=False)`
 
 Loads the three ONNX models and creates one ONNX Runtime session for each. This is the expensive step (model download on first use, then session creation), so create one instance and reuse it.
 
@@ -16,6 +16,7 @@ Loads the three ONNX models and creates one ONNX Runtime session for each. This 
 | --- | --- |
 | `provider` | Name of an ONNX Runtime execution provider. Used only if it is in `onnxruntime.get_available_providers()`; otherwise a warning is logged (logger `meikiocr.ocr`) and it is ignored. |
 | `max_batch_size` | Maximum number of line crops sent to the recognition model in one inference call. Lower it to reduce peak memory use, raise it for throughput on GPUs. Only `run_ocr` uses it. |
+| `warmup` | Run each model once on a blank input during construction (also available as the `warmup()` method), so the first real call isn't slowed by ONNX Runtime's lazy initialization. On the CPU this saves little (~15 ms measured); it matters more on GPU providers. |
 
 **Provider selection order:** the requested `provider` if available, then `CUDAExecutionProvider`, then `CPUExecutionProvider`, then whatever providers ONNX Runtime reports. Only one provider is passed to each session.
 

@@ -40,7 +40,7 @@ Layout rule: `meikiocr/` stays a lightweight inference package (numpy, opencv, o
 - [x] `region=(x1, y1, x2, y2)` on `run_ocr`: crop before detection, so small text is detected at a higher effective resolution
 - [ ] `ocr_at_point(image, x, y)`: returns the line and character index under a cursor
 - [ ] Frame cache: skip detection when the frame is unchanged, and re-recognize only changed boxes
-- [ ] Optional warm-up at construction
+- [x] Optional warm-up at construction (`warmup=True` / `warmup()`)
 
 **Cheap speedups:**
 - [ ] FP16 / INT8 (`onnxruntime.quantization`) variants and the TensorRT EP, each benchmarked for CER vs latency
