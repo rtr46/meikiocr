@@ -167,13 +167,14 @@ def _fix_swapped_pairs(text, chars):
     """Corrects two-kanji words the recognizer reliably outputs reversed (see SWAPPED_PAIRS).
 
     Swaps both `text` and the 'char' fields of the matching `chars` entries
-    (mutated in place). Only the first occurrence of each pair is fixed.
+    (mutated in place). Every occurrence of each pair is fixed.
     """
     for wrong, correct in SWAPPED_PAIRS.items():
         idx = text.find(wrong)
-        if idx != -1 and idx + 1 < len(chars):
+        while idx != -1 and idx + 1 < len(chars):
             text = text[:idx] + correct + text[idx + 2:]
             chars[idx]['char'], chars[idx + 1]['char'] = chars[idx + 1]['char'], chars[idx]['char']
+            idx = text.find(wrong, idx + 2)
     return text, chars
 
 

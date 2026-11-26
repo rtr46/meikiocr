@@ -79,7 +79,6 @@ Discovered by reading the code. Useful when debugging or deciding what to fix.
 
 - **README API examples are wrong.** They pass `self` and use `det_threshold`/`rec_threshold` on `run_detection`. The real call is `ocr.run_detection(image, conf_threshold=0.5)`.
 - **`run_detection` has no confidence values** in its result, even though its docstring says it has.
-- **`SWAPPED_PAIRS` fixes only the first occurrence** of each pair per line.
 - **The provider fallback is silent.** An unavailable `provider` argument is ignored without a warning; check `active_provider`.
 - **The ONNX Runtime log level is changed for the whole process** by `set_default_logger_severity(3)` in the constructor.
 - **Line order is by top edge only**, so vertical text doesn't come out in right-to-left column order.

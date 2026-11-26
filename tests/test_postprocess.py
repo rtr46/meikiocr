@@ -67,10 +67,14 @@ class TestFixSwappedPairs:
         text, chars = _fix_swapped_pairs("冗談だ", chars_of("冗談だ"))
         assert text == "冗談だ"
 
-    def test_only_first_occurrence_fixed(self):
-        # Documents current (known-quirk) behavior; see docs/development.md.
-        text, _ = _fix_swapped_pairs("談冗と談冗", chars_of("談冗と談冗"))
-        assert text == "冗談と談冗"
+    def test_every_occurrence_fixed(self):
+        text, chars = _fix_swapped_pairs("談冗と談冗", chars_of("談冗と談冗"))
+        assert text == "冗談と冗談"
+        assert "".join(c["char"] for c in chars) == "冗談と冗談"
+
+    def test_adjacent_occurrences_fixed(self):
+        text, _ = _fix_swapped_pairs("談冗談冗", chars_of("談冗談冗"))
+        assert text == "冗談冗談"
 
 
 # --- _map_char_box -------------------------------------------------------------

@@ -115,7 +115,7 @@ This one step does three jobs: it picks the most confident character where the m
 
 The module-level `_fix_swapped_pairs(text, chars)` fixes a known model error: certain two-kanji words come out in reverse order (for example `儡傀` instead of `傀儡`). `SWAPPED_PAIRS` maps each reversed form to the correct one. When a reversed form is found in `text`, it is replaced and the `char` values of the two matching `chars` entries are swapped. The boxes stay in place, so each box now holds the corrected character for that position.
 
-Only the **first** occurrence of each pair in a line is fixed (`str.find`). To handle another word, add it to `SWAPPED_PAIRS`.
+Every occurrence of each pair in a line is fixed. To handle another word, add it to `SWAPPED_PAIRS`.
 
 ## ONNX Runtime session options
 
