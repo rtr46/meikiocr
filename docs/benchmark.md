@@ -171,6 +171,16 @@ What this means:
 - The window fixes **detection** of small text on large screens, but it hurts large text, slightly hurts small horizontal text (0.084 full screen), and is **not faster**: the detector always runs at 960x544, so a smaller read area saves nothing. It's not a clear win on its own. A version that detects small text only where the full-screen pass found none would be the next thing to try.
 - The biggest remaining error source is the **vertical recognizer**, at any size and any detection. That's a model problem, and the clearest target for training a small replacement on the synthetic data (the "fewer parameters" goal).
 
+## Real screenshots
+
+Put screenshots in `bench/data/real/` (git-ignored, they're private), then pre-fill their labels from the current pipeline and correct them by hand:
+
+```bash
+python tools/label/prefill.py bench/data/real --vis
+```
+
+This writes `<stem>.json` next to every image that has none (`--overwrite` to redo), in the ground-truth format above, with each box and character on one line. `--vis` also draws the numbered line boxes into `bench/data/real/_vis/`. For each file: fix `text`, delete false lines, add missed ones (`text`, `bbox` and `is_vertical` are enough; `chars` is optional), keep `lines` in reading order, then set `meta.reviewed` to `true`. `evaluate.py` warns about files that are still unreviewed, because scoring the pipeline against its own unchecked output measures nothing.
+
 ## Rules for changes
 
 1. Pipeline refactors: `--dump-predictions` output must be byte-identical before and after.

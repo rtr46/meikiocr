@@ -9,7 +9,8 @@ Layout rule: `meikiocr/` stays a lightweight inference package (numpy, opencv, o
 - [x] Extract pure helpers from `ocr.py` (`_nms_1d`, `_map_char_box`, `_plan_vertical_segments`, `_fix_swapped_pairs`) and unit-test them (`tests/`)
 - [x] Synthetic data generator (`tools/synth/`)
 - [x] Scorer with detection P/R, CER, page CER, latency (`bench/evaluate.py`), plus a committed baseline
-- [ ] Real-screenshot set in `bench/data/real/`, 50-100 images including vertical text. Add a labeling helper that pre-fills ground-truth JSON from `run_ocr` output for hand correction
+- [x] Labeling helper that pre-fills ground-truth JSON from `run_ocr` output for hand correction (`tools/label/prefill.py`)
+- [ ] Real-screenshot set in `bench/data/real/`, 50-100 images including vertical text (needs screenshots from the user)
 - [x] Score a running Hotaru (`--hotaru`, `--gray`) and record its baselines
 - [ ] Record a CUDA baseline (`pip install onnxruntime-gpu`)
 

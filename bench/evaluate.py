@@ -89,6 +89,11 @@ def load_dataset(data_dir):
     return items
 
 
+def unreviewed(items):
+    """Names of images whose labels were pre-filled (tools/label/prefill.py) and not yet checked by hand."""
+    return [str(getattr(p, "name", p)) for p, gt in items if gt.get("meta", {}).get("reviewed") is False]
+
+
 def normalize_text(text):
     return unicodedata.normalize("NFKC", text)
 
@@ -226,6 +231,10 @@ def main():
     items = load_dataset(args.data)[: args.limit]
     if not items:
         sys.exit(f"error: no images with ground truth found in {args.data}")
+    pending = unreviewed(items)
+    if pending:
+        print(f"warning: {len(pending)} label file(s) are pre-filled and not reviewed yet "
+              f"(meta.reviewed is false), e.g. {', '.join(pending[:3])}", file=sys.stderr)
 
     if args.hotaru:
         engine = HotaruEngine(args.hotaru)

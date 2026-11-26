@@ -11,6 +11,7 @@ tests/                 pytest suite (not shipped)
 bench/                 benchmark scorer + committed result reports (not shipped)
   evaluate.py, metrics.py, results/*.json, data/ (git-ignored)
 tools/synth/           synthetic ground-truth data generator (not shipped)
+tools/label/           pre-fills labels for real screenshots (not shipped)
 demo.py                end-to-end example on a sample image
 pyproject.toml         packaging, dependencies, entry point, pytest config
 requirements-dev.txt   dev-only deps (pytest, pillow)
