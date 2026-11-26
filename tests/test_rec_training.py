@@ -1,0 +1,95 @@
+# ./tests/test_rec_training.py
+"""Recognizer training (training/rec/): targets decode back to the characters, and the exported
+model's in-graph decoding follows the upstream recognizers' output contract."""
+
+import importlib.util
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+REC = Path(__file__).resolve().parent.parent / "training" / "rec"
+
+
+def _load(name):
+    # training/det has modules of the same names, so load these by path
+    spec = importlib.util.spec_from_file_location(f"rec_{name}", REC / f"{name}.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+data = _load("data")
+
+
+def test_dense_targets_mark_centres_classes_and_boxes():
+    chars = [(7, 10.0, 40.0, 2.0, 30.0), (9, 44.0, 70.0, 0.0, 32.0)]
+    heat, cls, reg, mask = data.dense_targets(chars, [], 480, 4)
+    assert heat.shape == (120,) and mask.all()
+    assert set(np.flatnonzero(heat == 1.0)) == {int(25 // 4), int(57 // 4)}
+    for c, u1, u2, v1, v2 in chars:
+        slots = np.flatnonzero(cls == c)
+        assert len(slots) >= 1
+        for j in slots:  # every core slot's box decodes back to the character
+            centre = (j + 0.5) * 4
+            got = (centre - reg[j, 0] * 32, centre + reg[j, 1] * 32, reg[j, 2] * 32, reg[j, 3] * 32)
+            assert got == pytest.approx((u1, u2, v1, v2), abs=1e-4)
+    assert (cls[(cls != 7) & (cls != 9)] == -1).all()
+
+
+def test_dense_targets_ignore_cut_characters():
+    heat, cls, reg, mask = data.dense_targets([(3, 0.0, 30.0, 0.0, 32.0)], [(300.0, 320.0)], 480, 4)
+    assert mask[75:80].sum() == 0 and mask[:70].all()
+
+
+@pytest.mark.parametrize("vertical", [True, False])
+def test_line_sampler_targets_lie_in_the_content(vertical):
+    gen = pytest.importorskip("generate")
+    fonts = gen.find_fonts()
+    if not fonts:
+        pytest.skip("no Japanese fonts")
+    corpus = gen.Corpus([(["こんにちは世界", "テストです。", "ゲーム「開始」"], 1.0)])
+    vocab = {ord(c): i for i, c in enumerate(sorted(set("こんにちは世界テストです。ゲーム「開始」")))}
+    sampler = data.LineSampler(vertical, vocab, corpus=corpus, fonts=fonts, exclude=set(), seed=1)
+    for _ in range(5):
+        img, t = sampler.sample()
+        assert img.shape == ((3, 480, 32) if vertical else (3, 32, 960)) and img.dtype == np.float32
+        assert 0 <= img.min() and img.max() <= 1
+        length = 480 if vertical else 960
+        for c, u1, u2, v1, v2 in t["chars"]:
+            assert 0 <= u1 < u2 <= length and c in vocab.values()
+        assert len(t["text"]) == len(t["chars"])
+
+
+def test_exported_decoding_contract():
+    torch = pytest.importorskip("torch")
+    model_mod = _load("model")
+
+    class Fake(torch.nn.Module):
+        def __init__(self, vertical):
+            super().__init__()
+            self.vertical, self.stride = vertical, 4
+
+        def forward(self, x):
+            T = (x.shape[2] if self.vertical else x.shape[3]) // 4
+            heat = torch.full((x.shape[0], T), -10.0)
+            heat[0, 5], heat[0, 6], heat[0, 20] = 3.0, 1.0, 2.0  # slot 6 is not a peak
+            cls = torch.zeros(x.shape[0], T, 3)
+            cls[0, 5, 1] = cls[0, 20, 2] = 10.0
+            reg = torch.zeros(x.shape[0], T, 4)
+            reg[0, 5] = torch.tensor([0.25, 0.25, 0.0, 1.0])  # 8 px either side of centre 22, across 0..32
+            return heat, cls, reg
+
+    lut = [0x3042, 0x3044, 0x3046]
+    for vertical in (False, True):
+        exp = model_mod.Exported(Fake(vertical), lut, 24)
+        h, w = (480, 32) if vertical else (32, 960)
+        codes, boxes, scores = exp(torch.zeros(2, 3, h, w), torch.tensor([[w, h]]))
+        assert codes.shape == (2, 24) and boxes.shape == (2, 24, 4) and scores.shape == (2, 24)
+        assert codes[0, 0] == 0x3044 and codes[0, 1] == 0x3046            # sorted by score
+        assert scores[0, 2] < 1e-3                                           # the non-peak slot is suppressed
+        expect = [0, 14, 32, 30] if vertical else [14, 0, 30, 32]
+        assert boxes[0, 0].tolist() == pytest.approx(expect, abs=1e-4)
+        # boxes follow orig_target_sizes, like the upstream models
+        _, boxes2, _ = exp(torch.zeros(1, 3, h, w), torch.tensor([[w * 2, h * 2]]))
+        assert boxes2[0, 0].tolist() == pytest.approx([2 * v for v in expect], abs=1e-4)

@@ -13,3 +13,5 @@ onnxruntime
 # Live training display (training/monitor.py terminal panel, training/watch.py dashboard)
 rich
 nvidia-ml-py
+# Tests (tests/test_rec_training.py runs the torch parts here)
+pytest
