@@ -11,7 +11,10 @@ from meikiocr.ocr import (
     VREC_OVERLAP_PX,
     _char_at_point,
     _choose_providers,
+    _boxes_from_text_map,
     _clamp_region,
+    _seg_input_size,
+    _unshrink,
     group_blocks,
     _fix_swapped_pairs,
     _map_char_box,
@@ -394,3 +397,51 @@ class TestGroupBlocks:
     def test_empty_lines_skipped(self):
         results = [{"text": "", "chars": [], "is_vertical": False}, text_line("ab", [0, 0, 40, 20])]
         assert [b["lines"] for b in group_blocks(results)] == [[1]]
+
+
+# --- segmentation detector postprocessing ---------------------------------------------
+
+class TestUnshrink:
+    def test_inverts_the_training_shrink(self):
+        # a 100x20 line shrunk by 0.2*20 = 4 px per side is 92x12; growing it back restores it
+        assert _unshrink(4, 4, 96, 16, shrink=0.2) == pytest.approx((0, 0, 100, 20))
+
+
+class TestBoxesFromTextMap:
+    def test_two_lines(self):
+        prob = np.zeros((50, 100), np.float32)
+        prob[4:7, 10:60] = 0.9     # a kernel 50x3 cells
+        prob[20:23, 10:40] = 0.8
+        boxes = _boxes_from_text_map(prob, 2.0, 2.0, 200, 100)
+        assert len(boxes) == 2
+        a = boxes[0]["bbox"]
+        # kernel x 10..60, y 4..7 (cells), grown by 3*0.2/0.6 = 1 cell per side, times 2 px per cell
+        assert a == [18, 6, 122, 16]
+        assert boxes[0]["conf"] == pytest.approx(0.9) and boxes[1]["conf"] == pytest.approx(0.8)
+
+    def test_low_confidence_and_tiny_components_dropped(self):
+        prob = np.zeros((20, 20), np.float32)
+        prob[2:4, 2:10] = 0.4      # mean 0.4 < conf_threshold
+        prob[10, 10] = 0.99        # 1 cell < min_area
+        assert _boxes_from_text_map(prob, 1.0, 1.0, 20, 20, conf_threshold=0.5) == []
+
+    def test_clamped_to_image(self):
+        prob = np.zeros((10, 10), np.float32)
+        prob[0:2, 0:10] = 1.0
+        (box,) = _boxes_from_text_map(prob, 4.0, 4.0, 40, 40)
+        assert box["bbox"][0] == 0 and box["bbox"][1] == 0 and box["bbox"][2] == 40
+
+    def test_empty(self):
+        assert _boxes_from_text_map(np.zeros((8, 8), np.float32), 1, 1, 8, 8) == []
+
+
+class TestSegInputSize:
+    def test_small_screen_not_enlarged(self):
+        assert _seg_input_size(960, 544, 1280) == (960, 544)
+
+    def test_large_screen_scaled_to_max_side(self):
+        assert _seg_input_size(2560, 1440, 1280) == (1280, 704)
+
+    def test_multiple_of_32(self):
+        w, h = _seg_input_size(1366, 768, 1600)
+        assert w % 32 == 0 and h % 32 == 0

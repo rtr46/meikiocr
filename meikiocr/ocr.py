@@ -46,6 +46,13 @@ VREC_OVERLAP_PX = 64  # Overlap strictly by 64px in the scaled space
 DET_CONTAINMENT_THRESHOLD = 0.8
 DET_THICKNESS_RATIO = 1.5
 
+# Segmentation text detector (DBNet-style): the model predicts a "text kernel" map,
+# each line box shrunk by SEG_SHRINK of its thickness on every side (training uses
+# the same rule, see training/det/data.py). Boxes are kernels grown back.
+SEG_SHRINK = 0.2
+SEG_BIN_THRESHOLD = 0.3   # kernel pixels: probability above this
+SEG_MIN_AREA = 2          # kernels smaller than this many map cells are noise
+
 X_OVERLAP_THRESHOLD = 0.3
 Y_OVERLAP_THRESHOLD = 0.3
 EPSILON = 1e-6
@@ -152,6 +159,58 @@ def _map_char_box(box, meta, is_vertical):
     if is_vertical and gy2_char <= gy1_char:
         return None
     return [gx1_char, gy1_char, gx2_char, gy2_char]
+
+
+def _unshrink(x1, y1, x2, y2, shrink=SEG_SHRINK):
+    """Grows a kernel box back to the line box it was shrunk from (see SEG_SHRINK).
+
+    A line of thickness t (shorter side) is shrunk by shrink*t per side, leaving
+    t*(1-2*shrink); so each side grows by kernel thickness * shrink/(1-2*shrink).
+    """
+    d = min(x2 - x1, y2 - y1) * shrink / (1 - 2 * shrink)
+    return x1 - d, y1 - d, x2 + d, y2 + d
+
+
+def _boxes_from_text_map(prob, scale_x, scale_y, image_w, image_h, conf_threshold=0.5,
+                         bin_threshold=SEG_BIN_THRESHOLD, min_area=SEG_MIN_AREA):
+    """Line boxes from a segmentation detector's kernel map.
+
+    `prob` is the HxW map; `scale_x`/`scale_y` map one map cell to image pixels.
+    Pixels above `bin_threshold` are grouped into 4-connected components; each
+    component's box is grown back by _unshrink, mapped to the image and clamped.
+    Its confidence is the component's mean probability, and components below
+    `conf_threshold` or `min_area` cells are dropped. Returns [{'bbox', 'conf'}].
+    """
+    mask = (prob > bin_threshold).astype(np.uint8)
+    n, labels, stats, _ = cv2.connectedComponentsWithStats(mask, connectivity=4)
+    if n <= 1:
+        return []
+    sums = np.bincount(labels.ravel(), weights=prob.ravel().astype(np.float64), minlength=n)
+    boxes = []
+    for k in range(1, n):
+        x, y, w, h, area = stats[k]
+        if area < min_area:
+            continue
+        conf = float(sums[k] / area)
+        if conf < conf_threshold:
+            continue
+        # cell k covers [k, k+1) in map units
+        x1, y1, x2, y2 = _unshrink(x, y, x + w, y + h)
+        bx1 = int(np.clip(np.floor(x1 * scale_x), 0, image_w))
+        by1 = int(np.clip(np.floor(y1 * scale_y), 0, image_h))
+        bx2 = int(np.clip(np.ceil(x2 * scale_x), 0, image_w))
+        by2 = int(np.clip(np.ceil(y2 * scale_y), 0, image_h))
+        if bx2 > bx1 and by2 > by1:
+            boxes.append({'bbox': [bx1, by1, bx2, by2], 'conf': conf})
+    return boxes
+
+
+def _seg_input_size(width, height, max_side, multiple=32):
+    """Model input size for the segmentation detector: the image scaled so its long
+    side is at most `max_side` (never enlarged), rounded to multiples of `multiple`."""
+    s = min(1.0, max_side / max(width, height))
+    return (max(multiple, int(round(width * s / multiple)) * multiple),
+            max(multiple, int(round(height * s / multiple)) * multiple))
 
 
 def _suppress_contained_boxes(text_boxes, threshold=DET_CONTAINMENT_THRESHOLD,
