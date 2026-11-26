@@ -18,4 +18,4 @@ def kernel_loss(logits, kernel, mask, neg_ratio=3.0, dice_weight=1.0):
     prob = torch.sigmoid(logits) * mask
     inter = (prob * kernel).sum()
     dice = 1 - 2 * inter / (prob.sum() + (kernel * mask).sum() + 1e-6)
-    return bce_loss + dice_weight * dice, {"bce": float(bce_loss), "dice": float(dice)}
+    return bce_loss + dice_weight * dice, {"bce": float(bce_loss.detach()), "dice": float(dice.detach())}
