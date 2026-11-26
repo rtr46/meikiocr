@@ -10,3 +10,6 @@ pillow
 opencv-python-headless
 onnx
 onnxruntime
+# Live training display (training/monitor.py terminal panel, training/watch.py dashboard)
+rich
+nvidia-ml-py
