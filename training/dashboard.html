@@ -508,7 +508,11 @@ function render() {
   };
 
   // loss: raw ghosts + smoothed
-  const lossKeys = [["loss", "loss", colors[0]], ["bce", "bce", colors[1]], ["dice", "dice", colors[2]]];
+  const meta = new Set(["type", "iter", "time", "loss", "lr", "its", "data_wait", "grad_norm", "grad_norm_max", "pos_frac",
+    "loss_ema", "elapsed_s", "eta_s"]);
+  const parts = [];
+  for (const r of tr) for (const k of Object.keys(r)) if (!meta.has(k) && !k.startsWith("gpu") && typeof r[k] === "number" && !parts.includes(k)) parts.push(k);
+  const lossKeys = [["loss", "loss", colors[0]], ...parts.map((k, i) => [k, k, colors[(i + 1) % colors.length]])];
   const lossSeries = [];
   for (const [name, key, color] of lossKeys) {
     const p = pts(tr, key);
@@ -552,7 +556,8 @@ function render() {
 
 function renderValTable(d, bestVal) {
   const cols = [["precision", "P"], ["recall", "R"], ["f1", "F1"], ["recall_small", "R small"], ["recall_medium", "R med"],
-    ["recall_large", "R large"], ["recall_horizontal", "R horiz"], ["recall_vertical", "R vert"], ["fn", "missed"], ["fp", "false+"], ["ms_per_image", "ms/img"]]
+    ["recall_large", "R large"], ["recall_horizontal", "R horiz"], ["recall_vertical", "R vert"], ["fn", "missed"], ["fp", "false+"], ["ms_per_image", "ms/img"],
+    ["cer", "CER"], ["cer_small", "CER small"], ["cer_medium", "CER med"], ["cer_large", "CER large"], ["first_char_miss", "1st miss"]]
     .filter(([k]) => d.val.some((v) => v[k] != null));
   if (!d.val.length) { $("valtable").innerHTML = `<tr><td class="empty">no validation yet</td></tr>`; return; }
   const rows = d.val.map((v, i) => {

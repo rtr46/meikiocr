@@ -25,6 +25,14 @@ from pathlib import Path
 SPARK = "▁▂▃▄▅▆▇█"
 
 
+NOT_LOSS_PARTS = {"loss", "lr", "its", "data_wait", "grad_norm", "grad_norm_max", "pos_frac", "loss_ema"}
+
+
+def loss_parts(scalars):
+    """The loss components in a train record, in the order the loop gave them (detector: bce, dice)."""
+    return [k for k, v in scalars.items() if k not in NOT_LOSS_PARTS and isinstance(v, (int, float))]
+
+
 def ema(prev, x, alpha=0.1):
     """Exponential moving average; the first value seeds it."""
     if prev is None or not math.isfinite(prev):
@@ -185,7 +193,8 @@ class RunMonitor:
         self.loss_ema = None
         self.val_seconds = 0.0
         self.last_train = {}
-        self.history = {k: deque(maxlen=400) for k in ("loss", "bce", "dice", "grad_norm", "its")}
+        self.history = {k: deque(maxlen=400) for k in ("loss", "grad_norm", "its")}
+        self.loss_parts = []  # the loss components the training loop reports (detector: bce, dice)
         self.vals, self.events, self.gpu = [], deque(maxlen=6), {}
         self.best, self.best_f1 = None, best_f1
         self._gpu = GpuStats()
@@ -228,6 +237,11 @@ class RunMonitor:
                     f.write(json.dumps(r) + "\n")
         for r in kept:
             if r["type"] == "train":
+                for k in loss_parts({k: v for k, v in r.items() if k not in ("type", "iter", "time", "elapsed_s", "eta_s")
+                                     and not k.startswith("gpu")}):
+                    if k not in self.history:
+                        self.history[k] = deque(maxlen=400)
+                        self.loss_parts.append(k)
                 for k in self.history:
                     if r.get(k) is not None:
                         self.history[k].append(r[k])
@@ -284,6 +298,10 @@ class RunMonitor:
                 self.event(f"loss spike: {loss:.4f} vs moving average {self.loss_ema:.4f}")
             self.loss_ema = ema(self.loss_ema, loss, 0.2)
             self._bad_loss_logged = False
+        for k in loss_parts(scalars):
+            if k not in self.history:
+                self.history[k] = deque(maxlen=400)
+                self.loss_parts.append(k)
         for k in self.history:
             if scalars.get(k) is not None:
                 self.history[k].append(scalars[k])
@@ -293,7 +311,8 @@ class RunMonitor:
                "elapsed_s": time.time() - self.t_start, "eta_s": eta, **self.gpu}
         self.last_train = self._write(rec)
         if not quiet:
-            line = (f"iter {it} loss {scalars['loss']:.4f} bce {scalars['bce']:.4f} dice {scalars['dice']:.4f} "
+            parts = "".join(f" {k} {scalars[k]:.4f}" for k in loss_parts(scalars))
+            line = (f"iter {it} loss {scalars['loss']:.4f}{parts} "
                     f"lr {scalars['lr']:.2e} {its:.2f} it/s data-wait {scalars.get('data_wait', 0):.0%}")
             if self.live:  # the panel shows it; keep log.txt complete without flooding the terminal
                 self.log.write(line + "\n")
@@ -373,7 +392,7 @@ class RunMonitor:
         stats.add_column(justify="right", width=8)
         stats.add_column(style="cyan")
         stats.add_column(style="dim")
-        for key, label in (("loss", "loss"), ("bce", "bce"), ("dice", "dice"), ("grad_norm", "grad")):
+        for key, label in [("loss", "loss")] + [(k, k) for k in self.loss_parts] + [("grad_norm", "grad")]:
             h = self.history[key]
             if not h:
                 continue
