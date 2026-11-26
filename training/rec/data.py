@@ -78,8 +78,17 @@ def _strip(text):
 class LineSampler:
     """Renders recognizer inputs and their character targets. `vocab` maps code point -> class index."""
 
-    def __init__(self, vertical, vocab, corpus=None, fonts=None, exclude=None, seed=0, max_chars=None):
+    def __init__(self, vertical, vocab, corpus=None, fonts=None, exclude=None, seed=0, max_chars=None,
+                 pseudo=(), pseudo_ratio=0.0):
+        """`pseudo`: records from training/pseudo_label.load_pseudo; their lines of this orientation (with
+        every character in the vocabulary) are used a `pseudo_ratio` of the time instead of rendered ones."""
         self.vertical = vertical
+        self.pseudo_lines = [(rec["image_path"], [(c["char"], c["bbox"]) for c in l["chars"]],
+                              int(min(l["bbox"][2] - l["bbox"][0], l["bbox"][3] - l["bbox"][1])))
+                             for rec in pseudo for l in rec["lines"]
+                             if l["is_vertical"] == vertical and l["chars"] and all(ord(c["char"]) in vocab for c in l["chars"])]
+        self.pseudo_ratio = pseudo_ratio if self.pseudo_lines else 0.0
+        self._image_cache = (None, None)
         self.vocab = vocab
         self.corpus = corpus if corpus is not None else G.Corpus.default()
         self.fonts = fonts if fonts is not None else G.find_fonts()
@@ -238,6 +247,14 @@ class LineSampler:
         lines = [[(ch, [v * pixel_scale for v in b]) for ch, b, _, _ in p] for p in placed]
         return bgr, lines, target
 
+    def _pseudo_block(self):
+        """A teacher-labeled line from a real screenshot, as (BGR image, [its chars], size)."""
+        path, chars, size = self.rng.choice(self.pseudo_lines)
+        if self._image_cache[0] != path:
+            self._image_cache = (path, cv2.imread(path, cv2.IMREAD_COLOR))
+        img = self._image_cache[1]
+        return None if img is None else (img, [chars], size)
+
     # --- cutting like the pipeline ----------------------------------------------------------------
 
     def _detector_box(self, chars, img_w, img_h):
@@ -295,7 +312,8 @@ class LineSampler:
         """(image float32 CHW BGR in [0,1], targets) where targets = {'chars': [(class, u1, u2, v1, v2)],
         'ignore': [(u1, u2)], 'text': str, 'size': px}; u along the reading direction in model pixels."""
         for _ in range(20):
-            block = self._render_block()
+            use_pseudo = self.pseudo_ratio and self.rng.random() < self.pseudo_ratio
+            block = self._pseudo_block() if use_pseudo else self._render_block()
             if block is None:
                 continue
             img, lines, size = block
@@ -366,13 +384,15 @@ try:
     class LineDataset(torch.utils.data.IterableDataset):
         """Endless samples; each DataLoader worker renders with its own seed."""
 
-        def __init__(self, vertical, vocab, stride, seed):
+        def __init__(self, vertical, vocab, stride, seed, pseudo=(), pseudo_ratio=0.0):
             self.vertical, self.vocab, self.stride, self.seed = vertical, vocab, stride, seed
+            self.pseudo, self.pseudo_ratio = pseudo, pseudo_ratio
 
         def __iter__(self):
             info = torch.utils.data.get_worker_info()
             wid = info.id if info else 0
-            sampler = LineSampler(self.vertical, self.vocab, seed=self.seed * 1000 + wid)
+            sampler = LineSampler(self.vertical, self.vocab, seed=self.seed * 1000 + wid, pseudo=self.pseudo,
+                                  pseudo_ratio=self.pseudo_ratio)
             length = INPUT_VREC_HEIGHT if self.vertical else INPUT_REC_WIDTH
             while True:
                 img, t = sampler.sample()

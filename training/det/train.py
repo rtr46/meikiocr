@@ -37,6 +37,7 @@ from loss import kernel_loss  # noqa: E402
 from metrics import match_boxes  # noqa: E402
 from model import TextDetector  # noqa: E402
 from monitor import RunMonitor  # noqa: E402
+from pseudo_label import load_pseudo  # noqa: E402
 
 from meikiocr.ocr import _boxes_from_text_map, _seg_input_size, _suppress_contained_boxes  # noqa: E402
 
@@ -120,6 +121,9 @@ def main():
     ap.add_argument("--val-data", default=str(ROOT / "bench" / "data" / "det-val"))
     ap.add_argument("--val-every", type=int, default=2000)
     ap.add_argument("--val-max-side", type=int, default=1600)
+    ap.add_argument("--pseudo-dir", help="teacher-labeled screenshots (training/pseudo_label.py) to mix in")
+    ap.add_argument("--pseudo-ratio", type=float, default=0.3, help="share of screens drawn from --pseudo-dir")
+    ap.add_argument("--init", type=Path, help="start from these weights (e.g. another run's best.pt)")
     ap.add_argument("--resume", action="store_true", help="continue from runs/<name>/last.pt")
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--previews", type=int, default=4, help="val images to preview at each validation (0: none)")
@@ -142,7 +146,9 @@ def main():
         model.load_state_dict(ck["model"])
         opt.load_state_dict(ck["opt"])
         start, best = ck["iter"], ck.get("best", -1.0)
-    config = vars(args) | {"params": sum(p.numel() for p in model.parameters())}
+    elif args.init:
+        model.load_state_dict(torch.load(args.init, map_location="cuda")["model"])
+    config = vars(args) | {"params": sum(p.numel() for p in model.parameters()), "init": str(args.init) if args.init else None}
     (run / "config.json").write_text(json.dumps(config, indent=1), encoding="utf-8")
     mon = RunMonitor(run, args.iters, start_iter=start, val_every=args.val_every, config=config, best_f1=best,
                      live=False if args.no_live else None, val_columns=VAL_COLUMNS)
@@ -155,7 +161,11 @@ def main():
             return args.lr * (i + 1) / args.warmup
         return args.lr * 0.5 * (1 + math.cos(math.pi * (i - args.warmup) / max(1, args.iters - args.warmup)))
 
-    sampler = ScreenSampler(crop=args.crop, stride=args.stride, seed=args.seed + start)
+    pseudo = load_pseudo(args.pseudo_dir) if args.pseudo_dir else []
+    if args.pseudo_dir:
+        mon.say(f"{len(pseudo)} pseudo-labeled screens from {args.pseudo_dir}, ratio {args.pseudo_ratio}")
+    sampler = ScreenSampler(crop=args.crop, stride=args.stride, seed=args.seed + start, pseudo=pseudo,
+                            pseudo_ratio=args.pseudo_ratio)
     loader = torch.utils.data.DataLoader(make_dataset(sampler), batch_size=args.batch, num_workers=args.workers,
                                          pin_memory=True, persistent_workers=args.workers > 0,
                                          prefetch_factor=4 if args.workers else None)

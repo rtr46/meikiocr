@@ -98,11 +98,15 @@ def augment(rng, img):
 
 
 class ScreenSampler:
-    """Draws (image, kernel, mask) training crops from synthetic screens. Picklable for DataLoader workers."""
+    """Draws (image, kernel, mask) training crops from synthetic screens and, with `pseudo` (records from
+    training/pseudo_label.load_pseudo), from teacher-labeled real screenshots a `pseudo_ratio` of the time;
+    their "ignore" regions are masked out of the loss. Picklable for DataLoader workers."""
 
-    def __init__(self, crop=640, stride=2, max_sides=(960, 1280, 1600), jitter=1.3, seed=1, crops_per_screen=3):
+    def __init__(self, crop=640, stride=2, max_sides=(960, 1280, 1600), jitter=1.3, seed=1, crops_per_screen=3,
+                 pseudo=(), pseudo_ratio=0.0):
         self.crop, self.stride, self.max_sides, self.jitter, self.seed = crop, stride, max_sides, jitter, seed
         self.crops_per_screen = crops_per_screen
+        self.pseudo, self.pseudo_ratio = list(pseudo), pseudo_ratio if pseudo else 0.0
         self._corpus = self._fonts = None
 
     def _setup(self):
@@ -117,19 +121,26 @@ class ScreenSampler:
     def samples(self, rng):
         """`crops_per_screen` crops of one rendered screen, each at its own scale and position
         (rendering is the slow part, so each screen is used more than once)."""
+        if self.pseudo and rng.random() < self.pseudo_ratio:
+            rec = rng.choice(self.pseudo)
+            screen = cv2.imread(rec["image_path"], cv2.IMREAD_COLOR)
+            if screen is not None:
+                return [self._crop(rng, screen, rec["lines"], rec.get("ignore", ())) for _ in range(self.crops_per_screen)]
         from screens import make_screen
         self._setup()
         pil, lines = make_screen(rng, self._corpus, self._fonts)
         screen = np.asarray(pil)[:, :, ::-1]  # RGB -> BGR
         return [self._crop(rng, screen, lines) for _ in range(self.crops_per_screen)]
 
-    def _crop(self, rng, img, lines):
+    def _crop(self, rng, img, lines, ignore=()):
         h, w = img.shape[:2]
         s = min(1.0, rng.choice(self.max_sides) / max(w, h))
         s *= math.exp(rng.uniform(-math.log(self.jitter), math.log(self.jitter)))
         nw, nh = max(1, int(round(w * s))), max(1, int(round(h * s)))
         img = cv2.resize(img, (nw, nh), interpolation=cv2.INTER_AREA if s < 1 else cv2.INTER_LINEAR)
-        boxes = [[v * nw / w if i % 2 == 0 else v * nh / h for i, v in enumerate(l["bbox"])] for l in lines]
+        scale_box = lambda b: [v * nw / w if i % 2 == 0 else v * nh / h for i, v in enumerate(b)]
+        boxes = [scale_box(l["bbox"]) for l in lines]
+        ignore = [scale_box(b) for b in ignore]
 
         c = self.crop
         if boxes and rng.random() < 0.8:  # centre most crops near a line, so crops aren't mostly background
@@ -143,6 +154,7 @@ class ScreenSampler:
         part = img[y0:y0 + c, x0:x0 + c]
         canvas[:part.shape[0], :part.shape[1]] = part
         kept, ignored = crop_boxes(boxes, x0, y0, c, c)
+        ignored += crop_boxes(ignore, x0, y0, c, c, keep=0.0)[0]  # every visible part of an ignore region
         canvas = augment(rng, canvas)
         kernel, mask = kernel_targets(kept, c, c, self.stride, ignore=ignored)
         return canvas, kernel, mask

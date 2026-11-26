@@ -37,6 +37,7 @@ from data import LineDataset  # noqa: E402
 from metrics import edit_distance  # noqa: E402
 from model import Exported, Recognizer  # noqa: E402
 from monitor import RunMonitor  # noqa: E402
+from pseudo_label import load_pseudo  # noqa: E402
 from vocab import load_vocab  # noqa: E402
 
 from meikiocr import MeikiOCR  # noqa: E402
@@ -165,6 +166,8 @@ def main():
     ap.add_argument("--val-data", default=None, help="default: bench/data/rec-val-v or rec-val-h")
     ap.add_argument("--val-limit", type=int, default=300)
     ap.add_argument("--val-every", type=int, default=5000)
+    ap.add_argument("--pseudo-dir", help="teacher-labeled screenshots (training/pseudo_label.py) to mix in")
+    ap.add_argument("--pseudo-ratio", type=float, default=0.3, help="share of lines drawn from --pseudo-dir")
     ap.add_argument("--resume", action="store_true")
     ap.add_argument("--init", type=Path, help="start from these weights (e.g. another run's best.pt)")
     ap.add_argument("--seed", type=int, default=1)
@@ -213,7 +216,11 @@ def main():
             return args.lr * (i + 1) / args.warmup
         return args.lr * 0.5 * (1 + math.cos(math.pi * (i - args.warmup) / max(1, args.iters - args.warmup)))
 
-    loader = torch.utils.data.DataLoader(LineDataset(args.vertical, vocab, model.stride, args.seed + start),
+    pseudo = load_pseudo(args.pseudo_dir) if args.pseudo_dir else []
+    if args.pseudo_dir:
+        mon.say(f"{len(pseudo)} pseudo-labeled screens from {args.pseudo_dir}, ratio {args.pseudo_ratio}")
+    loader = torch.utils.data.DataLoader(LineDataset(args.vertical, vocab, model.stride, args.seed + start, pseudo,
+                                                     args.pseudo_ratio),
                                          batch_size=args.batch, num_workers=args.workers, pin_memory=True,
                                          persistent_workers=args.workers > 0,
                                          prefetch_factor=4 if args.workers else None)
