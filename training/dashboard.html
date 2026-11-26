@@ -91,6 +91,14 @@ tr.best td:first-child::before { content: "★ "; color: var(--s4); }
 .lvl-warn::before { content: "⚠ "; color: var(--warn); }
 .empty { color: var(--ink-2); padding: 24px; text-align: center; }
 input[type=range] { width: 240px; max-width: 100%; }
+[data-tip] { cursor: help; text-decoration: underline dotted var(--axis); text-underline-offset: 3px;
+  text-decoration-thickness: 1px; }
+[data-tip]:focus-visible { outline: 2px solid var(--s1); outline-offset: 2px; border-radius: 3px; }
+#tipbox { position: fixed; z-index: 10; max-width: 320px; pointer-events: none; display: none;
+  background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-radius: 8px;
+  padding: 8px 10px; font-size: 12.5px; line-height: 1.45; font-weight: 400; white-space: normal;
+  box-shadow: 0 4px 16px rgba(0,0,0,.18); }
+#tipbox b { display: block; margin-bottom: 2px; }
 </style>
 </head>
 <body>
@@ -100,58 +108,146 @@ input[type=range] { width: 240px; max-width: 100%; }
     <select id="run" aria-label="Run"></select>
     <span id="status" class="pill"></span>
     <span class="spacer"></span>
-    <label class="ctl">compare with <select id="cmp" aria-label="Compare with"><option value="">none</option></select></label>
-    <label class="ctl">smoothing <input id="smooth" type="range" min="0" max="0.98" step="0.02" value="0.8" style="width:90px"></label>
+    <label class="ctl"><span data-tip="compare" tabindex="0">compare with</span> <select id="cmp" aria-label="Compare with"><option value="">none</option></select></label>
+    <label class="ctl"><span data-tip="smoothing" tabindex="0">smoothing</span> <input id="smooth" type="range" min="0" max="0.98" step="0.02" value="0.8" style="width:90px"></label>
     <button id="theme" title="Toggle theme">◐</button>
   </header>
 
   <section class="cards" id="cards"></section>
 
   <section class="grid2">
-    <div class="panel"><h2>Training loss</h2><div class="chart" id="c-loss"></div></div>
-    <div class="panel"><h2>Validation</h2><div class="chart" id="c-val"></div></div>
+    <div class="panel"><h2><span data-tip="chart_loss" tabindex="0">Training loss</span></h2><div class="chart" id="c-loss"></div></div>
+    <div class="panel"><h2><span data-tip="chart_val" tabindex="0">Validation</span></h2><div class="chart" id="c-val"></div></div>
   </section>
   <section class="grid2">
-    <div class="panel"><h2>Recall by text size and orientation</h2><div class="chart" id="c-recall"></div></div>
-    <div class="panel"><h2>Precision by box thickness</h2><div class="chart" id="c-prec"></div></div>
+    <div class="panel"><h2><span data-tip="chart_recall" tabindex="0">Recall by text size and orientation</span></h2><div class="chart" id="c-recall"></div></div>
+    <div class="panel"><h2><span data-tip="chart_prec" tabindex="0">Precision by box thickness</span></h2><div class="chart" id="c-prec"></div></div>
   </section>
   <section class="grid3">
-    <div class="panel"><h2>Learning rate</h2><div class="chart" id="c-lr"></div></div>
-    <div class="panel"><h2>Gradient norm (clipped at 5)</h2><div class="chart" id="c-grad"></div></div>
-    <div class="panel"><h2>Text pixels per batch</h2><div class="chart" id="c-pos"></div></div>
-    <div class="panel"><h2>Speed (it/s)</h2><div class="chart" id="c-its"></div></div>
-    <div class="panel"><h2>Data wait (% of time)</h2><div class="chart" id="c-wait"></div></div>
-    <div class="panel"><h2>GPU utilisation / temperature</h2><div class="chart" id="c-gpu"></div></div>
+    <div class="panel"><h2><span data-tip="lr" tabindex="0">Learning rate</span></h2><div class="chart" id="c-lr"></div></div>
+    <div class="panel"><h2><span data-tip="grad_norm" tabindex="0">Gradient norm (clipped at 5)</span></h2><div class="chart" id="c-grad"></div></div>
+    <div class="panel"><h2><span data-tip="pos_frac" tabindex="0">Text pixels per batch</span></h2><div class="chart" id="c-pos"></div></div>
+    <div class="panel"><h2><span data-tip="its" tabindex="0">Speed (it/s)</span></h2><div class="chart" id="c-its"></div></div>
+    <div class="panel"><h2><span data-tip="data_wait" tabindex="0">Data wait (% of time)</span></h2><div class="chart" id="c-wait"></div></div>
+    <div class="panel"><h2><span data-tip="chart_gpu" tabindex="0">GPU utilisation / temperature</span></h2><div class="chart" id="c-gpu"></div></div>
   </section>
 
   <section class="panel" style="margin-bottom:12px">
-    <h2>Validation runs <span class="muted" style="font-weight:400">click a row for its breakdown and previews</span></h2>
+    <h2><span data-tip="valtable" tabindex="0">Validation runs</span> <span class="muted" style="font-weight:400">click a row for its breakdown and previews</span></h2>
     <div class="tablewrap"><table id="valtable"></table></div>
   </section>
 
   <section class="grid2">
     <div class="panel" id="breakdown"></div>
-    <div class="panel"><h2>Events</h2><div class="events" id="events"></div></div>
+    <div class="panel"><h2><span data-tip="events" tabindex="0">Events</span></h2><div class="events" id="events"></div></div>
   </section>
 
   <section class="panel">
     <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:8px">
-      <h2 style="margin:0">Prediction previews</h2>
+      <h2 style="margin:0"><span data-tip="previews" tabindex="0">Prediction previews</span></h2>
       <input id="pslider" type="range" min="0" max="0" value="0" aria-label="Validation run">
       <span id="plabel" class="muted"></span>
     </div>
     <div class="key" style="margin-bottom:8px">
-      <span><b style="border-color:#3cc83c"></b>found</span><span><b style="border-color:#e62828"></b>missed</span>
-      <span><b style="border-color:#ff9600"></b>false positive</span><span class="muted">right half: probability map</span>
+      <span><b style="border-color:#3cc83c"></b><span data-tip="key_found" tabindex="0">found</span></span><span><b style="border-color:#e62828"></b><span data-tip="key_missed" tabindex="0">missed</span></span>
+      <span><b style="border-color:#ff9600"></b><span data-tip="key_fp" tabindex="0">false positive</span></span><span class="muted">right half: <span data-tip="key_prob" tabindex="0">probability map</span></span>
     </div>
     <div class="previews" id="previews"></div>
   </section>
 </main>
+<div id="tipbox" role="tooltip"></div>
 
 <script>
 "use strict";
 const $ = (id) => document.getElementById(id);
 const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+// ---------- explanations (tooltips) ----------
+const TIPS = {
+  // cards
+  progress: ["Progress", "Training iterations done out of the total. One iteration is one optimizer step on a batch of synthetic screen crops."],
+  time_left: ["Time left", "Estimated from the moving-average speed, plus the validation runs still to come. For legacy logs it uses recent speed only."],
+  speed: ["Speed", "Training iterations per second over the last 50 iterations. Validation time is not included."],
+  loss_card: ["Loss", "Training loss (bce + dice) averaged over the last 50 iterations, on training crops. Lower is better, but only validation says whether the model actually got better."],
+  best_f1: ["Best val F1", "The highest validation F1 so far. best.pt holds the weights from that validation."],
+  latest_f1: ["Latest val F1", "F1 at the most recent validation, and its change from the one before."],
+  gpu_card: ["GPU", "Device memory in use (all processes) out of the total, with utilisation, temperature and power draw. GTX 10xx cards start to throttle around 83°C."],
+  model: ["Model", "Backbone variant (MobileNetV3 small or large) and output stride: s2 predicts the text map at 1/2 resolution, s4 at 1/4. Also the parameter count, batch size, crop size in pixels and peak learning rate."],
+  // status + controls
+  status: ["Run status", "live: the run wrote something in the last 3 minutes. finished: it reached its last iteration. interrupted: stopped with Ctrl+C (continue with --resume). stalled: nothing new for a while, so it probably crashed or was killed."],
+  compare: ["Compare with", "Overlays another run's curves as dashed lines, so you can see whether a change helped."],
+  smoothing: ["Smoothing", "Moving-average strength for the noisy training curves. Faint lines are the raw values, bold lines the smoothed ones. All the way left turns smoothing off."],
+  // charts
+  chart_loss: ["Training loss", "Loss on the training crops, on a log scale. It should fall quickly and then flatten. Rising or jagged curves mean the learning rate is too high or something is broken."],
+  loss: ["loss", "Total training loss: bce + dice."],
+  bce: ["bce", "Binary cross-entropy on each pixel of the text map, counting every text pixel plus the hardest background pixels (3 per text pixel). It punishes confident wrong pixels."],
+  dice: ["dice", "1 minus the overlap between the predicted and the true text map. It's 0 when they match exactly, and it balances lines of different sizes."],
+  chart_val: ["Validation", "Scores on the fixed validation screens (never trained on), computed like the real pipeline: probability map → boxes, matched to the true lines at IoU ≥ 0.5. The dotted line marks the best checkpoint."],
+  f1: ["F1", "The harmonic mean of precision and recall: one number that is only high when both are. best.pt is chosen by it."],
+  precision: ["Precision", "Share of the predicted boxes that match a real text line. Low precision means false positives: boxes on icons, textures or noise, or lines split or merged wrongly."],
+  recall: ["Recall", "Share of the real text lines that were found (matched at IoU ≥ 0.5). Low recall means missed text."],
+  chart_recall: ["Recall by text size and orientation", "Recall split by the true line's font size: small < 16 px, medium 16-24 px, large 24 px and up. Vertical is recall on vertical columns only. Small text is the main target."],
+  recall_small: ["Recall, small text", "Share of lines with font size under 16 px that were found."],
+  recall_medium: ["Recall, medium text", "Share of lines with font size 16-24 px that were found."],
+  recall_large: ["Recall, large text", "Share of lines with font size 24 px and up that were found."],
+  recall_horizontal: ["Recall, horizontal", "Share of horizontal lines that were found."],
+  recall_vertical: ["Recall, vertical", "Share of vertical columns that were found."],
+  chart_prec: ["Precision by box thickness", "Precision split by each predicted box's short side, using the same size buckets as recall. It shows at which size the false positives appear."],
+  precision_small: ["Precision, small boxes", "Share of predicted boxes thinner than 16 px that match a real line. When it's low, the model is firing on tiny noise."],
+  precision_medium: ["Precision, medium boxes", "Share of predicted boxes 16-24 px thick that match a real line."],
+  precision_large: ["Precision, large boxes", "Share of predicted boxes 24 px or thicker that match a real line. When it's low, the model is often merging lines or boxing artwork."],
+  lr: ["Learning rate", "Step size of the optimizer: a linear warmup, then cosine decay to zero. Most of the late gains come as it gets small."],
+  grad_norm: ["Gradient norm", "Size of the gradient before clipping, averaged over 50 iterations. Gradients above 5 are clipped. Steady values are healthy, and frequent spikes mean unstable training."],
+  pos_frac: ["Text pixels per batch", "Share of the training label map that is text (the shrunken core of each line). It shows what the data sampler is feeding the model. It isn't a quality metric."],
+  its: ["Speed", "Training iterations per second. Drops usually mean the GPU is shared, hot, or waiting for data."],
+  data_wait: ["Data wait", "Share of time the GPU sat idle waiting for the data workers to render synthetic screens. If it's often above ~10%, raise --workers."],
+  chart_gpu: ["GPU", "GPU utilisation (% of time busy) and temperature. Utilisation well below 90% usually means the data workers are the bottleneck."],
+  gpu_util: ["GPU utilisation", "Percent of time the GPU was running work, sampled at each 50-iteration log."],
+  gpu_temp: ["GPU temperature", "Degrees Celsius. Sustained temperatures above ~83°C cause clock throttling and slower training."],
+  // table
+  valtable: ["Validation runs", "One row per validation, newest first. Arrows compare with the previous validation: green is better, red is worse. ★ marks the best F1 (best.pt)."],
+  iter: ["iter", "Training iteration at which this validation ran."],
+  fn: ["Missed", "Real text lines with no matching predicted box (false negatives)."],
+  fp: ["False positives", "Predicted boxes that match no real text line."],
+  ms_per_image: ["ms/image", "Detection time per validation image (resize, model, box extraction) in PyTorch on this GPU, at --val-max-side. Useful for comparing runs, but it isn't the shipped ONNX/CPU speed."],
+  // breakdown + previews + events
+  breakdown: ["Error breakdown", "Where the selected validation gains and loses: recall by text size and orientation, precision by box thickness, and the screens it did worst on."],
+  worst: ["Worst images", "The validation screens with the lowest F1. Their file names are in bench/data/det-val, and the worst one is shown in the previews."],
+  found: ["Found", "Real lines that were matched by a predicted box."],
+  events: ["Events", "Notable moments: a new best checkpoint, loss spikes (more than 3x the moving average), NaN losses, resumes and run end."],
+  previews: ["Prediction previews", "What the model actually predicts on a few validation screens at each validation: 4 fixed screens (most small text, most vertical, most large text, densest) plus the current worst. Use the slider to step through validations. Click an image to open it full size."],
+  key_found: ["Found (green)", "Real text lines the model found."],
+  key_missed: ["Missed (red)", "Real text lines with no matching predicted box."],
+  key_fp: ["False positive (orange)", "Predicted boxes that don't match any real line."],
+  key_prob: ["Probability map", "The model's raw output: for each pixel, how likely it is to be the core of a text line (bright means likely). Boxes come from thresholding this map at 0.5 and growing each blob back to the line's full size."],
+  tag_fixed: ["Fixed screen", "Shown at every validation, so you can watch the same screen improve."],
+  tag_worst: ["Worst screen", "The validation screen with the lowest F1 at this validation."],
+};
+const tipAttr = (key) => TIPS[key] ? ` data-tip="${key}" tabindex="0"` : "";
+const tipped = (key, text) => TIPS[key] ? `<span${tipAttr(key)}>${text}</span>` : text;
+
+(() => {
+  const box = document.getElementById("tipbox");
+  let cur = null;
+  const show = (el) => {
+    const t = TIPS[el.dataset.tip];
+    if (!t) return;
+    cur = el;
+    box.innerHTML = `<b>${esc(t[0])}</b>${esc(t[1])}`;
+    box.style.display = "block";
+    const r = el.getBoundingClientRect(), bw = box.offsetWidth, bh = box.offsetHeight;
+    let left = Math.min(Math.max(8, r.left), window.innerWidth - bw - 8);
+    let top = r.bottom + 6;
+    if (top + bh > window.innerHeight - 8) top = r.top - bh - 6;
+    box.style.left = left + "px"; box.style.top = Math.max(8, top) + "px";
+  };
+  const hide = () => { cur = null; box.style.display = "none"; };
+  document.addEventListener("mouseover", (e) => { const el = e.target.closest("[data-tip]"); if (el && el !== cur) show(el); else if (!el && cur) hide(); });
+  document.addEventListener("focusin", (e) => { const el = e.target.closest("[data-tip]"); el ? show(el) : hide(); });
+  document.addEventListener("focusout", hide);
+  document.addEventListener("scroll", hide, true);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") hide(); });
+})();
+
 const S = { run: null, cmp: null, data: null, cmpData: null, runs: [], selVal: null, follow: true, previewIdx: null };
 
 // ---------- theme ----------
@@ -197,7 +293,7 @@ function chart(id, opts) {
   c.opts = opts;
   const shown = opts.series.filter((s) => !s.ghost);
   c.legend.innerHTML = shown.length > 1 || opts.cmpNote
-    ? shown.map((s) => `<span><i style="background:${s.color}"></i>${esc(s.name)}</span>`).join("")
+    ? shown.map((s) => `<span><i style="background:${s.color}"></i>${tipped(s.tip, esc(s.name))}</span>`).join("")
       + (opts.cmpNote ? `<span class="muted">dashed: ${esc(opts.cmpNote)}</span>` : "")
     : "";
   draw(c);
@@ -363,7 +459,7 @@ function render() {
   const tr = d.train, last = tr[tr.length - 1] || {};
   const total = d.start.total_iters || d.config.iters;
   const [st, stText] = runState(d);
-  $("status").className = "pill " + st; $("status").textContent = stText;
+  $("status").className = "pill " + st; $("status").textContent = stText; $("status").dataset.tip = "status"; $("status").tabIndex = 0;
 
   // cards
   const now = S.data.now;
@@ -384,26 +480,26 @@ function render() {
   const delta = lastVal && prevVal ? lastVal.f1 - prevVal.f1 : null;
   const cfg = d.config;
   const cards = [
-    ["Progress", `${last.iter ?? 0}${total ? " / " + total : ""}`,
+    ["progress", "Progress", `${last.iter ?? 0}${total ? " / " + total : ""}`,
       total ? `<div class="bar"><div style="width:${Math.min(100, 100 * (last.iter || 0) / total)}%"></div></div>` : ""],
-    ["Time left", st === "done" ? "done" : fmtDur(eta), last.elapsed_s != null ? `elapsed ${fmtDur(last.elapsed_s)}` : (S.data.legacy ? "legacy log: estimate" : "")],
-    ["Speed", last.its != null ? last.its.toFixed(2) + " it/s" : "–", last.data_wait != null ? `data wait ${pct(last.data_wait, 0)}` : ""],
-    ["Loss", last.loss != null ? last.loss.toFixed(4) : "–", last.grad_norm != null ? `grad norm ${last.grad_norm.toFixed(2)}` : (last.lr != null ? `lr ${last.lr.toExponential(2)}` : "")],
-    ["Best val F1", bestVal ? f3(bestVal.f1) : "–", bestVal ? `at iter ${bestVal.iter}` : "no validation yet"],
-    ["Latest val F1", lastVal ? f3(lastVal.f1) : "–",
+    ["time_left", "Time left", st === "done" ? "done" : fmtDur(eta), last.elapsed_s != null ? `elapsed ${fmtDur(last.elapsed_s)}` : (S.data.legacy ? "legacy log: estimate" : "")],
+    ["speed", "Speed", last.its != null ? last.its.toFixed(2) + " it/s" : "–", last.data_wait != null ? `data wait ${pct(last.data_wait, 0)}` : ""],
+    ["loss_card", "Loss", last.loss != null ? last.loss.toFixed(4) : "–", last.grad_norm != null ? `grad norm ${last.grad_norm.toFixed(2)}` : (last.lr != null ? `lr ${last.lr.toExponential(2)}` : "")],
+    ["best_f1", "Best val F1", bestVal ? f3(bestVal.f1) : "–", bestVal ? `at iter ${bestVal.iter}` : "no validation yet"],
+    ["latest_f1", "Latest val F1", lastVal ? f3(lastVal.f1) : "–",
       delta != null ? `<span class="${delta >= 0 ? "up" : "down"}">${delta >= 0 ? "▲" : "▼"} ${Math.abs(delta).toFixed(4)}</span> vs previous` : ""],
-    ["GPU", last.gpu_used_gb != null ? `${last.gpu_used_gb.toFixed(1)} / ${last.gpu_total_gb.toFixed(1)} GB`
+    ["gpu_card", "GPU", last.gpu_used_gb != null ? `${last.gpu_used_gb.toFixed(1)} / ${last.gpu_total_gb.toFixed(1)} GB`
       : last.gpu_peak_gb != null ? `${last.gpu_peak_gb.toFixed(2)} GB peak` : "–", gpuBits.join(" · ")],
   ];
-  $("cards").innerHTML = cards.map(([k, v, s]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join("")
-    + (cfg.variant ? `<div class="card"><div class="k">Model</div><div class="v">${esc(cfg.variant)} · s${cfg.stride}</div><div class="s">${cfg.params ? (cfg.params / 1e6).toFixed(2) + "M params · " : ""}batch ${cfg.batch} · crop ${cfg.crop} · lr ${cfg.lr}</div></div>` : "");
+  $("cards").innerHTML = cards.map(([t, k, v, s]) => `<div class="card"><div class="k">${tipped(t, k)}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join("")
+    + (cfg.variant ? `<div class="card"><div class="k">${tipped("model", "Model")}</div><div class="v">${esc(cfg.variant)} · s${cfg.stride}</div><div class="s">${cfg.params ? (cfg.params / 1e6).toFixed(2) + "M params · " : ""}batch ${cfg.batch} · crop ${cfg.crop} · lr ${cfg.lr}</div></div>` : "");
 
   const xMax = Math.max(total || 0, cd && cd.start.total_iters || 0) || undefined;
   const cmpNote = cd ? S.cmp : null;
   const withCmp = (list, rows, crows) => {
     const out = [];
     list.forEach(([name, key, color, scale]) => {
-      if (rows.some((r) => r[key] != null)) out.push({ name, color, points: pts(rows, key, scale), dots: rows === d.val });
+      if (rows.some((r) => r[key] != null)) out.push({ name, tip: key, color, points: pts(rows, key, scale), dots: rows === d.val });
     });
     if (crows) list.forEach(([name, key, color, scale]) => {
       if (crows.some((r) => r[key] != null)) out.push({ name: name + " (" + S.cmp + ")", color, dash: true, points: pts(crows, key, scale) });
@@ -418,7 +514,7 @@ function render() {
     const p = pts(tr, key);
     if (!p.length) continue;
     if (a) lossSeries.push({ name, color, ghost: true, points: p });
-    lossSeries.push({ name, color, points: smooth(p, a) });
+    lossSeries.push({ name, tip: key, color, points: smooth(p, a) });
   }
   if (cd) for (const [name, key, color] of lossKeys) {
     const p = pts(cd.train, key);
@@ -444,8 +540,8 @@ function render() {
   small("c-its", "its", { name: "it/s", smooth: a, empty: "no data yet" });
   small("c-wait", "data_wait", { name: "data wait", scale: 100, yMin: 0, yFmt: (v) => v.toFixed(0) + "%", tipFmt: (v) => v.toFixed(1) + "%", empty: "no data yet" });
   chart("c-gpu", { xMin: 0, xMax, yMin: 0, empty: S.data.legacy ? "not in legacy logs" : "no GPU stats (pip install nvidia-ml-py)",
-    series: [{ name: "util %", color: colors[0], points: smooth(pts(tr, "gpu_util", 100), a) },
-             { name: "temp °C", color: colors[1], points: pts(tr, "gpu_temp") }] });
+    series: [{ name: "util %", tip: "gpu_util", color: colors[0], points: smooth(pts(tr, "gpu_util", 100), a) },
+             { name: "temp °C", tip: "gpu_temp", color: colors[1], points: pts(tr, "gpu_temp") }] });
 
   renderValTable(d, bestVal);
   if (S.selVal == null || S.follow) S.selVal = lastVal ? lastVal.iter : null;
@@ -475,7 +571,7 @@ function renderValTable(d, bestVal) {
     const cls = [v === bestVal ? "best" : "", v.iter === S.selVal ? "sel" : ""].join(" ");
     return `<tr class="${cls}" data-iter="${v.iter}"><td>${v.iter}</td>${cells}</tr>`;
   }).reverse().join("");
-  $("valtable").innerHTML = `<thead><tr><th>iter</th>${cols.map(([, n]) => `<th>${n}</th>`).join("")}</tr></thead><tbody>${rows}</tbody>`;
+  $("valtable").innerHTML = `<thead><tr><th>${tipped("iter", "iter")}</th>${cols.map(([k, n]) => `<th>${tipped(k, n)}</th>`).join("")}</tr></thead><tbody>${rows}</tbody>`;
   $("valtable").querySelectorAll("tbody tr").forEach((tr) => tr.onclick = () => {
     S.selVal = +tr.dataset.iter;
     const lastVal = d.val[d.val.length - 1];
@@ -487,19 +583,19 @@ function renderValTable(d, bestVal) {
 
 function renderBreakdown(d) {
   const v = d.val.find((x) => x.iter === S.selVal);
-  if (!v) { $("breakdown").innerHTML = `<h2>Error breakdown</h2><div class="empty">no validation yet</div>`; return; }
-  const bar = (label, x, cls = "") => x == null ? "" :
-    `<span>${label}</span><div class="track ${cls}"><div style="width:${(x * 100).toFixed(1)}%"></div></div><span>${pct(x)}</span>`;
+  if (!v) { $("breakdown").innerHTML = `<h2>${tipped("breakdown", "Error breakdown")}</h2><div class="empty">no validation yet</div>`; return; }
+  const bar = (label, x, cls = "", key = null) => x == null ? "" :
+    `<span>${tipped(key, label)}</span><div class="track ${cls}"><div style="width:${(x * 100).toFixed(1)}%"></div></div><span>${pct(x)}</span>`;
   const worst = (v.worst || []).map((w) =>
     `<tr><td>${esc(w.image)}</td><td>${w.f1.toFixed(3)}</td><td>${w.tp}</td><td>${w.fn}</td><td>${w.fp}</td></tr>`).join("");
-  $("breakdown").innerHTML = `<h2>Error breakdown · iter ${v.iter}</h2>
+  $("breakdown").innerHTML = `<h2>${tipped("breakdown", "Error breakdown")} · iter ${v.iter}</h2>
     <div class="kv" style="margin-bottom:12px">
-      ${bar("recall small (&lt;16 px)", v.recall_small)}${bar("recall medium (16-24)", v.recall_medium)}${bar("recall large (24+)", v.recall_large)}
-      ${bar("recall horizontal", v.recall_horizontal)}${bar("recall vertical", v.recall_vertical)}
-      ${bar("precision small", v.precision_small, "p")}${bar("precision medium", v.precision_medium, "p")}${bar("precision large", v.precision_large, "p")}
+      ${bar("recall small (&lt;16 px)", v.recall_small, "", "recall_small")}${bar("recall medium (16-24)", v.recall_medium, "", "recall_medium")}${bar("recall large (24+)", v.recall_large, "", "recall_large")}
+      ${bar("recall horizontal", v.recall_horizontal, "", "recall_horizontal")}${bar("recall vertical", v.recall_vertical, "", "recall_vertical")}
+      ${bar("precision small", v.precision_small, "p", "precision_small")}${bar("precision medium", v.precision_medium, "p", "precision_medium")}${bar("precision large", v.precision_large, "p", "precision_large")}
     </div>
     <div class="muted" style="margin-bottom:8px">${v.fn != null ? `${v.fn.toFixed(0)} lines missed · ${v.fp.toFixed(0)} false positives · ` : ""}${v.ms_per_image != null ? v.ms_per_image.toFixed(0) + " ms/image" : ""}${v.seconds ? ` · val took ${fmtDur(v.seconds)}` : ""}</div>
-    ${worst ? `<h2>Worst images</h2><div class="tablewrap"><table><thead><tr><th>image</th><th>F1</th><th>found</th><th>missed</th><th>false+</th></tr></thead><tbody>${worst}</tbody></table></div>` : ""}`;
+    ${worst ? `<h2>${tipped("worst", "Worst images")}</h2><div class="tablewrap"><table><thead><tr><th>image</th><th>${tipped("f1", "F1")}</th><th>${tipped("found", "found")}</th><th>${tipped("fn", "missed")}</th><th>${tipped("fp", "false+")}</th></tr></thead><tbody>${worst}</tbody></table></div>` : ""}`;
 }
 
 function renderEvents(d) {
@@ -527,7 +623,7 @@ function renderPreviews(d) {
   const html = v.previews.map((p) => {
     const src = `/runs/${encodeURIComponent(S.run)}/previews/${encodeURIComponent(p.file)}`;
     return `<figure><a href="${src}" target="_blank"><img loading="lazy" src="${src}" alt="${esc(p.image)}"></a>
-      <figcaption>${esc(p.image)} · ${p.tag} · F1 ${p.f1.toFixed(3)}</figcaption></figure>`;
+      <figcaption>${esc(p.image)} · ${tipped("tag_" + p.tag, p.tag)} · F1 ${p.f1.toFixed(3)}</figcaption></figure>`;
   }).join("");
   if ($("previews").dataset.key !== S.run + v.iter) { $("previews").innerHTML = html; $("previews").dataset.key = S.run + v.iter; }
 }

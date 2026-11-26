@@ -34,7 +34,7 @@ python training/watch.py                 # newest run
 python training/watch.py run1 --port 8765 --no-open
 ```
 
-`watch.py` serves a page on `127.0.0.1` that refreshes every 5 s. It can attach to a run that's already going, and it lists every run under `training/runs/`. It shows:
+`watch.py` serves a page on `127.0.0.1` that refreshes every 5 s. It can attach to a run that's already going, and it lists every run under `training/runs/`. Every label with a dotted underline explains itself when you hover over it or tab to it. It shows:
 
 - cards: progress, time left, speed, loss, best and latest val F1, GPU memory/utilisation/temperature, model config
 - charts (hover for values): training loss/bce/dice on a log scale with adjustable smoothing, val P/R/F1, recall by text size and orientation, precision by box thickness, learning rate, grad norm, text-pixel share, it/s, data-wait and GPU, with the best checkpoint marked. "Compare with" overlays another run as dashed lines.
