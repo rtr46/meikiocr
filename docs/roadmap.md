@@ -44,7 +44,8 @@ Layout rule: `meikiocr/` stays a lightweight inference package (numpy, opencv, o
 - [x] Optional warm-up at construction (`warmup=True` / `warmup()`)
 
 **Cheap speedups:**
-- [ ] FP16 / INT8 (`onnxruntime.quantization`) variants and the TensorRT EP, each benchmarked for CER vs latency
+- [x] FP16 / INT8 (`onnxruntime.quantization`) variants on the CPU, benchmarked (`tools/quantize/`): none accepted, see [benchmark.md](benchmark.md#quantized-models-cpu)
+- [ ] TensorRT EP and FP16 on a GPU with fast float16 (needs `onnxruntime-gpu`; the GTX 1070 has slow float16)
 
 ## Phase 3: Distillation / model replacement (GPU)
 

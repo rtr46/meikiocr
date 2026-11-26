@@ -209,6 +209,23 @@ Cutting lines wider than 40 line-heights into overlapping pieces (`HREC_MAX_CHAR
 
 Without splitting, a long line is squeezed into 960x32 and the recognizer's 48-character limit cuts it off. 30 is slightly better than 40 but costs another recognizer input per line. Hotaru already splits at 40.
 
+## Quantized models (CPU)
+
+`tools/quantize/quantize.py` writes INT8 and FP16 variants of the three models (it needs `pip install onnx`), to score with `--det-model` / `--rec-model` / `--vrec-model`. On synth-v2, `CPUExecutionProvider`, each row against an FP32 run in the same session:
+
+| Variant | Size (det / rec / vrec) | line CER | vertical | small | latency p50 |
+| --- | --- | --- | --- | --- | --- |
+| FP32 (current) | 14.5 / 18.6 / 12.9 MB | 0.191 | 0.371 | 0.270 | 133 ms |
+| Dynamic INT8, MatMul/Gemm, all three | 10.3 / 11.1 / 5.5 MB | 0.301 | **0.688** | 0.371 | 121 ms |
+| Dynamic INT8 incl. Conv, all three | 4.6 / 5.3 / 3.7 MB | 0.998 (detection breaks) | 1.00 | 1.00 | 553 ms |
+| FP16, all three | 7.4 / 9.5 / 6.6 MB | 0.184 | 0.359 | - | 187 ms |
+| Dynamic INT8 detector only | | 0.196 | 0.375 | 0.287 | +8 ms (158 → 166) |
+| Dynamic INT8 horizontal recognizer only | | 0.192 | 0.371 | 0.268 | +1 ms (158 → 159) |
+
+None is accepted:
+- INT8 barely speeds anything up (these models are small, and much of their time goes to non-MatMul ops), the vertical recognizer breaks under it, and the detector loses small text. Static INT8 with calibration data might do better, but the gain to win is small.
+- FP16 is even slightly more accurate, but on the CPU it's 40% slower (few float16 kernels). It's only worth trying on a GPU with fast float16; the user's GTX 1070 (Pascal) runs float16 far slower than float32, so not there either.
+
 ## Real screenshots
 
 Put screenshots in `bench/data/real/` (git-ignored, they're private), then pre-fill their labels from the current pipeline and correct them by hand:

@@ -12,6 +12,7 @@ bench/                 benchmark scorer + committed result reports (not shipped)
   evaluate.py, metrics.py, results/*.json, data/ (git-ignored)
 tools/synth/           synthetic ground-truth data generator (not shipped)
 tools/label/           pre-fills labels for real screenshots (not shipped)
+tools/quantize/        writes INT8 / FP16 model variants to benchmark (not shipped)
 demo.py                end-to-end example on a sample image
 pyproject.toml         packaging, dependencies, entry point, pytest config
 requirements-dev.txt   dev-only deps (pytest, pillow)
