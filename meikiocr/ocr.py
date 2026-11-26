@@ -46,6 +46,134 @@ SWAPPED_PAIRS = {
     "哭慟": "慟哭",
 }
 
+def _plan_vertical_segments(y1, y2, scale):
+    """Plans how a vertical box spanning [y1, y2) is cut into recognizer inputs.
+
+    `scale` maps original pixels to model pixels (INPUT_VREC_WIDTH / box width).
+
+    Returns (y_starts, segment_h_orig, max_h_scaled): float segment start rows in
+    original coordinates, the segment height in original pixels, and the
+    maximum content height of a segment in model pixels.
+    """
+    h_scaled_full = (y2 - y1) * scale
+
+    # Only split if it absolutely exceeds the 480px model limit
+    if h_scaled_full > INPUT_VREC_HEIGHT:
+        # When splitting, enforce the smaller VREC_MAX_CONTENT_HEIGHT to force padding
+        segment_h_orig = VREC_MAX_CONTENT_HEIGHT / scale
+        stride_orig = (VREC_MAX_CONTENT_HEIGHT - VREC_OVERLAP_PX) / scale
+
+        y_starts = []
+        curr_y = y1
+        while curr_y + segment_h_orig < y2:
+            y_starts.append(curr_y)
+            curr_y += stride_orig
+
+        last_y = y2 - segment_h_orig
+        if not y_starts or last_y > y_starts[-1] + 1.0:
+            y_starts.append(last_y)
+        return y_starts, segment_h_orig, VREC_MAX_CONTENT_HEIGHT
+
+    # If organically smaller than 480px (e.g. 478px), do not split. Process natively.
+    return [y1], y2 - y1, INPUT_VREC_HEIGHT
+
+
+def _map_char_box(box, meta, is_vertical):
+    """Maps one recognizer character box (model-tensor pixels) to global image coordinates.
+
+    `meta` is the crop_metadata entry of the tensor the box came from.
+    Returns [x1, y1, x2, y2] as ints, or None when the box starts in the
+    padding (or, for vertical, collapses to zero height).
+    """
+    gx1, gy1, gx2, gy2 = meta['orig_bbox']
+    crop_w, crop_h = gx2 - gx1, gy2 - gy1
+    rx1, ry1, rx2, ry2 = box
+
+    if not is_vertical:
+        effective_w = meta['effective_w']
+        if rx1 >= effective_w:
+            return None
+
+        rx1, rx2 = min(rx1, effective_w), min(rx2, effective_w)
+        cx1, cx2 = (rx1 / effective_w) * crop_w, (rx2 / effective_w) * crop_w
+        cy1, cy2 = (ry1 / INPUT_REC_HEIGHT) * crop_h, (ry2 / INPUT_REC_HEIGHT) * crop_h
+    else:
+        effective_h = meta['effective_h']
+        if ry1 >= effective_h:
+            return None
+
+        ry1, ry2 = min(ry1, effective_h), min(ry2, effective_h)
+        cx1, cx2 = (rx1 / INPUT_VREC_WIDTH) * crop_w, (rx2 / INPUT_VREC_WIDTH) * crop_w
+        cy1, cy2 = (ry1 / effective_h) * crop_h, (ry2 / effective_h) * crop_h
+
+    gx1_char, gy1_char = gx1 + int(cx1), gy1 + int(cy1)
+    gx2_char, gy2_char = gx1 + int(cx2), gy1 + int(cy2)
+
+    if is_vertical and gy2_char <= gy1_char:
+        return None
+    return [gx1_char, gy1_char, gx2_char, gy2_char]
+
+
+def _nms_1d(candidates, overlap_threshold):
+    """1D non-maximum suppression along the reading axis.
+
+    Each candidate is a dict with 'conf' and 'interval' (start, end). Candidates
+    are visited by descending confidence; one is dropped if its overlap with an
+    already accepted candidate exceeds `overlap_threshold` times the shorter of
+    the two intervals. Returns the accepted candidates sorted by interval start.
+    The input list is sorted in place.
+    """
+    candidates.sort(key=lambda c: c['conf'], reverse=True)
+    accepted = []
+    accepted_intervals = []
+
+    for cand in candidates:
+        i1_c, i2_c = cand['interval']
+        len_c = i2_c - i1_c + EPSILON
+        is_overlap = False
+
+        for i1_a, i2_a in accepted_intervals:
+            if (i1_c >= i2_a) or (i1_a >= i2_c):
+                continue
+
+            inter_start = max(i1_c, i1_a)
+            inter_end = min(i2_c, i2_a)
+            inter_len = max(0, inter_end - inter_start)
+
+            len_a = i2_a - i1_a + EPSILON
+            min_len = min(len_c, len_a)
+
+            if (inter_len / min_len) > overlap_threshold:
+                is_overlap = True
+                break
+
+        if not is_overlap:
+            logger.debug(
+                f"  [NMS ACCEPT] '{cand['char']}' (conf: {cand['conf']:.2f}) at interval {cand['interval']}")
+            accepted.append(cand)
+            accepted_intervals.append(cand['interval'])
+        else:
+            logger.debug(
+                f"  [NMS SUPPRESS] '{cand['char']}' (conf: {cand['conf']:.2f}) at interval {cand['interval']} due to overlap")
+
+    accepted.sort(key=lambda c: c['interval'][0])
+    return accepted
+
+
+def _fix_swapped_pairs(text, chars):
+    """Corrects two-kanji words the recognizer reliably outputs reversed (see SWAPPED_PAIRS).
+
+    Swaps both `text` and the 'char' fields of the matching `chars` entries
+    (mutated in place). Only the first occurrence of each pair is fixed.
+    """
+    for wrong, correct in SWAPPED_PAIRS.items():
+        idx = text.find(wrong)
+        if idx != -1 and idx + 1 < len(chars):
+            text = text[:idx] + correct + text[idx + 2:]
+            chars[idx]['char'], chars[idx + 1]['char'] = chars[idx + 1]['char'], chars[idx]['char']
+    return text, chars
+
+
 def _get_model_path(repo_id, filename):
     try:
         return hf_hub_download(repo_id=repo_id, filename=filename, local_files_only=True)
@@ -298,32 +426,11 @@ class MeikiOCR:
 
             else:  # vertical
                 scale = INPUT_VREC_WIDTH / w
-                h_scaled_full = h * scale
 
                 logger.debug(
-                    f"[Box {i}] Vertical original dims: h={h}, w={w}, scale={scale:.3f}, scaled_h={h_scaled_full:.1f}")
+                    f"[Box {i}] Vertical original dims: h={h}, w={w}, scale={scale:.3f}, scaled_h={h * scale:.1f}")
 
-                # Only split if it absolutely exceeds the 480px model limit
-                if h_scaled_full > INPUT_VREC_HEIGHT:
-                    # When splitting, enforce the smaller VREC_MAX_CONTENT_HEIGHT to force padding
-                    max_h_scaled = VREC_MAX_CONTENT_HEIGHT
-                    segment_h_orig = VREC_MAX_CONTENT_HEIGHT / scale
-                    stride_orig = (VREC_MAX_CONTENT_HEIGHT - VREC_OVERLAP_PX) / scale
-
-                    y_starts = []
-                    curr_y = y1
-                    while curr_y + segment_h_orig < y2:
-                        y_starts.append(curr_y)
-                        curr_y += stride_orig
-
-                    last_y = y2 - segment_h_orig
-                    if not y_starts or last_y > y_starts[-1] + 1.0:
-                        y_starts.append(last_y)
-                else:
-                    # If organically smaller than 480px (e.g. 478px), do not split. Process natively.
-                    max_h_scaled = INPUT_VREC_HEIGHT
-                    y_starts = [y1]
-                    segment_h_orig = y2 - y1
+                y_starts, segment_h_orig, max_h_scaled = _plan_vertical_segments(y1, y2, scale)
 
                 for seg_idx, sy1_f in enumerate(y_starts):
                     sy1 = int(round(sy1_f))
@@ -374,8 +481,6 @@ class MeikiOCR:
         for i, (labels, boxes, scores) in enumerate(zip(labels_batch, boxes_batch, scores_batch)):
             orig_idx = valid_indices[i]
             meta = crop_metadata[i]
-            gx1, gy1, gx2, gy2 = meta['orig_bbox']
-            crop_w, crop_h = gx2 - gx1, gy2 - gy1
 
             if orig_idx not in candidates_by_idx:
                 candidates_by_idx[orig_idx] = []
@@ -387,48 +492,20 @@ class MeikiOCR:
                     continue
 
                 char = chr(lbl)
-                rx1, ry1, rx2, ry2 = box
+                bbox = _map_char_box(box, meta, is_vertical)
+                if bbox is None:
+                    continue
 
-                if not is_vertical:
-                    effective_w = meta['effective_w']
-                    if rx1 >= effective_w:
-                        continue
-
-                    rx1, rx2 = min(rx1, effective_w), min(rx2, effective_w)
-                    cx1, cx2 = (rx1 / effective_w) * crop_w, (rx2 / effective_w) * crop_w
-                    cy1, cy2 = (ry1 / INPUT_REC_HEIGHT) * crop_h, (ry2 / INPUT_REC_HEIGHT) * crop_h
-
-                    gx1_char, gy1_char = gx1 + int(cx1), gy1 + int(cy1)
-                    gx2_char, gy2_char = gx1 + int(cx2), gy1 + int(cy2)
-
-                    candidates_by_idx[orig_idx].append({
-                        'char': char, 'bbox': [gx1_char, gy1_char, gx2_char, gy2_char],
-                        'conf': float(scr), 'interval': (gx1_char, gx2_char)
-                    })
-                else:  # vertical
-                    effective_h = meta['effective_h']
-
-                    if ry1 >= effective_h:
-                        continue
-
-                    ry1, ry2 = min(ry1, effective_h), min(ry2, effective_h)
-
-                    cx1, cx2 = (rx1 / INPUT_VREC_WIDTH) * crop_w, (rx2 / INPUT_VREC_WIDTH) * crop_w
-                    cy1, cy2 = (ry1 / effective_h) * crop_h, (ry2 / effective_h) * crop_h
-
-                    gx1_char, gy1_char = gx1 + int(cx1), gy1 + int(cy1)
-                    gx2_char, gy2_char = gx1 + int(cx2), gy1 + int(cy2)
-
-                    if gy2_char <= gy1_char:
-                        continue
-
+                if is_vertical:
                     logger.debug(
-                        f"  [KEPT]      '{char}' (conf: {float(scr):.2f}) mapping to global gy={gy1_char}-{gy2_char}")
+                        f"  [KEPT]      '{char}' (conf: {float(scr):.2f}) mapping to global gy={bbox[1]}-{bbox[3]}")
+                    interval = (bbox[1], bbox[3])
+                else:
+                    interval = (bbox[0], bbox[2])
 
-                    candidates_by_idx[orig_idx].append({
-                        'char': char, 'bbox': [gx1_char, gy1_char, gx2_char, gy2_char],
-                        'conf': float(scr), 'interval': (gy1_char, gy2_char)
-                    })
+                candidates_by_idx[orig_idx].append({
+                    'char': char, 'bbox': bbox, 'conf': float(scr), 'interval': interval
+                })
 
         overlap_threshold = X_OVERLAP_THRESHOLD if not is_vertical else Y_OVERLAP_THRESHOLD
 
@@ -440,52 +517,11 @@ class MeikiOCR:
                     if unicodedata.category(cand['char']).startswith('P'):
                         cand['conf'] *= punct_conf_factor
 
-            candidates.sort(key=lambda c: c['conf'], reverse=True)
-            accepted = []
-            accepted_intervals = []
-
-            for cand in candidates:
-                i1_c, i2_c = cand['interval']
-                len_c = i2_c - i1_c + EPSILON
-                is_overlap = False
-
-                for i1_a, i2_a in accepted_intervals:
-                    if (i1_c >= i2_a) or (i1_a >= i2_c):
-                        continue
-
-                    inter_start = max(i1_c, i1_a)
-                    inter_end = min(i2_c, i2_a)
-                    inter_len = max(0, inter_end - inter_start)
-
-                    len_a = i2_a - i1_a + EPSILON
-                    min_len = min(len_c, len_a)
-
-                    if (inter_len / min_len) > overlap_threshold:
-                        is_overlap = True
-                        break
-
-                if not is_overlap:
-                    logger.debug(
-                        f"  [NMS ACCEPT] '{cand['char']}' (conf: {cand['conf']:.2f}) at interval {cand['interval']}")
-                    accepted.append(cand)
-                    accepted_intervals.append(cand['interval'])
-                else:
-                    logger.debug(
-                        f"  [NMS SUPPRESS] '{cand['char']}' (conf: {cand['conf']:.2f}) at interval {cand['interval']} due to overlap")
-
-            accepted.sort(key=lambda c: c['interval'][0])
+            accepted = _nms_1d(candidates, overlap_threshold)
 
             result_chars = [{'char': c['char'], 'bbox': c['bbox'], 'conf': c['conf']} for c in accepted]
             text = ''.join(c['char'] for c in result_chars)
-            text, result_chars = self._fix_swapped_pairs(text, result_chars)
+            text, result_chars = _fix_swapped_pairs(text, result_chars)
 
             logger.debug(f"--- FINAL TEXT BOX {orig_idx}: {text} ---")
             results[orig_idx] = {'text': text, 'chars': result_chars, 'is_vertical': is_vertical}
-
-    def _fix_swapped_pairs(self, text, chars):
-        for wrong, correct in SWAPPED_PAIRS.items():
-            idx = text.find(wrong)
-            if idx != -1 and idx + 1 < len(chars):
-                text = text[:idx] + correct + text[idx + 2:]
-                chars[idx]['char'], chars[idx + 1]['char'] = chars[idx + 1]['char'], chars[idx]['char']
-        return text, chars
