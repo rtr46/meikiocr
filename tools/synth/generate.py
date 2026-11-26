@@ -7,7 +7,20 @@ game-like backgrounds and writes, for each sample, an image plus a ground-truth
 JSON file with per-line and per-character boxes.
 
 Usage:
-    python tools/synth/generate.py --out bench/data/synth --count 200 --seed 0
+    python tools/synth/generate.py --out bench/data/synth-v2 --count 400 --seed 0
+
+Text comes from the corpora in tools/synth/corpus/ (built by build_corpus.py:
+dialogue.txt from subtitles, words.txt from JMdict) mixed with the small
+built-in corpus.txt; without them, corpus.txt alone is used. --corpus FILE[:W]
+(repeatable) overrides the mix.
+
+Fonts: the default Japanese system fonts, every font in the per-user font folder
+(%LOCALAPPDATA%/Microsoft/Windows/Fonts) and tools/synth/fonts/ that has kana,
+plus --font-dir/--font. A font is only given lines it can draw (per-character
+coverage check), and variable fonts are drawn at random weights.
+
+Text size is biased towards small text (in final image pixels: ~40% 10-16 px,
+~35% 16-24 px, ~25% 24-48 px), since small text is what OCR finds hardest.
 
 Ground truth schema (one JSON per image, same stem as the image):
     {
@@ -15,6 +28,7 @@ Ground truth schema (one JSON per image, same stem as the image):
       "width": 1280, "height": 720,
       "lines": [                         # in reading order
         {"text": "...", "is_vertical": false,
+         "size": 14,                     # font size in image pixels
          "bbox": [x1, y1, x2, y2],       # union of the line's char boxes
          "chars": [{"char": "あ", "bbox": [x1, y1, x2, y2]}, ...]}
       ]
@@ -23,7 +37,7 @@ Ground truth schema (one JSON per image, same stem as the image):
 Whitespace is rendered (as spacing) but never appears in "text" or "chars",
 because the recognizer never outputs it either.
 
-Generation is deterministic for a given --seed, font list and Pillow version.
+Generation is deterministic for a given --seed, corpora, font set and Pillow version.
 """
 
 import argparse
@@ -36,6 +50,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 HERE = Path(__file__).resolve().parent
+CORPUS_DIR = HERE / "corpus"
 
 DEFAULT_FONT_CANDIDATES = [
     # Windows
@@ -52,6 +67,12 @@ DEFAULT_FONT_CANDIDATES = [
     "/System/Library/Fonts/ヒラギノ角ゴシック W3.ttc",
     "/System/Library/Fonts/ヒラギノ明朝 ProN.ttc",
 ]
+FONT_DIRS = [
+    Path(os.environ.get("LOCALAPPDATA", "")) / "Microsoft" / "Windows" / "Fonts" if os.environ.get("LOCALAPPDATA") else None,
+    HERE / "fonts",
+]
+FONT_EXTS = {".ttf", ".otf", ".ttc"}
+KANA_PROBE = "あいうえおかきくけこさしすせそアイウエオカキクケコ"
 
 # Characters that need rotated/vertical glyph forms in vertical text. Pillow
 # can't apply the OpenType 'vert' feature without libraqm, so vertical lines
@@ -60,15 +81,123 @@ VERTICAL_UNSUPPORTED = set("ー「」『』（）()…～〜―-")
 # Punctuation that sits in the top-right of its cell in vertical text.
 VERTICAL_TOP_RIGHT = set("、。")
 
-IMAGE_SIZES = [(1280, 720), (960, 544), (1920, 1080), (800, 600), (1024, 768)]
+IMAGE_SIZES = [(1280, 720), (960, 544), (1920, 1080), (1920, 1080), (2560, 1440), (800, 600), (1024, 768)]
+# (weight, min px, max px) of the final text size
+SIZE_BANDS = [(0.40, 10, 16), (0.35, 16, 24), (0.25, 24, 48)]
 
+
+# --- corpora -------------------------------------------------------------------
 
 def load_corpus(path):
     with open(path, encoding="utf-8") as f:
         return [line.strip() for line in f if line.strip()]
 
 
-def find_fonts(explicit):
+class Corpus:
+    """Weighted mix of line lists."""
+
+    def __init__(self, parts):
+        self.parts = [(lines, w) for lines, w in parts if lines]
+        self.total = sum(w for _, w in self.parts)
+
+    @classmethod
+    def default(cls):
+        parts = [(load_corpus(HERE / "corpus.txt"), 0.1)]
+        for name, w in (("dialogue.txt", 0.7), ("words.txt", 0.2)):
+            if (CORPUS_DIR / name).exists():
+                parts.append((load_corpus(CORPUS_DIR / name), w))
+        return cls(parts)
+
+    @classmethod
+    def from_specs(cls, specs):
+        parts = []
+        for spec in specs:
+            path, _, w = spec.rpartition(":") if spec.rpartition(":")[2].replace(".", "").isdigit() else (spec, "", "1")
+            parts.append((load_corpus(path), float(w)))
+        return cls(parts)
+
+    def sample(self, rng, accept, tries=200):
+        """A random line for which accept(line) is true, or None."""
+        for _ in range(tries):
+            r = rng.random() * self.total
+            for lines, w in self.parts:
+                r -= w
+                if r <= 0:
+                    break
+            line = rng.choice(lines)
+            if accept(line):
+                return line
+        return None
+
+
+def as_corpus(corpus):
+    return corpus if isinstance(corpus, Corpus) else Corpus([(corpus, 1.0)])
+
+
+# --- fonts ---------------------------------------------------------------------
+
+class FontInfo:
+    """A font file, which characters it can draw, and its weight axis if it is variable."""
+
+    _cache = {}
+
+    def __init__(self, path):
+        self.path = str(path)
+        self.name = os.path.basename(self.path)
+        self._has = {}
+        probe = ImageFont.truetype(self.path, 32)
+        self._notdef = self._mask(probe, "\U0010fffd")
+        self._probe = probe
+        try:
+            axes = probe.get_variation_axes()
+            wght = [a for a in axes if a.get("name") in (b"Weight", "Weight") or a.get("minimum", 0) >= 100]
+            self.weights = (wght[0]["minimum"], wght[0]["maximum"]) if wght else None
+        except (OSError, AttributeError):
+            self.weights = None
+
+    @classmethod
+    def get(cls, path):
+        if path not in cls._cache:
+            cls._cache[path] = FontInfo(path)
+        return cls._cache[path]
+
+    @staticmethod
+    def _mask(font, ch):
+        im = Image.new("L", (64, 64))
+        ImageDraw.Draw(im).text((16, 8), ch, font=font, fill=255)
+        return im.tobytes()
+
+    def has(self, ch):
+        if ch.isspace():
+            return True
+        if ch not in self._has:
+            m = self._mask(self._probe, ch)
+            self._has[ch] = m != self._notdef and any(m)
+        return self._has[ch]
+
+    def covers(self, text):
+        return all(self.has(ch) for ch in text)
+
+    def load(self, size, rng):
+        font = ImageFont.truetype(self.path, size)
+        weight = None
+        if self.weights:
+            weight = rng.randint(int(self.weights[0]), int(self.weights[1]))
+            font.set_variation_by_axes([weight])
+        font.weight = weight  # part of the ink cache key
+        return font, weight
+
+
+def font_files(dirs):
+    out = []
+    for d in dirs:
+        if d and Path(d).is_dir():
+            out += sorted(str(p) for p in Path(d).iterdir() if p.suffix.lower() in FONT_EXTS)
+    return out
+
+
+def find_fonts(explicit=None, extra_dirs=()):
+    """Font paths to use: explicit ones, else system defaults plus fonts in the font folders that have kana."""
     if explicit:
         fonts = [f for f in explicit if os.path.exists(f)]
         missing = [f for f in explicit if not os.path.exists(f)]
@@ -76,6 +205,12 @@ def find_fonts(explicit):
             print(f"warning: fonts not found: {missing}", file=sys.stderr)
     else:
         fonts = [f for f in DEFAULT_FONT_CANDIDATES if os.path.exists(f)]
+        for path in font_files([*FONT_DIRS, *extra_dirs]):
+            try:
+                if FontInfo.get(path).covers(KANA_PROBE):
+                    fonts.append(path)
+            except OSError:
+                pass
     if not fonts:
         sys.exit("error: no Japanese fonts found; pass --font PATH (e.g. Noto Sans JP)")
     return fonts
@@ -116,6 +251,33 @@ def luminance(c):
     return 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]
 
 
+def draw_panel(rng, img, box, size):
+    """A game text box behind `box`: solid, semi-transparent, gradient or rounded; returns its mean colour."""
+    x1, y1, x2, y2 = [int(v) for v in box]
+    style = rng.choice(["solid", "translucent", "gradient", "rounded"])
+    color = random_color(rng, dark=rng.random() < 0.7)
+    overlay = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(overlay)
+    alpha = rng.randint(130, 220) if style == "translucent" else 255
+    outline = random_color(rng, rng.random() < 0.5) + (255,) if rng.random() < 0.5 else None
+    width = max(1, size // 10)
+    if style == "gradient":
+        other = random_color(rng, dark=luminance(color) < 128)
+        for y in range(y1, y2 + 1):
+            t = (y - y1) / max(1, y2 - y1) * 0.5
+            c = tuple(int(a + (b - a) * t) for a, b in zip(color, other))
+            d.line([(x1, y), (x2, y)], fill=c + (255,))
+        if outline:
+            d.rectangle([x1, y1, x2, y2], outline=outline, width=width)
+    elif style == "rounded":
+        d.rounded_rectangle([x1, y1, x2, y2], radius=max(4, size // 2), fill=color + (alpha,), outline=outline,
+                            width=width)
+    else:
+        d.rectangle([x1, y1, x2, y2], fill=color + (alpha,), outline=outline, width=width)
+    img.paste(Image.alpha_composite(img.convert("RGBA"), overlay).convert("RGB"))
+    return img.crop((max(0, x1), max(0, y1), min(img.width, x2 + 1), min(img.height, y2 + 1))).resize((1, 1)).getpixel((0, 0))
+
+
 # --- text layout -------------------------------------------------------------
 
 _INK_CACHE = {}
@@ -124,7 +286,7 @@ _INK_CACHE = {}
 def ink_bbox(font, ch):
     """Tight ink bbox of `ch` relative to the draw origin (Pillow's getbbox
     reports the advance width horizontally, not the ink)."""
-    key = (font.path, font.size, ch)
+    key = (font.path, font.size, getattr(font, "weight", None), ch)
     if key not in _INK_CACHE:
         pad = font.size
         canvas = Image.new("L", (font.size * 3, font.size * 3), 0)
@@ -176,68 +338,79 @@ def union(boxes):
             max(b[2] for b in boxes), max(b[3] for b in boxes)]
 
 
+def pick_size(rng):
+    r = rng.random()
+    for w, lo, hi in SIZE_BANDS:
+        r -= w
+        if r <= 0:
+            return rng.randint(lo, hi)
+    return rng.randint(SIZE_BANDS[-1][1], SIZE_BANDS[-1][2])
+
+
 # --- sample ------------------------------------------------------------------
 
 def make_sample(rng, corpus, fonts, vertical_ratio):
+    corpus = as_corpus(corpus)
     W, H = rng.choice(IMAGE_SIZES)
-    # "pixel" style: render small, upscale with nearest neighbour at the end
-    pixel_scale = rng.choice([2, 3]) if rng.random() < 0.15 else 1
+    target = pick_size(rng)  # final text size in image pixels
+    # "pixel" style: render small, upscale with nearest neighbour at the end (only where the result stays legible)
+    pixel_scale = rng.choice([2, 3]) if rng.random() < 0.15 and target >= 16 else 1
     w, h = W // pixel_scale, H // pixel_scale
+    size = max(8, round(target / pixel_scale))
 
     img = make_background(rng, w, h)
-    draw = ImageDraw.Draw(img)
-    font_path = rng.choice(fonts)
+    info = FontInfo.get(rng.choice(fonts))
     is_vertical = rng.random() < vertical_ratio
 
-    # text box panel (common in games); its color drives text contrast
-    panel = rng.random() < 0.7
-    panel_color = random_color(rng, dark=rng.random() < 0.7)
+    def accept(line):
+        if is_vertical:
+            line = "".join(c for c in line if c not in VERTICAL_UNSUPPORTED)
+        return len(line.strip()) >= 1 and info.covers(line)
+
+    def take():
+        t = corpus.sample(rng, accept)
+        if t is None:
+            return None
+        return "".join(c for c in t if c not in VERTICAL_UNSUPPORTED) if is_vertical else t
+
+    texts = [t for t in (take() for _ in range(rng.randint(1, 4))) if t and t.strip()]
+    if not texts:  # nothing this font can draw came up: start over
+        return make_sample(rng, corpus, fonts, vertical_ratio)
 
     if is_vertical:
-        n_cols = rng.randint(1, 4)
-        texts = []
-        for _ in range(n_cols):
-            t = "".join(c for c in rng.choice(corpus) if c not in VERTICAL_UNSUPPORTED)
-            texts.append(t or "あ")
-        longest = max(len(t) for t in texts)
+        longest = max((len(t) for t in texts), default=1)
         spacing_frac = rng.uniform(0.0, 0.15)
-        max_size = int((h * 0.9) / (longest * (1 + spacing_frac)))
-        size = max(10, min(rng.randint(14, 48) // pixel_scale or 10, max_size))
+        size = max(8, min(size, int((h * 0.9) / (longest * (1 + spacing_frac)))))
         spacing = int(size * spacing_frac)
         col_gap = int(size * rng.uniform(0.3, 0.9))
-        block_w = n_cols * size + (n_cols - 1) * col_gap
+        block_w = len(texts) * size + (len(texts) - 1) * col_gap
         block_h = longest * (size + spacing)
         x0 = rng.randint(4, max(5, w - block_w - 4))
         y0 = rng.randint(4, max(5, h - block_h - 4))
+        font, weight = info.load(size, rng)
     else:
-        n_lines = rng.randint(1, 4)
-        texts = [rng.choice(corpus) for _ in range(n_lines)]
-        size = rng.randint(14, 48) // pixel_scale
-        size = max(8 if pixel_scale > 1 else 12, size)
-        font_probe = ImageFont.truetype(font_path, size)
-        longest_px = max(font_probe.getlength(t) for t in texts)
+        font, weight = info.load(size, rng)
+        longest_px = max((font.getlength(t) for t in texts), default=1)
         if longest_px > w * 0.92:
             size = max(8, int(size * (w * 0.92) / longest_px))
+            font, weight = info.load(size, rng)
         line_gap = int(size * rng.uniform(0.3, 0.9))
-        font_probe = ImageFont.truetype(font_path, size)
-        block_w = int(max(font_probe.getlength(t) for t in texts))
-        block_h = n_lines * size + (n_lines - 1) * line_gap
+        block_w = int(max((font.getlength(t) for t in texts), default=1))
+        block_h = len(texts) * size + (len(texts) - 1) * line_gap
         x0 = rng.randint(4, max(5, w - block_w - 4))
         y0 = rng.randint(4, max(5, h - block_h - 4)) if rng.random() < 0.5 else max(4, h - block_h - rng.randint(8, max(9, h // 8)))
 
-    font = ImageFont.truetype(font_path, size)
-
+    # text box panel (most game text sits on one); its colour drives text contrast
+    panel = rng.random() < 0.85
     if panel:
-        pad = int(size * 0.6)
-        draw.rectangle([x0 - pad, y0 - pad, x0 + block_w + pad, y0 + block_h + pad], fill=panel_color,
-                       outline=random_color(rng, rng.random() < 0.5) if rng.random() < 0.5 else None,
-                       width=max(1, size // 10))
-        bg_lum = luminance(panel_color)
+        pad = int(size * rng.uniform(0.4, 1.2))
+        bg = draw_panel(rng, img, [x0 - pad, y0 - pad, x0 + block_w + pad, y0 + block_h + pad], size)
     else:
-        bg_lum = luminance(img.getpixel((min(w - 1, x0 + 1), min(h - 1, y0 + 1))))
+        bg = img.getpixel((min(w - 1, x0 + 1), min(h - 1, y0 + 1)))
+    draw = ImageDraw.Draw(img)
 
-    text_color = random_color(rng, dark=bg_lum > 128)
-    stroke = rng.choice([0, 0, 0, 1, 2]) if pixel_scale == 1 else 0
+    text_color = random_color(rng, dark=luminance(bg) > 128)
+    stroke = rng.choice([0, 0, 0, 1, 2]) if pixel_scale == 1 and size >= 14 else rng.choice([0, 0, 0, 1])
     stroke_color = random_color(rng, dark=luminance(text_color) > 128)
     shadow = rng.random() < 0.2
 
@@ -264,8 +437,8 @@ def make_sample(rng, corpus, fonts, vertical_ratio):
 
     if pixel_scale > 1:
         img = img.resize((w * pixel_scale, h * pixel_scale), Image.NEAREST)
-    if rng.random() < 0.2:
-        img = img.filter(ImageFilter.GaussianBlur(rng.uniform(0.3, 1.0)))
+    if rng.random() < 0.15:
+        img = img.filter(ImageFilter.GaussianBlur(rng.uniform(0.3, 0.8)))
 
     out_lines = []
     for placed in lines:
@@ -280,11 +453,12 @@ def make_sample(rng, corpus, fonts, vertical_ratio):
         out_lines.append({
             "text": "".join(c["char"] for c in chars),
             "is_vertical": is_vertical,
+            "size": size * pixel_scale,
             "bbox": union([c["bbox"] for c in chars]),
             "chars": chars,
         })
 
-    meta = {"font": os.path.basename(font_path), "font_size": size * pixel_scale,
+    meta = {"font": info.name, "font_size": size * pixel_scale, "weight": weight,
             "pixel_scale": pixel_scale, "stroke": stroke, "shadow": shadow, "panel": panel}
     return img, out_lines, meta
 
@@ -295,14 +469,15 @@ def main():
     ap.add_argument("--count", type=int, default=200)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--vertical-ratio", type=float, default=0.35)
-    ap.add_argument("--corpus", default=str(HERE / "corpus.txt"))
-    ap.add_argument("--font", action="append", help="Font file (repeatable). Defaults to system JP fonts.")
+    ap.add_argument("--corpus", action="append", help="FILE or FILE:WEIGHT (repeatable). Default: see above.")
+    ap.add_argument("--font", action="append", help="Font file (repeatable); only these fonts are used.")
+    ap.add_argument("--font-dir", action="append", default=[], help="Extra folder of fonts (repeatable)")
     ap.add_argument("--jpeg", action="store_true", help="Save as JPEG (random quality 60-95) instead of PNG")
     args = ap.parse_args()
 
     rng = random.Random(args.seed)
-    corpus = load_corpus(args.corpus)
-    fonts = find_fonts(args.font)
+    corpus = Corpus.from_specs(args.corpus) if args.corpus else Corpus.default()
+    fonts = find_fonts(args.font, args.font_dir)
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
 
@@ -319,7 +494,8 @@ def main():
         with open(out / f"{stem}.json", "w", encoding="utf-8") as f:
             json.dump(gt, f, ensure_ascii=False, indent=1)
 
-    print(f"wrote {args.count} samples to {out} using {len(fonts)} font(s)")
+    names = ", ".join(sorted(FontInfo.get(f).name for f in fonts))
+    print(f"wrote {args.count} samples to {out} using {len(fonts)} font(s): {names}")
 
 
 if __name__ == "__main__":
