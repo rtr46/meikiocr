@@ -149,6 +149,23 @@ Breaking down Hotaru (vertical on) by size and screen width shows where small te
 - Small text on **2560-wide screens loses 28% of its lines** (CER 0.47), and on 1920-wide screens it loses 11%. The detector sees every screen shrunk to 960x544, so 12 px text on a 1440p screen becomes about 4.5 px. The fix to try first is detecting at native resolution (a window around the cursor, or tiles), not a bigger model.
 - Hotaru is ~30% slower than the Python package on the CPU. Hotaru caps ONNX Runtime at 4 threads on purpose (so the game keeps its cores), while the package uses all of them.
 
+### Experiment: a window around the cursor (`bench/cursor_eval.py`)
+
+A pop-up dictionary only needs the line under the cursor. `cursor_eval.py` crops a window of native pixels around each line (960x544 is exactly the detector's input, so nothing shrinks) and scores that line, against `--full` (the same 988 lines from whole-screen reads). Hotaru, vertical text on, CPU:
+
+| | Full screen | 960x544 window |
+| --- | --- | --- |
+| small text: CER / undetected | 0.243 / 7.3% | 0.213 / **0.3%** |
+| medium text | 0.131 / 3.8% | 0.133 / 2.3% |
+| large text | 0.119 / 1.3% | 0.152 / 4.4% |
+| latency p50 | 162 ms | 178 ms |
+
+In window mode, by orientation: horizontal CER is 0.08 (large) and 0.11-0.12 (small); **vertical CER is 0.30-0.45 at every size**.
+
+What this means:
+- The window fixes **detection** of small text on large screens, but it hurts large text, slightly hurts small horizontal text (0.084 full screen), and is **not faster**: the detector always runs at 960x544, so a smaller read area saves nothing. It's not a clear win on its own. A version that detects small text only where the full-screen pass found none would be the next thing to try.
+- The biggest remaining error source is the **vertical recognizer**, at any size and any detection. That's a model problem, and the clearest target for training a small replacement on the synthetic data (the "fewer parameters" goal).
+
 ## Rules for changes
 
 1. Pipeline refactors: `--dump-predictions` output must be byte-identical before and after.
