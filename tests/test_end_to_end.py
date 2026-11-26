@@ -71,3 +71,13 @@ def test_run_recognition_on_crops(ocr, synth_samples):
     image, _ = synth_samples[0]
     crops = [image[b["bbox"][1]:b["bbox"][3], b["bbox"][0]:b["bbox"][2]] for b in ocr.run_detection(image)]
     assert [r["text"] for r in ocr.run_recognition(crops)]
+
+
+def test_gray_and_bgra_input(ocr, synth_samples):
+    image, _ = synth_samples[0]
+    gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
+    bgra = cv2.cvtColor(image, cv2.COLOR_BGR2BGRA)
+    # BGRA with opaque alpha is the same picture as BGR
+    assert ocr.run_ocr(bgra) == ocr.run_ocr(image)
+    assert ocr.run_ocr(gray) == ocr.run_ocr(cv2.cvtColor(gray, cv2.COLOR_GRAY2BGR))
+    assert ocr.run_recognition([gray[:40, :200]])[0].keys() == {"text", "chars", "is_vertical"}

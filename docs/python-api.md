@@ -4,7 +4,7 @@
 from meikiocr import MeikiOCR
 ```
 
-`MeikiOCR` is the only public class. Images are always **OpenCV-style NumPy arrays**: `uint8`, shape `(H, W, 3)`, **BGR** channel order, as returned by `cv2.imread(path, cv2.IMREAD_COLOR)`. Grayscale (2D) or BGRA (4-channel) arrays are not converted for you; convert them with `cv2.cvtColor` first.
+`MeikiOCR` is the only public class. Images are always **OpenCV-style NumPy arrays**: `uint8`, shape `(H, W, 3)`, **BGR** channel order, as returned by `cv2.imread(path, cv2.IMREAD_COLOR)`. Grayscale (`(H, W)` or `(H, W, 1)`) and BGRA (`(H, W, 4)`) arrays are also accepted and converted to BGR (alpha is dropped, not composited). Other shapes raise `ValueError`.
 
 Coordinates in results are integer pixels in the input image's coordinate space, as `[x1, y1, x2, y2]` with `(x1, y1)` the top-left corner.
 

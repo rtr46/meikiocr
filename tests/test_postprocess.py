@@ -1,6 +1,7 @@
 # ./tests/test_postprocess.py
 """Model-free unit tests for the pure pipeline helpers in meikiocr/ocr.py."""
 
+import numpy as np
 import pytest
 
 from meikiocr.ocr import (
@@ -13,6 +14,7 @@ from meikiocr.ocr import (
     _map_char_box,
     _nms_1d,
     _plan_vertical_segments,
+    _to_bgr,
 )
 
 
@@ -175,3 +177,27 @@ class TestChooseProviders:
 
     def test_no_known_provider_uses_all(self):
         assert _choose_providers(None, ["FooExecutionProvider"]) == ["FooExecutionProvider"]
+
+
+# --- _to_bgr -------------------------------------------------------------------------
+
+class TestToBgr:
+    def test_bgr_passthrough(self):
+        img = np.zeros((4, 5, 3), np.uint8)
+        assert _to_bgr(img) is img
+
+    @pytest.mark.parametrize("shape", [(4, 5), (4, 5, 1)])
+    def test_gray(self, shape):
+        img = np.full(shape, 77, np.uint8)
+        out = _to_bgr(img)
+        assert out.shape == (4, 5, 3) and (out == 77).all()
+
+    def test_bgra_drops_alpha(self):
+        img = np.zeros((4, 5, 4), np.uint8)
+        img[..., 0], img[..., 1], img[..., 2], img[..., 3] = 10, 20, 30, 0
+        out = _to_bgr(img)
+        assert out.shape == (4, 5, 3) and out[0, 0].tolist() == [10, 20, 30]
+
+    def test_bad_shape(self):
+        with pytest.raises(ValueError):
+            _to_bgr(np.zeros((4, 5, 2), np.uint8))

@@ -178,6 +178,20 @@ def _fix_swapped_pairs(text, chars):
     return text, chars
 
 
+def _to_bgr(image):
+    """Returns `image` as 3-channel BGR: grayscale (HxW or HxWx1) and BGRA are converted.
+
+    3-channel input is returned as is (no copy). BGRA alpha is dropped.
+    """
+    if image.ndim == 2 or (image.ndim == 3 and image.shape[2] == 1):
+        return cv2.cvtColor(image, cv2.COLOR_GRAY2BGR)
+    if image.ndim == 3 and image.shape[2] == 4:
+        return cv2.cvtColor(image, cv2.COLOR_BGRA2BGR)
+    if image.ndim == 3 and image.shape[2] == 3:
+        return image
+    raise ValueError(f"Expected a grayscale, BGR or BGRA image, got shape {image.shape}")
+
+
 def _choose_providers(requested, available):
     """Picks the execution providers: `requested` if available, else CUDA, else CPU.
 
@@ -247,7 +261,8 @@ class MeikiOCR:
         Runs the full OCR pipeline on a given image.
 
         Args:
-            image (np.ndarray): The input image in OpenCV format (BGR, HxWxC).
+            image (np.ndarray): The input image in OpenCV format: BGR (HxWx3),
+                                BGRA (HxWx4) or grayscale (HxW).
             det_threshold (float): Confidence threshold for text detection.
             rec_threshold (float): Confidence threshold for character recognition.
             punct_conf_factor (float): Confidence factor for punctuation characters.
@@ -258,6 +273,7 @@ class MeikiOCR:
                         recognized 'text' and a list of 'chars' with their bounding
                         boxes and confidence scores for a detected text line.
         """
+        image = _to_bgr(image)
         text_boxes = self.run_detection(image, det_threshold)
         logger.debug(f"Detection found {len(text_boxes)} text boxes.")
 
@@ -298,13 +314,15 @@ class MeikiOCR:
         Runs only the text detection part of the pipeline.
 
         Args:
-            image (np.ndarray): The input image in OpenCV format (BGR, HxWxC).
+            image (np.ndarray): The input image in OpenCV format: BGR (HxWx3),
+                                BGRA (HxWx4) or grayscale (HxW).
             conf_threshold (float): Confidence threshold for text detection.
 
         Returns:
             list[dict]: A list of detected text boxes, sorted from top to bottom.
                         Each box is a dictionary with 'bbox' and 'conf'.
         """
+        image = _to_bgr(image)
         det_input, scale = self._preprocess_for_detection(image)
         det_raw = self._run_detection_inference(det_input, scale)
         text_boxes = self._postprocess_detection_results(det_raw, image, conf_threshold)
@@ -316,7 +334,8 @@ class MeikiOCR:
         Note: This is an advanced method. `run_ocr` is recommended for general use.
         
         Args:
-            text_line_images (list[np.ndarray]): A list of cropped text line images (BGR, HxWxC).
+            text_line_images (list[np.ndarray]): A list of cropped text line images
+                                                 (BGR, BGRA or grayscale).
             conf_threshold (float): Confidence threshold for character recognition.
             punct_conf_factor (float): Confidence factor for punctuation characters.
                                        Values < 1.0 allow overlapping non-punctuation text to take precedence.
@@ -326,6 +345,7 @@ class MeikiOCR:
         """
         if not text_line_images:
             return []
+        text_line_images = [_to_bgr(img) for img in text_line_images]
 
         text_boxes = [{'bbox': [0, 0, img.shape[1], img.shape[0]]} for img in text_line_images]
         results = [{'text': '', 'chars': [], 'is_vertical': False} for _ in range(len(text_line_images))]
