@@ -25,12 +25,25 @@ def main():
     parser.add_argument("--punct-factor", type=float, default=1.0, help="Confidence factor for punctuation (default: 1.0).")
     parser.add_argument("--provider", type=str, default=None, help="ONNX Runtime provider (e.g., 'CUDAExecutionProvider', 'CPUExecutionProvider').")
     parser.add_argument("--region", type=str, default=None, help="Read only this part of the image: X1,Y1,X2,Y2 in pixels.")
+    parser.add_argument("--point", type=str, default=None, help="Print only the line under X,Y and the character there.")
+    parser.add_argument("--window", type=str, default=None, help="With --point: read only a WxH window around the point.")
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
 
     args = parser.parse_args()
 
     # Library warnings (e.g. an unavailable --provider) go to stderr
     logging.basicConfig(level=logging.WARNING, format="%(levelname)s: %(message)s")
+
+    def ints(value, n, name):
+        try:
+            out = tuple(int(v) for v in value.split(","))
+            assert len(out) == n
+            return out
+        except (ValueError, AssertionError):
+            parser.error(f"{name} must be {n} comma-separated integers")
+
+    if args.window and not args.point:
+        parser.error("--window needs --point")
 
     region = None
     if args.region:
@@ -59,6 +72,18 @@ def main():
         sys.exit(1)
 
     # Run OCR
+    if args.point:
+        x, y = ints(args.point, 2, "--point")
+        window = ints(args.window.replace("x", ","), 2, "--window") if args.window else None
+        hit = ocr.ocr_at_point(image, x, y, window=window, det_threshold=args.det_threshold,
+                               rec_threshold=args.rec_threshold, punct_conf_factor=args.punct_factor)
+        if args.json:
+            print(json.dumps(hit, ensure_ascii=False, indent=2))
+        elif hit:
+            print(hit['line']['text'])
+            print(f"{hit['index']}\t{hit['line']['chars'][hit['index']]['char']}")
+        sys.exit(0 if hit else 2)
+
     try:
         results = ocr.run_ocr(
             image,

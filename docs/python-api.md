@@ -46,6 +46,12 @@ Runs the full pipeline: detection, then recognition of every detected line.
 
 **Returns:** a list of line dicts, one per detected box, in reading order (rows top to bottom, blocks of vertical columns right to left). See [output-format.md](output-format.md). Returns `[]` if nothing is detected. A detected box can still produce a line with empty `text` (for example a zero-size box or one where no character passed the threshold); filter on `line["text"]` if you only want lines with text.
 
+## `ocr_at_point(image, x, y, window=None, **kwargs)`
+
+Reads the text line under a point, such as a pop-up dictionary's cursor. `kwargs` are `run_ocr`'s thresholds. With `window=(width, height)`, only a window of that size centred on the point (shifted to stay inside the image) is read, via `region`; that helps detect small text on large screens, at some cost to large text (see [benchmark.md](benchmark.md)). A line that crosses the window's edge is read only up to the edge.
+
+**Returns:** `{"line": <line dict>, "index": i}`, where `line["chars"][i]` is the character under the point, or `None` if no line is there. A character box containing the point wins (the smallest, if several do). In a gap between characters, the nearest character along the reading axis of the line whose box contains the point is used.
+
 ## `run_detection(image, conf_threshold=0.5, region=None)`
 
 `region` works as in `run_ocr`.

@@ -9,6 +9,7 @@ from meikiocr.ocr import (
     INPUT_VREC_WIDTH,
     VREC_MAX_CONTENT_HEIGHT,
     VREC_OVERLAP_PX,
+    _char_at_point,
     _choose_providers,
     _clamp_region,
     _fix_swapped_pairs,
@@ -280,3 +281,32 @@ class TestClampRegion:
     def test_empty_raises(self, region):
         with pytest.raises(ValueError):
             _clamp_region(region, 200, 100)
+
+
+# --- _char_at_point ----------------------------------------------------------------------
+
+def line_of(boxes, vertical=False):
+    return {"text": "x" * len(boxes), "is_vertical": vertical,
+            "chars": [{"char": "x", "bbox": b, "conf": 1.0} for b in boxes]}
+
+
+class TestCharAtPoint:
+    ROW = line_of([[0, 0, 10, 10], [12, 0, 22, 10], [24, 0, 34, 10]])
+    COL = line_of([[100, 0, 110, 10], [100, 12, 110, 22]], vertical=True)
+
+    def test_inside_char(self):
+        assert _char_at_point([self.ROW, self.COL], 15, 5) == (0, 1)
+        assert _char_at_point([self.ROW, self.COL], 105, 20) == (1, 1)
+
+    def test_gap_between_chars_snaps_to_nearest(self):
+        assert _char_at_point([self.ROW], 11, 5) == (0, 0)
+        assert _char_at_point([self.COL], 105, 11.9) == (0, 1)  # nearer the second char
+
+    def test_outside_every_line(self):
+        assert _char_at_point([self.ROW, self.COL], 50, 50) is None
+        assert _char_at_point([], 0, 0) is None
+
+    def test_smallest_containing_char_wins(self):
+        big = line_of([[0, 0, 100, 100]])
+        small = line_of([[40, 40, 60, 60]])
+        assert _char_at_point([big, small], 50, 50) == (1, 0)

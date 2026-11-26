@@ -20,6 +20,8 @@ meikiocr IMAGE_PATH [--output PATH] [--json]
 | `--punct-factor` | `1.0` | Multiplier applied to punctuation confidence before overlap resolution. Values below 1.0 let overlapping non-punctuation characters win. `demo.py` uses `0.2`. |
 | `--provider` | auto | ONNX Runtime execution provider, e.g. `CUDAExecutionProvider` or `CPUExecutionProvider`. If the named provider isn't available, a warning is logged and it falls back to automatic selection. |
 | `--region X1,Y1,X2,Y2` | whole image | Read only this part of the image (see `region` in [python-api.md](python-api.md)). Boxes stay in full-image coordinates. |
+| `--point X,Y` | none | Print only the line under this point, then the index and character under it (tab-separated). With `--json`, prints the `ocr_at_point` result. Exits with status 2 if no line is there. |
+| `--window WxH` | whole image | With `--point`: read only a window of this size around the point. |
 | `--version` | | Print the package version and exit. |
 
 See [architecture.md](architecture.md) for exactly where each threshold is applied.

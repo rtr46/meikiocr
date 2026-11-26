@@ -287,6 +287,39 @@ def _shift_box(bbox, dx, dy):
     return [bbox[0] + dx, bbox[1] + dy, bbox[2] + dx, bbox[3] + dy]
 
 
+def _char_at_point(results, x, y):
+    """Finds the character under (x, y) in run_ocr results.
+
+    A character box containing the point wins (the smallest, if several do).
+    Otherwise, among lines whose box (the union of their character boxes)
+    contains the point, the character nearest to it along the reading axis is
+    used. Returns (line_index, char_index), or None when no line is under it.
+    """
+    best, best_area = None, None
+    for li, line in enumerate(results):
+        for ci, c in enumerate(line['chars']):
+            x1, y1, x2, y2 = c['bbox']
+            if x1 <= x <= x2 and y1 <= y <= y2:
+                area = (x2 - x1) * (y2 - y1)
+                if best is None or area < best_area:
+                    best, best_area = (li, ci), area
+    if best is not None:
+        return best
+
+    for li, line in enumerate(results):
+        chars = line['chars']
+        if not chars:
+            continue
+        if not (min(c['bbox'][0] for c in chars) <= x <= max(c['bbox'][2] for c in chars)
+                and min(c['bbox'][1] for c in chars) <= y <= max(c['bbox'][3] for c in chars)):
+            continue
+        a = 1 if line['is_vertical'] else 0
+        p = y if line['is_vertical'] else x
+        dist = [max(c['bbox'][a] - p, p - c['bbox'][a + 2], 0) for c in chars]
+        return li, dist.index(min(dist))
+    return None
+
+
 def _choose_providers(requested, available):
     """Picks the execution providers: `requested` if available, else CUDA, else CPU.
 
@@ -427,6 +460,37 @@ class MeikiOCR:
             )
 
         return results
+
+    def ocr_at_point(self, image, x, y, window=None, **kwargs):
+        """
+        Reads the text line under a point, e.g. the cursor of a pop-up dictionary.
+
+        Args:
+            image (np.ndarray): The input image (BGR, BGRA or grayscale).
+            x, y (int): The point, in image pixels.
+            window (tuple, optional): (width, height). If given, only a window of this
+                                      size centred on the point is read (see `region`
+                                      in run_ocr), which is how small text on a large
+                                      screen gets detected. Defaults to the whole image.
+            **kwargs: det_threshold, rec_threshold, punct_conf_factor, as for run_ocr.
+
+        Returns:
+            dict or None: {'line': <run_ocr line dict>, 'index': <index into line['chars']
+                          of the character under the point>}, or None if no line is there.
+        """
+        image = _to_bgr(image)
+        region = None
+        if window is not None:
+            ww, wh = window
+            h, w = image.shape[:2]
+            x1 = min(max(0, int(x - ww / 2)), max(0, w - ww))
+            y1 = min(max(0, int(y - wh / 2)), max(0, h - wh))
+            region = (x1, y1, x1 + ww, y1 + wh)
+        results = self.run_ocr(image, region=region, **kwargs)
+        hit = _char_at_point(results, x, y)
+        if hit is None:
+            return None
+        return {'line': results[hit[0]], 'index': hit[1]}
 
     def run_detection(self, image, conf_threshold=0.5, region=None):
         """

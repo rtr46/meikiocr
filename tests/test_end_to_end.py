@@ -104,3 +104,14 @@ def test_region_matches_cropped_read(ocr, synth_samples):
 
 def test_warmup_runs(ocr):
     ocr.warmup()  # every session accepts its blank input
+
+
+def test_ocr_at_point(ocr, synth_samples):
+    image, _ = synth_samples[0]
+    lines = [l for l in ocr.run_ocr(image) if len(l["chars"]) > 2]
+    target = lines[0]["chars"][2]
+    x1, y1, x2, y2 = target["bbox"]
+    for window in (None, (480, 272)):
+        hit = ocr.ocr_at_point(image, (x1 + x2) // 2, (y1 + y2) // 2, window=window)
+        assert hit is not None and hit["line"]["chars"][hit["index"]]["char"] == target["char"]
+    assert ocr.ocr_at_point(np.zeros((300, 300, 3), np.uint8), 10, 10) is None
