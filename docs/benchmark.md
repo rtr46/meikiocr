@@ -480,6 +480,29 @@ python bench/compare_models.py bench/results/seg/tmbb --package upstream=DIR --p
 python bench/compare_shots.py bench/data/real-game/011.jpg --package "rtr46's models=DIR"     --package "new models=DIR" --out docs/images/benchmark/game-menu.jpg
 ```
 
+## Held-out game frames
+
+55 frames from three games that no model here was trained on, 160 lines:
+- 20 from Final Fantasy Resonance and 20 from The Legend of Zelda: Ocarina of Time (remake), from the user's gameplay videos (`bench/data/Japanese Gameplay`). The frames are 12-15 s apart and picked evenly over time among those where either pipeline found Japanese text.
+- 15 Steins;Gate ELITE dialogue frames from the held-out video.
+
+They're in `bench/data/real-heldout` (git-ignored). Claude Code labelled them from both pipelines' boxes and checked every line against the image, with the rules above. Frames that turned out to have no real text (only HUD hearts and icons) were swapped for the next candidate. The uploader's "Cinematic Gameplay" watermark is an `ignore` region: a predicted line mostly inside one isn't scored (`evaluate.py`), since no game shows it.
+
+meikiocr, CPU, `--iou 0.3`. The last three columns are page CER per game:
+
+| | page CER | line CER | large text CER | det recall | det precision | Final Fantasy | Zelda | Steins;Gate |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `upstream` | **0.131** | **0.096** | **0.024** | **0.981** | **0.858** | **0.120** | 0.426 | **0.027** |
+| `newdet` | 0.189 | 0.167 | 0.080 | 0.869 | 0.827 | 0.129 | 0.559 | 0.106 |
+| `newrec` | 0.237 | 0.202 | 0.137 | 0.981 | 0.858 | 0.126 | **0.411** | 0.279 |
+| `new` | 0.264 | 0.240 | 0.159 | 0.869 | 0.827 | 0.125 | 0.551 | 0.291 |
+
+- rtr46's models are the best on games nothing was trained on. The 15 labelled game screenshots (`real-game`) didn't show this: there, the new package was ahead in meikiocr (0.167 against 0.180). This set is the yardstick for game training from now on.
+- Final Fantasy's clean dialogue font reads about the same with every package (0.120-0.129).
+- Steins;Gate: the new recognizers misread its font (0.027 -> 0.279). The new detector adds a little (0.106).
+- Zelda is hard for all of them: HUD hearts and icons boxed as text, large stylized boss names (キングドドンゴ), button prompts next to their glyphs.
+- Not yet run in Hotaru.
+
 ## Rules for changes
 
 1. Pipeline refactors: `--dump-predictions` output must be byte-identical before and after.
