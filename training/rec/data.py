@@ -95,9 +95,11 @@ class LineSampler:
     """Renders recognizer inputs and their character targets. `vocab` maps code point -> class index."""
 
     def __init__(self, vertical, vocab, corpus=None, fonts=None, exclude=None, seed=0, max_chars=None,
-                 pseudo=(), pseudo_ratio=0.0, random_ratio=0.1):
+                 pseudo=(), pseudo_ratio=0.0, random_ratio=0.1, latin_ratio=0.0):
         """`pseudo`: records from training/pseudo_label.load_pseudo; their lines of this orientation (with
-        every character in the vocabulary) are used a `pseudo_ratio` of the time instead of rendered ones."""
+        every character in the vocabulary) are used a `pseudo_ratio` of the time instead of rendered ones.
+        `latin_ratio` of horizontal lines are Latin-script text (tools/synth/latin.py): English, URLs,
+        commands, numbers, product names inside Japanese."""
         self.vertical = vertical
         self.pseudo_lines = [(rec["image_path"], [(c["char"], c["bbox"]) for c in l["chars"]],
                               int(min(l["bbox"][2] - l["bbox"][0], l["bbox"][3] - l["bbox"][1])))
@@ -114,6 +116,7 @@ class LineSampler:
         self.max_chars = max_chars or (24 if vertical else 48)
         self.length = INPUT_VREC_HEIGHT if vertical else INPUT_REC_WIDTH
         self.random_ratio = random_ratio
+        self.latin_ratio = 0.0 if vertical else latin_ratio
         # kana and kanji, each as likely as the next: rare characters get as much practice as common ones
         self.random_pool = [chr(c) for c in vocab if 0x3041 <= c <= 0x30FA or 0x4E00 <= c <= 0x9FFF]
 
@@ -132,6 +135,13 @@ class LineSampler:
             from screens import ui_string
             for _ in range(10):
                 t = ui_string(rng)
+                if self._ok(t, info):
+                    return t
+        if self.latin_ratio and rng.random() < self.latin_ratio:
+            from latin import latin_text
+            for _ in range(10):
+                ja = self.corpus.sample(rng, lambda line: self._ok(line, info)) if rng.random() < 0.5 else None
+                t = latin_text(rng, ja[: rng.randint(1, 20)] if ja else None)[:n_max].strip()
                 if self._ok(t, info):
                     return t
         if self.random_pool and rng.random() < self.random_ratio:
@@ -410,15 +420,15 @@ try:
     class LineDataset(torch.utils.data.IterableDataset):
         """Endless samples; each DataLoader worker renders with its own seed."""
 
-        def __init__(self, vertical, vocab, stride, seed, pseudo=(), pseudo_ratio=0.0):
+        def __init__(self, vertical, vocab, stride, seed, pseudo=(), pseudo_ratio=0.0, latin_ratio=0.0):
             self.vertical, self.vocab, self.stride, self.seed = vertical, vocab, stride, seed
-            self.pseudo, self.pseudo_ratio = pseudo, pseudo_ratio
+            self.pseudo, self.pseudo_ratio, self.latin_ratio = pseudo, pseudo_ratio, latin_ratio
 
         def __iter__(self):
             info = torch.utils.data.get_worker_info()
             wid = info.id if info else 0
             sampler = LineSampler(self.vertical, self.vocab, seed=self.seed * 1000 + wid, pseudo=self.pseudo,
-                                  pseudo_ratio=self.pseudo_ratio)
+                                  pseudo_ratio=self.pseudo_ratio, latin_ratio=self.latin_ratio)
             length = INPUT_VREC_HEIGHT if self.vertical else INPUT_REC_WIDTH
             while True:
                 img, t = sampler.sample()

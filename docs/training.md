@@ -82,6 +82,7 @@ Remaining weak spots: large stylized logos and signs, cartoon faces on busy titl
   - Vertical text includes the forms the benchmark generator can't draw (ー「」…～ rotated, small kana and 、。 top-right).
   - A character more than 60% inside a piece is a target. One 25-60% inside is masked out of the loss.
   - Corpus lines that appear in any `bench/data/*` set are never used.
+  - With `--latin-ratio`, that share of horizontal lines is Latin-script text from `tools/synth/latin.py`: English sentences, URLs, file paths, commands and code, numbers, dates and prices, random letters, and product names inside Japanese ("VSCodeで..."). The vocabulary has no class for `+ - < = >`, so they're never drawn.
 - **Validation**:
   - The sets are `bench/data/rec-val-v` and `rec-val-h`: `tools/synth/generate.py --count 300 --seed 5000 --vertical-ratio 1.0`, and `--seed 5001 --vertical-ratio 0.0`.
   - The student is scored through `MeikiOCR._recognize_boxes`, so cutting, segments and NMS are the pipeline's. It reads ground-truth boxes widened by 0.1 of the thickness per side, as the seg detector boxes them.
@@ -107,6 +108,18 @@ The horizontal student was faster than the teacher, but worse on the benchmark's
 | synth-long | 0.071 | **0.054** | 0.455 / 0.360 | 43 ms faster |
 
 The cause was a data bug. The teacher's vocabulary has ？！１Ａ：（） only as their ASCII forms, and the data filter dropped every corpus line containing a character without a class of its own: 21% of lines, including every one with full-width punctuation. So the student had practically never seen ？ or ！, and read them as 7, 2, つ, 「 or リ. `vocab_class` now maps such characters to their NFKC form's class, which is what the teacher outputs for them. A tenth of lines are also random kana/kanji strings now, for the rare kanji it misread (冶→治, 日→目). Both students are being fine-tuned on the fixed data (`hrec-ft`, `vrec-ft`).
+
+`hrec-ft` (20k iterations from `hrec-60k`, 15% tiled-teacher game lines) fixed that and beats the teacher on every synthetic set, but not on real screenshots. Full pipeline with `det-tight-ft` and the vertical student, horizontal line CER:
+
+| Set | Teacher | `hrec-ft` |
+| --- | --- | --- |
+| synth | 0.014 | **0.005** |
+| synth-v2 | 0.024 | **0.003** |
+| synth-long | 0.071 | **0.039** |
+| 15 real game screenshots | **0.146** | 0.203 |
+| 5 real desktop pages | **0.198** | 0.377 |
+
+On the real lines it can't read Latin script: lowercase English comes out as kana, `l` as `1`, URLs and commands fall apart (`curl -sSL https://raw.github...` -> `CP1・ー5Sし・ト七セっs://Paw.g1...`). The corpus is Japanese, so it had seen Latin only in short UI strings (HP, LV, START). Real desktop pages, and game menus and dialogue too, mix in English, URLs and numbers. `hrec-latin` continues from `hrec-ft` with 25% Latin lines (`--latin-ratio 0.25`) and 30% game lines.
 
 ## Teacher pseudo-labels (real screenshots)
 

@@ -168,6 +168,8 @@ def main():
     ap.add_argument("--val-every", type=int, default=5000)
     ap.add_argument("--pseudo-dir", help="teacher-labeled screenshots (training/pseudo_label.py) to mix in")
     ap.add_argument("--pseudo-ratio", type=float, default=0.3, help="share of lines drawn from --pseudo-dir")
+    ap.add_argument("--latin-ratio", type=float, default=0.0,
+                    help="share of horizontal lines that are Latin-script text (English, URLs, code, numbers)")
     ap.add_argument("--resume", action="store_true")
     ap.add_argument("--init", type=Path, help="start from these weights (e.g. another run's best.pt)")
     ap.add_argument("--seed", type=int, default=1)
@@ -220,7 +222,7 @@ def main():
     if args.pseudo_dir:
         mon.say(f"{len(pseudo)} pseudo-labeled screens from {args.pseudo_dir}, ratio {args.pseudo_ratio}")
     loader = torch.utils.data.DataLoader(LineDataset(args.vertical, vocab, model.stride, args.seed + start, pseudo,
-                                                     args.pseudo_ratio),
+                                                     args.pseudo_ratio, args.latin_ratio),
                                          batch_size=args.batch, num_workers=args.workers, pin_memory=True,
                                          persistent_workers=args.workers > 0,
                                          prefetch_factor=4 if args.workers else None)
