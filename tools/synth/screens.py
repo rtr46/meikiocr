@@ -20,6 +20,7 @@ Run directly to write a few screens (with boxes drawn) for a visual check:
 
 import argparse
 import json
+import math
 import random
 import sys
 from pathlib import Path
@@ -129,6 +130,9 @@ def _block(rng, corpus, fonts, kind, w, h):
     elif kind == "dense":
         size = rng.randint(9, 14)
         texts = _texts(rng, corpus, info, False, rng.randint(8, 30))
+    elif kind == "title":  # a game logo, sign or big button: a few large characters
+        size = rng.randint(32, 150)
+        texts = _texts(rng, corpus, info, False, 1, max_len=rng.randint(2, 10))
     else:
         texts = _texts(rng, corpus, info, True, rng.randint(1, 6))
     if not texts:
@@ -157,7 +161,7 @@ def _block(rng, corpus, fonts, kind, w, h):
         bh = len(texts) * size + (len(texts) - 1) * line_gap
         for li, t in enumerate(texts):
             spots.append((t, 0, li * (size + line_gap), 0))
-    panel = rng.random() < {"dialogue": 0.9, "menu": 0.8, "label": 0.4, "dense": 0.5, "vertical": 0.6}[kind]
+    panel = rng.random() < {"dialogue": 0.9, "menu": 0.8, "label": 0.4, "dense": 0.5, "vertical": 0.6, "title": 0.2}[kind]
     return font, size, vertical, spots, (bw, bh), panel
 
 
@@ -165,11 +169,13 @@ def _overlaps(box, taken):
     return any(box[0] < t[2] and t[0] < box[2] and box[1] < t[3] and t[1] < box[3] for t in taken)
 
 
-def make_screen(rng, corpus, fonts, background_images=(), art_ratio=0.0):
+def make_screen(rng, corpus, fonts, background_images=(), art_ratio=0.0, icon_ratio=0.0, styled_ratio=0.0):
     """One synthetic screen: (PIL RGB image, lines). Line boxes are ink extents (plus stroke).
 
-    `art_ratio` of screens get a procedural game-art background (art.py), the hard negatives a detector
-    needs; at 0 no extra random numbers are drawn, so existing seeds give the same screens."""
+    `art_ratio` of screens get a procedural game-art background (art.py), `icon_ratio` get rows of UI
+    icons (game_ui.py; never labels), and with `styled_ratio` a screen may open with a big stylized
+    title and some blocks get game lettering (gradients, thick outlines, shadows, bouncing letters).
+    At 0 none of them draws a random number, so existing seeds give the same screens."""
     corpus = as_corpus(corpus)
     W, H = rng.choice(SCREEN_SIZES)
     if art_ratio and rng.random() < art_ratio:
@@ -180,11 +186,15 @@ def make_screen(rng, corpus, fonts, background_images=(), art_ratio=0.0):
     else:
         img = make_background(rng, W, H)
     draw_clutter(rng, img)
+    if icon_ratio and rng.random() < icon_ratio:
+        from game_ui import draw_icon_rows
+        draw_icon_rows(rng, img)
     draw = ImageDraw.Draw(img)
 
     taken, lines = [], []
-    for _ in range(rng.choice([1, 1, 2, 2, 3, 4, 5, 6, 8])):
-        b = _block(rng, corpus, fonts, pick(rng, BLOCK_KINDS), W, H)
+    for bi in range(rng.choice([1, 1, 2, 2, 3, 4, 5, 6, 8])):
+        kind = "title" if styled_ratio and bi == 0 and rng.random() < styled_ratio else None
+        b = _block(rng, corpus, fonts, kind or pick(rng, BLOCK_KINDS), W, H)
         if b is None:
             continue
         font, size, vertical, spots, (bw, bh), panel = b
@@ -204,6 +214,11 @@ def make_screen(rng, corpus, fonts, background_images=(), art_ratio=0.0):
         stroke = rng.choice([0, 0, 0, 1, 2]) if size >= 14 else rng.choice([0, 0, 0, 1])
         stroke_color = random_color(rng, dark=luminance(color) > 128)
         shadow = rng.random() < 0.2
+        style = None
+        if styled_ratio and (kind == "title" or rng.random() < styled_ratio * 0.4):
+            from game_ui import draw_fancy_char, fancy_style
+            style = fancy_style(rng, size)
+            phase = rng.uniform(0.6, 1.6)
         for t, dx, dy, spacing in spots:
             if vertical:
                 placed, _ = layout_vertical(font, size, t, x0 + dx, y0 + dy, spacing)
@@ -211,14 +226,26 @@ def make_screen(rng, corpus, fonts, background_images=(), art_ratio=0.0):
                 placed, _ = layout_horizontal(font, t, x0 + dx, y0 + dy)
             if not placed:
                 continue
-            for ch, _, (px, py) in placed:
-                if shadow:
-                    off = max(1, size // 12)
-                    draw.text((px + off, py + off), ch, font=font, fill=(0, 0, 0))
-                draw.text((px, py), ch, font=font, fill=color, stroke_width=stroke, stroke_fill=stroke_color)
+            if style:  # game lettering; letters of a horizontal line may bounce
+                drawn = []
+                for k, (ch, _, (px, py)) in enumerate(placed):
+                    bounce = 0 if vertical else style["bounce"] * math.sin(k * phase)
+                    box = draw_fancy_char(img, font, ch, (px, py + bounce), style)
+                    if box is not None:
+                        drawn.append((ch, box))
+                draw = ImageDraw.Draw(img)
+            else:
+                for ch, _, (px, py) in placed:
+                    if shadow:
+                        off = max(1, size // 12)
+                        draw.text((px + off, py + off), ch, font=font, fill=(0, 0, 0))
+                    draw.text((px, py), ch, font=font, fill=color, stroke_width=stroke, stroke_fill=stroke_color)
+                drawn = [(ch, [bb[0] - stroke, bb[1] - stroke, bb[2] + stroke, bb[3] + stroke]) for ch, bb, _ in placed]
+            if not drawn:
+                continue
             chars = []
-            for ch, bb, _ in placed:
-                bb = [int(round(v)) for v in (bb[0] - stroke, bb[1] - stroke, bb[2] + stroke, bb[3] + stroke)]
+            for ch, bb in drawn:
+                bb = [int(round(v)) for v in bb]
                 chars.append({"char": ch, "bbox": [max(0, min(bb[0], W)), max(0, min(bb[1], H)),
                                                    max(0, min(bb[2], W)), max(0, min(bb[3], H))]})
             lines.append({"text": "".join(c["char"] for c in chars), "is_vertical": vertical, "size": size,
@@ -235,6 +262,9 @@ def main():
     ap.add_argument("--count", type=int, default=8)
     ap.add_argument("--seed", type=int, default=1000)
     ap.add_argument("--art-ratio", type=float, default=0.0, help="share of screens on procedural game-art backgrounds")
+    ap.add_argument("--icon-ratio", type=float, default=0.0, help="share of screens with rows of UI icons (not text)")
+    ap.add_argument("--styled-ratio", type=float, default=0.0,
+                    help="chance of a stylized title per screen; blocks get game lettering at 0.4x this")
     ap.add_argument("--draw", action="store_true", help="also write <stem>.boxes.jpg with line boxes drawn")
     ap.add_argument("--background-dir", type=Path, help="text-free images to use as backgrounds half the time")
     args = ap.parse_args()
@@ -245,7 +275,8 @@ def main():
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     for i in range(args.count):
-        img, lines = make_screen(rng, corpus, fonts, bgs, art_ratio=args.art_ratio)
+        img, lines = make_screen(rng, corpus, fonts, bgs, art_ratio=args.art_ratio, icon_ratio=args.icon_ratio,
+                                 styled_ratio=args.styled_ratio)
         stem = f"{i:06d}"
         img.save(out / f"{stem}.png")
         gt = {"image": f"{stem}.png", "width": img.width, "height": img.height, "lines": lines}

@@ -103,11 +103,12 @@ class ScreenSampler:
     their "ignore" regions are masked out of the loss. Picklable for DataLoader workers."""
 
     def __init__(self, crop=640, stride=2, max_sides=(960, 1280, 1600), jitter=1.3, seed=1, crops_per_screen=3,
-                 pseudo=(), pseudo_ratio=0.0, art_ratio=0.0):
+                 pseudo=(), pseudo_ratio=0.0, art_ratio=0.0, icon_ratio=0.0, styled_ratio=0.0):
         self.crop, self.stride, self.max_sides, self.jitter, self.seed = crop, stride, max_sides, jitter, seed
         self.crops_per_screen = crops_per_screen
         self.pseudo, self.pseudo_ratio = list(pseudo), pseudo_ratio if pseudo else 0.0
         self.art_ratio = art_ratio  # synthetic screens on procedural game art (tools/synth/art.py)
+        self.icon_ratio, self.styled_ratio = icon_ratio, styled_ratio  # UI icons, game lettering (game_ui.py)
         self._corpus = self._fonts = None
 
     def _setup(self):
@@ -130,7 +131,8 @@ class ScreenSampler:
                 return [self._crop(rng, screen, rec["lines"], rec.get("ignore", ())) for _ in range(self.crops_per_screen)]
         from screens import make_screen
         self._setup()
-        pil, lines = make_screen(rng, self._corpus, self._fonts, art_ratio=getattr(self, "art_ratio", 0.0))
+        pil, lines = make_screen(rng, self._corpus, self._fonts, art_ratio=getattr(self, "art_ratio", 0.0),
+                                 icon_ratio=getattr(self, "icon_ratio", 0.0), styled_ratio=getattr(self, "styled_ratio", 0.0))
         screen = np.asarray(pil)[:, :, ::-1]  # RGB -> BGR
         return [self._crop(rng, screen, lines) for _ in range(self.crops_per_screen)]
 
