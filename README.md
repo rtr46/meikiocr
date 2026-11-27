@@ -58,8 +58,6 @@ In these screenshots, each box is coloured by how its line was read: green exact
 
 ![a table of grammar points on a web page: page CER 0.23 with rtr46's models, 0.07 with the new ones](docs/images/benchmark/desktop-table.jpg)
 
-![VS Code with a Japanese terminal session: page CER 0.24 against 0.11](docs/images/benchmark/desktop-editor.jpg)
-
 The intro of Japanese Wikipedia's 日本語 article, close up from a 2560x1440 screen. The page has no hand labels, so the boxes are cyan. The header counts what each side read on the whole page: rtr46's detector stops at its 64-line limit, while the new one finds 147 lines. Under each side are the lines it read in this part.
 
 ![the article's intro close up: rtr46's models skip whole sentences, the new ones read them](docs/images/benchmark/wikipedia-intro.jpg)
@@ -73,10 +71,6 @@ The intro of Japanese Wikipedia's 日本語 article, close up from a 2560x1440 s
 Close to a tie: on this RPG dialogue box, both read nearly everything (page CER 0.02 with rtr46's models, 0.04 with the new ones).
 
 ![an RPG dialogue box: page CER 0.02 against 0.04](docs/images/benchmark/game-rpg-dialogue.jpg)
-
-Where the new models lose: on this title screen they box the cartoon cats and break both buttons into pieces.
-
-![a cartoon game title screen: page CER 0.51 with rtr46's models, 0.97 with the new ones](docs/images/benchmark/game-title.jpg)
 
 The fine print:
 
