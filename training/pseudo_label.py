@@ -34,7 +34,9 @@ makes the teacher's word final, so the student is also taught what isn't text:
     teacher's detector missed, and an ignore region.
 Negatives are background like any unlabelled pixel, but training/det weights them (--negative-weight)
 and centres some crops on them (--negative-crops). With --teacher-boxes as well, the teacher's lines are
-labels without the second pipeline's agreement, so the student is also taught the lines it misses.
+labels without the second pipeline's agreement, so the student is also taught the lines it misses, but
+only the ones the teacher reads with mean confidence >= --miss-conf; the others are ignore regions. So
+the student is punished for a miss, never for being right where the teacher is wrong.
 
 --tiles makes the teacher much less conservative on dense text. Read whole, a screen is shrunk to the
 teacher's 960x544 and capped at 64 lines, so it misses most of a dense page. With --tiles it also reads
@@ -81,7 +83,7 @@ def _norm(s):
 
 
 def select_lines(results, det_boxes, min_line_conf, min_char_conf, agree=None, iou_threshold=0.5,
-                 min_box_conf=0.5, box_agree=True):
+                 min_box_conf=0.5, box_agree=True, alone_conf=None):
     """Splits a teacher's run_ocr results (index-aligned with det_boxes) into (labels, ignore boxes).
 
     Two levels of trust, because a detector needs only the box and a recognizer needs the text:
@@ -92,7 +94,9 @@ def select_lines(results, det_boxes, min_line_conf, min_char_conf, agree=None, i
     Requiring identical text for the box as well would drop nearly every long dialogue line (one
     differing dash or digit is enough), leaving the detector few real lines to learn from.
     With box_agree=False the boxes are the teacher's alone (for a validation set that mustn't favour
-    the second pipeline's detector); `agree` then only decides text_ok."""
+    the second pipeline's detector); `agree` then only decides text_ok. With alone_conf as well, a line the
+    second pipeline has no box for (a line the student missed) is a label only when its mean is >= alone_conf:
+    the student mustn't be taught to box what the teacher itself reads unconfidently (a heart, a texture)."""
     from metrics import iou
     lines, ignore = [], []
     for res, det in zip(results, det_boxes):
@@ -105,6 +109,8 @@ def select_lines(results, det_boxes, min_line_conf, min_char_conf, agree=None, i
         mean = sum(confs) / len(confs)
         near = [t for t, b in agree if iou(box, b) >= iou_threshold] if agree is not None else None
         box_ok = mean >= min_box_conf and (near is None or not box_agree or bool(near))
+        if box_ok and alone_conf is not None and near is not None and not near and mean < alone_conf:
+            box_ok = False
         text_ok = (box_ok and mean >= min_line_conf and min(confs) >= min_char_conf
                    and (near is None or any(_norm(t) == _norm(res["text"]) for t in near)))
         if box_ok:
@@ -289,6 +295,9 @@ def main():
     ap.add_argument("--veto-conf", type=float, default=0.6,
                     help="with --teacher-authority: the teacher reading 2+ kana/kanji this confidently in an unseen "
                          "box makes it an ignore region instead of a negative")
+    ap.add_argument("--miss-conf", type=float, default=0.7,
+                    help="with --teacher-authority --teacher-boxes: a teacher line the second pipeline has no box for "
+                         "is a label only when read this confidently (else ignored)")
     ap.add_argument("--per-source", type=int, default=0, help="frames per video, evenly spaced (0: all)")
     ap.add_argument("--include", help="regex: only file names matching it")
     ap.add_argument("--exclude", help="regex: skip file names matching it")
@@ -342,7 +351,8 @@ def main():
             found = [(r["text"], union_box([c["bbox"] for c in r["chars"]] + [d["bbox"]]),
                       sum(c["conf"] for c in r["chars"]) / len(r["chars"])) for r, d in read]
         lines, ignore = select_lines(results, det, args.min_line_conf, args.min_char_conf, agree,
-                                     min_box_conf=args.min_box_conf, box_agree=not args.teacher_boxes)
+                                     min_box_conf=args.min_box_conf, box_agree=not args.teacher_boxes,
+                                     alone_conf=args.miss_conf if args.teacher_authority and args.teacher_boxes else None)
         if found is not None and args.teacher_authority:
             from metrics import inside
             teacher_boxes = ([union_box([list(d["bbox"])] + [c["bbox"] for c in r["chars"]]) for r, d in zip(results, det)]
@@ -368,7 +378,8 @@ def main():
                      "min_box_conf": args.min_box_conf, "min_line_conf": args.min_line_conf,
                      "min_char_conf": args.min_char_conf,
                      "ignore_conf": args.ignore_conf if second else None, "teacher_boxes": args.teacher_boxes,
-                     "tiles": args.tiles, "teacher_authority": args.teacher_authority},
+                     "tiles": args.tiles, "teacher_authority": args.teacher_authority,
+                     "miss_conf": args.miss_conf if args.teacher_authority and args.teacher_boxes else None},
         }, ensure_ascii=False, indent=1), encoding="utf-8")
         print(f"[{i + 1}/{len(paths)}] {path.name}: {len(lines)} lines kept, {len(ignore)} ignored, "
               f"{len(negatives)} negatives", flush=True)
