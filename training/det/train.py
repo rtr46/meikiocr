@@ -1,16 +1,24 @@
 # ./training/det/train.py
 """
-Train the segmentation text detector on synthetic screens rendered on the fly.
+Train (or fine-tune) the segmentation text detector.
 
-    .venv-train/Scripts/python training/det/train.py --name smoke --iters 1000
-    .venv-train/Scripts/python training/det/train.py --name run1 --iters 20000 --val-data bench/data/det-val
+    .venv-train/Scripts/python training/det/train.py --name run1 --iters 20000
+    .venv-train/Scripts/python training/det/train.py --name ft --init training/runs/run1/best.pt --iters 10000 \
+        --lr 3e-4 --art-ratio 0.3 --icon-ratio 0.4 --styled-ratio 0.3 --pseudo-dir training/pseudo/games \
+        --extra-val bench/data/det-val-art --extra-val bench/data/det-val-ui
 
-The validation set is fixed screens on disk (tools/synth/screens.py --seed 1000) and is scored
-the way the pipeline reads: meikiocr's input sizing, _boxes_from_text_map and
-_suppress_contained_boxes, then line boxes matched at IoU 0.5 (precision / recall / F1, and
-recall by text size and orientation). Outputs go to training/runs/<name>/: log.txt, metrics.jsonl,
-previews/, last.pt, best.pt (by F1). Progress shows in a live terminal panel; for charts and the
-prediction previews run `python training/watch.py` (see docs/training.md).
+Training crops come from synthetic screens rendered on the fly (tools/synth/screens.py; --art-ratio,
+--icon-ratio and --styled-ratio add game-art backgrounds, UI icon rows and game lettering) and, with
+--pseudo-dir, from teacher-labeled real screenshots (training/pseudo_label.py).
+
+Validation sets are fixed screens on disk (--val-data, default tools/synth/screens.py --seed 1000, plus
+any --extra-val, which may be pseudo-labeled), scored the way the pipeline reads: meikiocr's input
+sizing, _boxes_from_text_map and _suppress_contained_boxes, then line boxes matched at IoU 0.5
+(precision / recall / F1, recall by text size and orientation). With --extra-val, "f1" is the mean F1
+over all the sets and each set's own numbers are logged with its name as prefix. Outputs go to
+training/runs/<name>/: log.txt, metrics.jsonl, previews/, last.pt, best.pt (by "f1"). Progress shows in
+a live terminal panel; for charts and the prediction previews run `python training/watch.py` (see
+docs/training.md).
 """
 
 import argparse
@@ -31,13 +39,13 @@ sys.path.insert(0, str(HERE.parent))
 sys.path.insert(0, str(ROOT / "bench"))
 sys.path.insert(0, str(ROOT))
 
-from data import ScreenSampler, make_dataset  # noqa: E402
+from data import ScreenDataset, ScreenSampler  # noqa: E402
 from diagnostics import ValStats, analyze, pick_preview_items, render_preview  # noqa: E402
 from loss import kernel_loss  # noqa: E402
-from metrics import match_boxes  # noqa: E402
+from metrics import drop_ignored, match_boxes  # noqa: E402
 from model import TextDetector  # noqa: E402
 from monitor import RunMonitor  # noqa: E402
-from pseudo_label import load_pseudo  # noqa: E402
+from pseudo_label import imread, load_pseudo  # noqa: E402
 
 from meikiocr.ocr import _boxes_from_text_map, _seg_input_size, _suppress_contained_boxes  # noqa: E402
 
@@ -58,19 +66,6 @@ def load_val(data_dir):
         items.append((path, gt["lines"], gt.get("ignore", [])))
     return items
 
-
-def drop_ignored(pred, ignore, frac=0.5):
-    """Predictions mostly (more than `frac` of their area) inside an ignore region: neither hits nor misses."""
-    def inside(b, r):
-        w = max(0, min(b[2], r[2]) - max(b[0], r[0]))
-        h = max(0, min(b[3], r[3]) - max(b[1], r[1]))
-        return w * h > frac * max(1, (b[2] - b[0]) * (b[3] - b[1]))
-    return [p for p in pred if not any(inside(p["bbox"], r) for r in ignore)]
-
-
-def imread(path):
-    data = np.fromfile(str(path), np.uint8)  # non-ASCII paths: cv2.imread can't open them on Windows
-    return cv2.imdecode(data, cv2.IMREAD_COLOR)
 
 
 @torch.no_grad()
@@ -131,7 +126,7 @@ def evaluate(model, items, max_side, preview=(), preview_dir=None, it=0, progres
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--name", required=True)
-    ap.add_argument("--variant", choices=["large", "small"], default="large")
+    ap.add_argument("--variant", choices=["large", "small"], default="small", help="MobileNetV3 backbone")
     ap.add_argument("--stride", type=int, choices=[2, 4], default=2)
     ap.add_argument("--crop", type=int, default=640)
     ap.add_argument("--batch", type=int, default=12)
@@ -149,7 +144,8 @@ def main():
     ap.add_argument("--styled-ratio", type=float, default=0.0,
                     help="game lettering on synthetic screens: chance of a stylized title (blocks: 0.4x)")
     ap.add_argument("--extra-val", action="append", default=[],
-                    help="more val sets, scored and logged with a prefix (e.g. bench/data/det-val-art); best.pt still by --val-data")
+                    help="another val set (repeatable; e.g. bench/data/det-val-art), logged with its name as prefix; "
+                         "best.pt is then chosen by the mean F1 over all sets")
     ap.add_argument("--pseudo-dir", help="teacher-labeled screenshots (training/pseudo_label.py) to mix in")
     ap.add_argument("--pseudo-ratio", type=float, default=0.3, help="share of screens drawn from --pseudo-dir")
     ap.add_argument("--init", type=Path, help="start from these weights (e.g. another run's best.pt)")
@@ -196,7 +192,7 @@ def main():
     sampler = ScreenSampler(crop=args.crop, stride=args.stride, seed=args.seed + start, pseudo=pseudo,
                             pseudo_ratio=args.pseudo_ratio, art_ratio=args.art_ratio, icon_ratio=args.icon_ratio,
                             styled_ratio=args.styled_ratio)
-    loader = torch.utils.data.DataLoader(make_dataset(sampler), batch_size=args.batch, num_workers=args.workers,
+    loader = torch.utils.data.DataLoader(ScreenDataset(sampler), batch_size=args.batch, num_workers=args.workers,
                                          pin_memory=True, persistent_workers=args.workers > 0,
                                          prefetch_factor=4 if args.workers else None)
     val = load_val(args.val_data) if Path(args.val_data).is_dir() else []
@@ -258,6 +254,7 @@ def main():
         mon.close(f"interrupted at iter {it}; --resume continues from the last 1000-iter checkpoint")
         raise SystemExit(130)
     mon.close(f"done at iter {it}, best val F1 {best:.4f}")
+
 
 if __name__ == "__main__":
     main()

@@ -1,40 +1,42 @@
 # ./training/pseudo_label.py
 """
-Teacher pseudo-labels for unlabeled screenshots (distillation onto real game art).
+Teacher pseudo-labels for unlabeled screenshots (distillation onto real game footage).
 
-    python training/pseudo_label.py path/to/screenshots --out training/pseudo/games
-    python training/pseudo_label.py shots --out training/pseudo/games --agree-det-model det-seg.onnx
+    # training labels: a second pipeline (the student) must agree on each box; one game held out
+    python training/pseudo_label.py training/shots --out training/pseudo/games --tiles --per-source 350 \
+        --exclude STEINS --agree-det-model det-seg.onnx --agree-vrec-model vrec.onnx
+    # a validation set: the teacher's boxes alone, persistent UI counted once
+    python training/pseudo_label.py training/shots --out training/pseudo/val --tiles --per-source 150 \
+        --include STEINS --teacher-boxes --demote-persistent --agree-det-model det-seg.onnx
 
-A teacher pipeline (by default the upstream models; --det-model / --rec-model / --vrec-model to
-change it) reads every image. A line becomes a label only when the teacher is confident about it:
-mean character confidence >= --min-line-conf and none below --min-char-conf. With --agree-*
-options, a second pipeline reads the image too and a line is kept only if it finds the same text
-in an overlapping box (IoU >= 0.5), which removes most of either teacher's mistakes. Everything the
-teacher found but didn't keep goes into "ignore": training masks those regions out instead of
-teaching them as either text or background.
+A teacher pipeline (the upstream models by default; --det-model / --rec-model / --vrec-model change
+it) reads every image, and with --agree-* a second pipeline gives a second opinion. Labels have two
+levels of trust, because a detector needs only a line's box and a recognizer needs its text:
+  - box label: the teacher reads the line with mean character confidence >= --min-box-conf, and the
+    second pipeline has a box there (IoU >= 0.5; --teacher-boxes drops that condition, for validation
+    sets that mustn't favour the second pipeline's detector);
+  - trusted text ("text_ok", the only lines training/rec uses): mean >= --min-line-conf, no character
+    below --min-char-conf, and the second pipeline reads the same (NFKC) text there.
+Everything else the teacher found becomes an "ignore" region, masked out of the loss (taught neither as
+text nor as background). So does a line the second pipeline reads with mean confidence >= --ignore-conf
+that matches no label: probably text the teacher missed. The second pipeline's low-confidence finds stay
+background; on game art those are its hallucinations, which is the lesson.
+
+--tiles makes the teacher much less conservative on dense text. Read whole, a screen is shrunk to the
+teacher's 960x544 and capped at 64 lines, so it misses most of a dense page. With --tiles it also reads
+overlapping tiles of about its input size (2x2 on 1080p, 4x4 on 4K), merged by merge_tiled.
+
+--per-source N keeps N frames per video, evenly spaced (frames from tools/capture/collect.py are named
+<source>-<seconds>s); --include / --exclude are regexes on file names. --demote-persistent keeps a label
+that recurs in the same place with the same text (an AUTO button, a HUD) in its first frame only.
 
 Writes <out>/<stem>.json per image (images are referenced, not copied):
     {"image": "x.png", "image_path": "<absolute path>", "width": W, "height": H,
-     "lines": [{"text", "is_vertical", "bbox", "chars": [{"char", "bbox", "conf"}]}],
+     "lines": [{"text", "is_vertical", "bbox", "text_ok", "chars": [{"char", "bbox", "conf"}]}],
      "ignore": [[x1, y1, x2, y2], ...],
-     "meta": {"source": "pseudo", "teacher": {...}, "agree": {...} or null, thresholds}}
-
-Line boxes are the union of the character boxes, the closest thing the teacher gives to the ink box
-the synthetic labels use. Train with --pseudo-dir <out> (training/det/train.py, training/rec/train.py).
-
-The teacher detector reads screens at 960x544, so on 1080p/4K frames it misses small text; unlabeled,
-that text would be taught as background. So a line the second pipeline finds that matches no label
-but reads with mean confidence >= --ignore-conf is added to "ignore" too (likely real text). Its
-low-confidence finds (typically hallucinations on game art) stay background, which is the lesson.
-
---per-source N keeps N frames per video, evenly spaced (frames from tools/capture/collect.py are named
-<source>-<seconds>s); --include / --exclude are regexes on file names (e.g. hold one game out).
-
---tiles makes the teacher much less conservative on dense text. Read whole, a screen is shrunk to the
-teacher's 960x544 and capped at 64 lines, so it misses most of a dense page. With --tiles the teacher also
-reads overlapping tiles of about its input size (2x2 on 1080p, 4x4 on 4K) and the boxes are merged: tile
-boxes first (sharper), duplicates and full-frame boxes that swallowed several tile lines dropped, and a
-line cut by an inner tile edge becomes an ignore region.
+     "meta": {"source": "pseudo", "teacher", "agree", the thresholds, "teacher_boxes", "tiles"}}
+Line boxes are the union of the character boxes, the closest thing the teacher gives to the ink box the
+synthetic labels use. Train with --pseudo-dir <out> (training/det/train.py, training/rec/train.py).
 """
 
 import argparse
@@ -138,13 +140,6 @@ def plan_tiles(w, h, tile_w=1000, tile_h=560, overlap=0.15):
             for i in range(ny) for j in range(nx)]
 
 
-def _inside(a, b):
-    """Share of box a's area inside box b."""
-    w = max(0, min(a[2], b[2]) - max(a[0], b[0]))
-    h = max(0, min(a[3], b[3]) - max(a[1], b[1]))
-    return w * h / max(1, (a[2] - a[0]) * (a[3] - a[1]))
-
-
 def merge_tiled(full, tiled, w, h, margin=2):
     """Merges a whole-image detection `full` ([{'bbox', 'conf'}]) with per-tile detections `tiled`
     ([(tile, [{'bbox', 'conf'}])], boxes in image coordinates). Returns (boxes, ignore boxes).
@@ -153,7 +148,7 @@ def merge_tiled(full, tiled, w, h, margin=2):
     ignore region unless a kept box covers it. The rest, tile boxes first, are kept unless they repeat a
     kept box (IoU >= 0.5, or mostly inside one) or contain two or more kept boxes (a full-frame box
     swallowing several lines)."""
-    from metrics import iou
+    from metrics import inside, iou
     whole, cut = [], []
     for (tx1, ty1, tx2, ty2), boxes in tiled:
         for b in boxes:
@@ -164,12 +159,12 @@ def merge_tiled(full, tiled, w, h, margin=2):
     kept = []
     for b in sorted(whole, key=lambda b: -b["conf"]) + sorted(full, key=lambda b: -b["conf"]):
         bb = b["bbox"]
-        if any(iou(bb, k["bbox"]) >= 0.5 or _inside(bb, k["bbox"]) > 0.8 for k in kept):
+        if any(iou(bb, k["bbox"]) >= 0.5 or inside(bb, k["bbox"]) > 0.8 for k in kept):
             continue
-        if sum(_inside(k["bbox"], bb) > 0.8 for k in kept) >= 2:
+        if sum(inside(k["bbox"], bb) > 0.8 for k in kept) >= 2:
             continue
         kept.append(b)
-    ignore = [list(c["bbox"]) for c in cut if not any(_inside(c["bbox"], k["bbox"]) > 0.8 for k in kept)]
+    ignore = [list(c["bbox"]) for c in cut if not any(inside(c["bbox"], k["bbox"]) > 0.8 for k in kept)]
     return kept, ignore
 
 
@@ -237,7 +232,7 @@ def main():
     ap.add_argument("--agree-det-model"); ap.add_argument("--agree-rec-model"); ap.add_argument("--agree-vrec-model")
     ap.add_argument("--min-box-conf", type=float, default=0.5, help="mean char confidence to label a line's box")
     ap.add_argument("--min-line-conf", type=float, default=0.7, help="mean char confidence to trust its text")
-    ap.add_argument("--min-char-conf", type=float, default=0.4)
+    ap.add_argument("--min-char-conf", type=float, default=0.4, help="lowest character confidence in trusted text")
     ap.add_argument("--ignore-conf", type=float, default=0.5,
                     help="second-pipeline lines this confident that match no label are ignored, not background")
     ap.add_argument("--tiles", action="store_true",
@@ -270,7 +265,7 @@ def main():
         paths = pick_frames(paths, args.per_source)
     print(f"{len(paths)} images", flush=True)
     n_lines = n_ignored = 0
-    for k, path in enumerate(paths):
+    for i, path in enumerate(paths):
         dst = args.out / f"{path.stem}.json"
         if dst.exists() and not args.overwrite:
             continue
@@ -308,7 +303,7 @@ def main():
                      "ignore_conf": args.ignore_conf if second else None, "teacher_boxes": args.teacher_boxes,
                      "tiles": args.tiles},
         }, ensure_ascii=False, indent=1), encoding="utf-8")
-        print(f"[{k + 1}/{len(paths)}] {path.name}: {len(lines)} lines kept, {len(ignore)} ignored", flush=True)
+        print(f"[{i + 1}/{len(paths)}] {path.name}: {len(lines)} lines kept, {len(ignore)} ignored", flush=True)
     print(f"done: {n_lines} lines kept, {n_ignored} ignored, in {args.out}")
     if args.demote_persistent:
         files = sorted(args.out.glob("*.json"))

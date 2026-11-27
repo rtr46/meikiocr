@@ -17,14 +17,15 @@ it, in model-input pixels. A character counts when at least 60% of its length is
 one cut more than that is ignored in the loss rather than labeled either way.
 
 Text is drawn from the synth corpora, keeping only lines the teacher's vocabulary covers, and never a
-line that appears in any benchmark set (bench/data/*/*.json).
+line that appears in any benchmark set (bench/data/*/*.json). With `pseudo`, some lines come from real
+screenshots instead: teacher-labeled lines whose text is trusted (training/pseudo_label.py, "text_ok"),
+boxed and cut the same way.
 """
 
 import json
 import math
 import random
 import sys
-import unicodedata
 from pathlib import Path
 
 import cv2

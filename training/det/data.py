@@ -1,12 +1,15 @@
 # ./training/det/data.py
-"""Training data for the segmentation text detector: synthetic screens rendered on the fly.
+"""Training data for the segmentation text detector.
 
-Each item is a random crop of a screen from tools/synth/screens.py, scaled as inference scales it
-(long side limited to a max side of 960, 1280 or 1600, never enlarged; a 2560-wide screen read at
-1280 halves its text) with +-30% jitter, plus augmentation, and its targets:
+Each item is a random crop of a screen, scaled as inference scales it (long side limited to a max side
+of 960, 1280 or 1600, never enlarged; a 2560-wide screen read at 1280 halves its text) with +-30%
+jitter, plus augmentation, and its targets:
     kernel  1 inside every line box shrunk by SEG_SHRINK of its thickness per side (meikiocr/ocr.py)
-    mask    0 where the loss is ignored: lines cut by the crop edge
-Images are BGR in [0, 1], as the pipeline feeds them; the model normalizes internally.
+    mask    0 where the loss is ignored: lines cut by the crop edge, and a pseudo-label's ignore regions
+The screens are synthetic, rendered on the fly by tools/synth/screens.py (optionally on game-art
+backgrounds, with UI icon rows and game lettering), or teacher-labeled real screenshots
+(training/pseudo_label.py). Images are BGR in [0, 1], as the pipeline feeds them; the model normalizes
+internally.
 """
 
 import math
@@ -131,8 +134,8 @@ class ScreenSampler:
                 return [self._crop(rng, screen, rec["lines"], rec.get("ignore", ())) for _ in range(self.crops_per_screen)]
         from screens import make_screen
         self._setup()
-        pil, lines = make_screen(rng, self._corpus, self._fonts, art_ratio=getattr(self, "art_ratio", 0.0),
-                                 icon_ratio=getattr(self, "icon_ratio", 0.0), styled_ratio=getattr(self, "styled_ratio", 0.0))
+        pil, lines = make_screen(rng, self._corpus, self._fonts, art_ratio=self.art_ratio, icon_ratio=self.icon_ratio,
+                                 styled_ratio=self.styled_ratio)
         screen = np.asarray(pil)[:, :, ::-1]  # RGB -> BGR
         return [self._crop(rng, screen, lines) for _ in range(self.crops_per_screen)]
 
@@ -183,9 +186,5 @@ class ScreenDataset(IterableDataset):
         rng = random.Random(self.sampler.seed * 100003 + wid * 7919 + random.randrange(1 << 30))
         while True:
             for img, kernel, mask in self.sampler.samples(rng):
-                    yield (torch.from_numpy(np.ascontiguousarray(img.transpose(2, 0, 1))).float() / 255.0,
+                yield (torch.from_numpy(np.ascontiguousarray(img.transpose(2, 0, 1))).float() / 255.0,
                        torch.from_numpy(kernel)[None], torch.from_numpy(mask)[None])
-
-
-def make_dataset(sampler):
-    return ScreenDataset(sampler)

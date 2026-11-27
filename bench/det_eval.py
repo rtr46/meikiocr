@@ -1,36 +1,62 @@
 # ./bench/det_eval.py
-"""Detection-only scores of a detector on a screens set (tools/synth/screens.py output) or a
-teacher-pseudo-labeled set (training/pseudo_label.py; predictions inside its "ignore" regions count
-neither way): precision / recall / F1 at IoU 0.5, false positives per screen, recall by text size.
+"""
+Detection-only scores for a detector: line boxes matched at IoU 0.5 (precision / recall / F1), false
+boxes per screen, and recall of 9-12 px lines.
 
     python bench/det_eval.py bench/data/det-val-art --det-model det-seg.onnx
-    python bench/det_eval.py training/pseudo/val-steinsgate-t --det-model det-seg.onnx
+    python bench/det_eval.py training/pseudo/val-steinsgate-tt --det-model det-seg.onnx
+
+The data is a folder of <stem>.json labels: synthetic screens from tools/synth/screens.py (the image is
+<stem>.png beside them), or teacher pseudo-labels from training/pseudo_label.py (they name their image
+in "image_path", and a prediction inside one of their "ignore" regions counts neither way). Without
+--det-model the default (upstream D-FINE) detector is scored. Pseudo-labels have no text size, so their
+small-text recall is n/a. See docs/benchmark.md.
 """
-import argparse, json, sys
+
+import argparse
+import json
+import sys
 from pathlib import Path
+
 import cv2
 import numpy as np
-sys.path.insert(0, str(Path(__file__).resolve().parent)); sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from metrics import match_boxes
-from meikiocr import MeikiOCR
 
-ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-ap.add_argument("data"); ap.add_argument("--det-model"); ap.add_argument("--threshold", type=float, default=0.5)
-args = ap.parse_args()
-ocr = MeikiOCR(provider="CPUExecutionProvider", det_model=args.det_model)
-tp = fp = fn = 0; n = 0; small = [0, 0]
-for js in sorted(Path(args.data).glob("*.json")):
-    d = json.loads(js.read_text(encoding="utf-8"))
-    gt, ignore = d["lines"], d.get("ignore", [])
-    path = d.get("image_path") or str(js.with_suffix(".png"))
-    pred = ocr.run_detection(cv2.imdecode(np.fromfile(path, np.uint8), cv2.IMREAD_COLOR), args.threshold)
-    inside = lambda b, r: (max(0, min(b[2], r[2]) - max(b[0], r[0])) * max(0, min(b[3], r[3]) - max(b[1], r[1]))
-                           > 0.5 * max(1, (b[2] - b[0]) * (b[3] - b[1])))
-    pred = [p for p in pred if not any(inside(p["bbox"], r) for r in ignore)]
-    m = match_boxes([l["bbox"] for l in gt], [p["bbox"] for p in pred], 0.5)
-    tp += len(m); fn += len(gt) - len(m); fp += len(pred) - len(m); n += 1
-    for i, l in enumerate(gt):
-        if l.get("size", 99) <= 12:
-            small[1] += 1; small[0] += i in m
-p, r = tp / max(1, tp + fp), tp / max(1, tp + fn)
-print(f"P {p:.4f} R {r:.4f} F1 {2*p*r/max(1e-9,p+r):.4f} fp/screen {fp/n:.2f} recall 9-12px {small[0]/max(1,small[1]):.4f} ({n} screens)")
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(HERE.parent))
+
+from metrics import drop_ignored, match_boxes  # noqa: E402
+
+SMALL = 12  # px: "small" is 9-12 px text, the size the detectors miss most
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("data", type=Path)
+    ap.add_argument("--det-model", help="ONNX detector (default: the upstream one)")
+    ap.add_argument("--threshold", type=float, default=0.5, help="detection confidence threshold")
+    args = ap.parse_args()
+
+    from meikiocr import MeikiOCR
+    ocr = MeikiOCR(provider="CPUExecutionProvider", det_model=args.det_model)
+    tp = fp = fn = screens = small_found = small_total = 0
+    for js in sorted(args.data.glob("*.json")):
+        d = json.loads(js.read_text(encoding="utf-8"))
+        path = d.get("image_path") or js.with_suffix(".png")
+        image = cv2.imdecode(np.fromfile(str(path), np.uint8), cv2.IMREAD_COLOR)  # non-ASCII paths
+        pred = drop_ignored(ocr.run_detection(image, args.threshold), d.get("ignore", []))
+        gt = d["lines"]
+        matched = match_boxes([l["bbox"] for l in gt], [p["bbox"] for p in pred], 0.5)
+        tp, fn, fp, screens = tp + len(matched), fn + len(gt) - len(matched), fp + len(pred) - len(matched), screens + 1
+        for i, l in enumerate(gt):
+            if "size" in l and l["size"] <= SMALL:
+                small_total += 1
+                small_found += i in matched
+    p, r = tp / max(1, tp + fp), tp / max(1, tp + fn)
+    small = f"{small_found / small_total:.4f}" if small_total else "n/a"
+    print(f"P {p:.4f} R {r:.4f} F1 {2 * p * r / max(1e-9, p + r):.4f} fp/screen {fp / max(1, screens):.2f} "
+          f"recall 9-{SMALL}px {small} ({screens} screens)")
+
+
+if __name__ == "__main__":
+    main()

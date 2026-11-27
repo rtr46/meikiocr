@@ -6,8 +6,10 @@ generate.make_sample draws one block of text per image (the benchmark format).
 A detector also has to cope with whole screens: several blocks at different
 sizes, menus with many short rows, labels without a panel, UI strings such as
 "HP 120/200", and clutter that isn't text. make_screen composes those, reusing
-generate.py's fonts, backgrounds, panels and layout. It never changes
-generate.make_sample, so the benchmark sets regenerate identically.
+generate.py's fonts, backgrounds, panels and layout; optionally on procedural
+game-art backgrounds (art.py), with rows of UI icons and with game lettering for
+titles and signs (game_ui.py). It never changes generate.make_sample, so the
+benchmark sets regenerate identically.
 
     from screens import make_screen
     img, lines = make_screen(random.Random(1), Corpus.default(), find_fonts())

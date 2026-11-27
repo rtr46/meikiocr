@@ -26,6 +26,19 @@ def iou(a, b):
     return inter / (area_a + area_b - inter)
 
 
+def inside(a, b):
+    """Share of box a's area that lies inside box b (0 for a box without area)."""
+    w = max(0, min(a[2], b[2]) - max(a[0], b[0]))
+    h = max(0, min(a[3], b[3]) - max(a[1], b[1]))
+    return w * h / max(1, (a[2] - a[0]) * (a[3] - a[1]))
+
+
+def drop_ignored(preds, ignore, frac=0.5):
+    """Predictions [{'bbox', ...}] not mostly (more than `frac` of their area) inside an ignore region:
+    regions a label set declines to judge, so a prediction there is neither a hit nor a miss."""
+    return [p for p in preds if not any(inside(p["bbox"], r) > frac for r in ignore)]
+
+
 def match_boxes(gt_boxes, pred_boxes, iou_threshold=0.5):
     """Greedy one-to-one matching by descending IoU.
 

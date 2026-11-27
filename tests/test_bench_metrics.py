@@ -3,7 +3,7 @@
 
 import pytest
 
-from metrics import edit_distance, iou, match_boxes, percentile
+from metrics import drop_ignored, edit_distance, inside, iou, match_boxes, percentile
 
 
 @pytest.mark.parametrize("a,b,d", [
@@ -19,6 +19,15 @@ def test_iou():
     assert iou([0, 0, 10, 10], [0, 0, 10, 10]) == 1.0
     assert iou([0, 0, 10, 10], [10, 0, 20, 10]) == 0.0
     assert iou([0, 0, 10, 10], [5, 0, 15, 10]) == pytest.approx(50 / 150)
+
+
+def test_inside_and_drop_ignored():
+    assert inside([0, 0, 10, 10], [0, 0, 100, 100]) == 1.0
+    assert inside([0, 0, 10, 10], [5, 0, 100, 100]) == pytest.approx(0.5)
+    assert inside([0, 0, 0, 10], [0, 0, 100, 100]) == 0.0   # no area
+    preds = [{"bbox": [10, 10, 50, 20]}, {"bbox": [200, 10, 260, 20]}, {"bbox": [45, 10, 85, 20]}]
+    # the first lies wholly in the region, the third only a quarter: only the first is dropped
+    assert drop_ignored(preds, [[0, 0, 55, 30]]) == preds[1:]
 
 
 def test_match_boxes_one_to_one_best_first():

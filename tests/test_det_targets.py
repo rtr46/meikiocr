@@ -1,7 +1,6 @@
 # ./tests/test_det_targets.py
 """Detector training targets (training/det/data.py) must round-trip through the pipeline's postprocessing."""
 
-import numpy as np
 import pytest
 
 from data import crop_boxes, kernel_targets
