@@ -367,6 +367,16 @@ The seg post-processing changes, on `det-tight-ft` @10k (games line CER 0.496 ->
 
 The default D-FINE pipeline's `--dump-predictions` on `bench/data/synth` is byte-identical before and after these changes.
 
+**In Hotaru** (branch `feat/meiki-seg-detector` with the seg post-processing ported, `--hotaru`, CPU, vertical text on). The trained package is `training/package.py` with `det-tight-ft` @4k and `vrec-60k`; the horizontal recognizer stays upstream (`bench/results/seg/real-*-hotaru-*.json`):
+
+| | Games: line CER | page CER | det recall | Desktop: line CER | page CER | det precision |
+| --- | --- | --- | --- | --- | --- | --- |
+| Hotaru as shipped (D-FINE) | **0.134** | **0.141** | **0.967** | 0.265 | 0.281 | 0.852 |
+| Hotaru with the trained package | 0.203 | 0.185 | 0.836 | 0.265 | **0.211** | **0.934** |
+| meikiocr, same models | 0.210 | 0.189 | 0.844 | 0.256 | 0.204 | 0.934 |
+
+Hotaru as shipped reads games much better than this repo's upstream pipeline (page CER 0.141 against 0.180), so in Hotaru the trained detector wins on desktop pages but loses on games. Most of the game loss (54 page errors) is on a few screens. On three, it joins separate items on one row into one box: the AUTO / SKIP / LOG buttons, a speaker's name and their line, a shop sign and the logo beside it. Its map stays high across those gaps, as it would across word spaces in Latin text, so that needs training data with spaced items labelled as separate lines, not post-processing. On a busy title screen it misses the stylized logo and boxes cartoon faces.
+
 ## Rules for changes
 
 1. Pipeline refactors: `--dump-predictions` output must be byte-identical before and after.
