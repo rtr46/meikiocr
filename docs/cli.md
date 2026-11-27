@@ -5,7 +5,7 @@ Installed as the `meikiocr` console script (entry point `meikiocr.cli:main`). It
 ```
 meikiocr IMAGE_PATH [--output PATH] [--json]
                     [--det-threshold F] [--rec-threshold F] [--punct-factor F]
-                    [--provider NAME] [--version]
+                    [--provider NAME] [--det-model FILE] [--rec-model FILE] [--vrec-model FILE] [--version]
 ```
 
 ## Arguments
@@ -18,6 +18,7 @@ meikiocr IMAGE_PATH [--output PATH] [--json]
 | `--det-threshold` | `0.5` | Minimum confidence for a detected text line to be kept. |
 | `--rec-threshold` | `0.1` | Minimum confidence for a recognized character to be considered. |
 | `--punct-factor` | `1.0` | Multiplier applied to punctuation confidence before overlap resolution. Values below 1.0 let overlapping non-punctuation characters win. `demo.py` uses `0.2`. |
+| `--det-model`, `--rec-model`, `--vrec-model` | downloaded models | Local ONNX files to use instead of the downloaded detector, horizontal recognizer or vertical recognizer, for example the models trained in `training/` (see [python-api.md](python-api.md)). A missing file is an error. |
 | `--provider` | auto | ONNX Runtime execution provider, e.g. `CUDAExecutionProvider` or `CPUExecutionProvider`. If the named provider isn't available, a warning is logged and it falls back to automatic selection. |
 | `--region X1,Y1,X2,Y2` | whole image | Read only this part of the image (see `region` in [python-api.md](python-api.md)). Boxes stay in full-image coordinates. |
 | `--point X,Y` | none | Print only the line under this point, then the index and character under it (tab-separated). With `--json`, prints the `ocr_at_point` result. Exits with status 2 if no line is there. |

@@ -27,6 +27,9 @@ def main():
     parser.add_argument("--region", type=str, default=None, help="Read only this part of the image: X1,Y1,X2,Y2 in pixels.")
     parser.add_argument("--point", type=str, default=None, help="Print only the line under X,Y and the character there.")
     parser.add_argument("--window", type=str, default=None, help="With --point: read only a WxH window around the point.")
+    parser.add_argument("--det-model", help="Local ONNX detector to use instead of the downloaded one (e.g. a trained segmentation detector).")
+    parser.add_argument("--rec-model", help="Local ONNX horizontal recognizer to use instead of the downloaded one.")
+    parser.add_argument("--vrec-model", help="Local ONNX vertical recognizer to use instead of the downloaded one.")
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
 
     args = parser.parse_args()
@@ -66,7 +69,8 @@ def main():
 
     # Initialize OCR
     try:
-        ocr = MeikiOCR(provider=args.provider)
+        ocr = MeikiOCR(provider=args.provider, det_model=args.det_model, rec_model=args.rec_model,
+                       vrec_model=args.vrec_model)
     except Exception as e:
         print(f"Error initializing MeikiOCR: {e}", file=sys.stderr)
         sys.exit(1)
