@@ -94,3 +94,28 @@ def test_persistent_ui_counts_once():
     assert [len(r["lines"]) for r in records] == [2] + [1] * 19
     assert all(r["lines"][-1]["text"].startswith("line") for r in records)   # the dialogue stays
     assert records[5]["ignore"] == [[1830, 840, 1915, 890]]
+
+
+
+def test_tiles_cover_the_image_at_about_the_teacher_input_size():
+    from pseudo_label import plan_tiles
+    assert plan_tiles(960, 540) == [(0, 0, 960, 540)]
+    tiles = plan_tiles(1920, 1080)
+    assert len(tiles) == 4
+    assert min(t[0] for t in tiles) == 0 and max(t[2] for t in tiles) == 1920
+    assert min(t[1] for t in tiles) == 0 and max(t[3] for t in tiles) == 1080
+    assert tiles[0][2] > tiles[1][0]                           # neighbours overlap
+    assert len(plan_tiles(3840, 2160)) == 16
+
+
+def test_merge_tiled_keeps_sharp_tile_lines_and_ignores_cut_ones():
+    from pseudo_label import merge_tiled
+    w, h = 200, 100
+    tiles = [(0, 0, 120, 100), (80, 0, 200, 100)]
+    full = [{"bbox": [10, 10, 190, 40], "conf": 0.9}]          # the whole frame merged two lines into one box
+    left = [{"bbox": [10, 10, 60, 22], "conf": 0.8}, {"bbox": [10, 28, 60, 40], "conf": 0.8},
+            {"bbox": [90, 60, 120, 70], "conf": 0.7}]          # the last touches the left tile's inner edge: cut
+    right = [{"bbox": [130, 80, 150, 90], "conf": 0.9}, {"bbox": [10, 11, 60, 22], "conf": 0.6}]  # a repeat
+    kept, ignore = merge_tiled(full, [(tiles[0], left), (tiles[1], right)], w, h)
+    assert sorted(k["bbox"] for k in kept) == [[10, 10, 60, 22], [10, 28, 60, 40], [130, 80, 150, 90]]
+    assert ignore == [[90, 60, 120, 70]]

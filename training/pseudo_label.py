@@ -29,10 +29,17 @@ low-confidence finds (typically hallucinations on game art) stay background, whi
 
 --per-source N keeps N frames per video, evenly spaced (frames from tools/capture/collect.py are named
 <source>-<seconds>s); --include / --exclude are regexes on file names (e.g. hold one game out).
+
+--tiles makes the teacher much less conservative on dense text. Read whole, a screen is shrunk to the
+teacher's 960x544 and capped at 64 lines, so it misses most of a dense page. With --tiles the teacher also
+reads overlapping tiles of about its input size (2x2 on 1080p, 4x4 on 4K) and the boxes are merged: tile
+boxes first (sharper), duplicates and full-frame boxes that swallowed several tile lines dropped, and a
+line cut by an inner tile edge becomes an ignore region.
 """
 
 import argparse
 import json
+import math
 import re
 import sys
 import unicodedata
@@ -119,6 +126,63 @@ def pick_frames(paths, per_source):
     return sorted(out)
 
 
+def plan_tiles(w, h, tile_w=1000, tile_h=560, overlap=0.15):
+    """Overlapping tiles [(x1, y1, x2, y2)] of about the teacher's input size covering a w x h image (so
+    text is read near 1:1 rather than shrunk); just the image itself when it is that small already."""
+    nx, ny = max(1, math.ceil(w / tile_w)), max(1, math.ceil(h / tile_h))
+    if nx == 1 and ny == 1:
+        return [(0, 0, w, h)]
+    tw, th = w / nx, h / ny
+    ox, oy = tw * overlap, th * overlap
+    return [(max(0, int(j * tw - ox)), max(0, int(i * th - oy)), min(w, int((j + 1) * tw + ox)), min(h, int((i + 1) * th + oy)))
+            for i in range(ny) for j in range(nx)]
+
+
+def _inside(a, b):
+    """Share of box a's area inside box b."""
+    w = max(0, min(a[2], b[2]) - max(a[0], b[0]))
+    h = max(0, min(a[3], b[3]) - max(a[1], b[1]))
+    return w * h / max(1, (a[2] - a[0]) * (a[3] - a[1]))
+
+
+def merge_tiled(full, tiled, w, h, margin=2):
+    """Merges a whole-image detection `full` ([{'bbox', 'conf'}]) with per-tile detections `tiled`
+    ([(tile, [{'bbox', 'conf'}])], boxes in image coordinates). Returns (boxes, ignore boxes).
+
+    A tile box touching an inner tile edge (within `margin` px) may be a cut-off line: it becomes an
+    ignore region unless a kept box covers it. The rest, tile boxes first, are kept unless they repeat a
+    kept box (IoU >= 0.5, or mostly inside one) or contain two or more kept boxes (a full-frame box
+    swallowing several lines)."""
+    from metrics import iou
+    whole, cut = [], []
+    for (tx1, ty1, tx2, ty2), boxes in tiled:
+        for b in boxes:
+            x1, y1, x2, y2 = b["bbox"]
+            edge = ((tx1 > 0 and x1 <= tx1 + margin) or (ty1 > 0 and y1 <= ty1 + margin)
+                    or (tx2 < w and x2 >= tx2 - margin) or (ty2 < h and y2 >= ty2 - margin))
+            (cut if edge else whole).append(b)
+    kept = []
+    for b in sorted(whole, key=lambda b: -b["conf"]) + sorted(full, key=lambda b: -b["conf"]):
+        bb = b["bbox"]
+        if any(iou(bb, k["bbox"]) >= 0.5 or _inside(bb, k["bbox"]) > 0.8 for k in kept):
+            continue
+        if sum(_inside(k["bbox"], bb) > 0.8 for k in kept) >= 2:
+            continue
+        kept.append(b)
+    ignore = [list(c["bbox"]) for c in cut if not any(_inside(c["bbox"], k["bbox"]) > 0.8 for k in kept)]
+    return kept, ignore
+
+
+def tiled_detection(ocr, image):
+    """The teacher's boxes from the whole image plus its tiles (see merge_tiled): (boxes, ignore boxes)."""
+    h, w = image.shape[:2]
+    full = ocr.run_detection(image)
+    tiles = plan_tiles(w, h)
+    if len(tiles) == 1:
+        return full, []
+    return merge_tiled(full, [(t, ocr.run_detection(image, region=t)) for t in tiles], w, h)
+
+
 def demote_persistent(records, share=0.1, min_frames=5, iou_threshold=0.8):
     """Labels with the same text in the same place in many frames (persistent UI: an AUTO button, a HUD)
     would dominate a validation set's recall (one button in 130 of 150 frames). A label whose text and
@@ -176,6 +240,8 @@ def main():
     ap.add_argument("--min-char-conf", type=float, default=0.4)
     ap.add_argument("--ignore-conf", type=float, default=0.5,
                     help="second-pipeline lines this confident that match no label are ignored, not background")
+    ap.add_argument("--tiles", action="store_true",
+                    help="the teacher also reads overlapping tiles at about its input size: finds dense and small text")
     ap.add_argument("--teacher-boxes", action="store_true",
                     help="label boxes from the teacher alone (validation sets: don't favour the --agree detector)")
     ap.add_argument("--per-source", type=int, default=0, help="frames per video, evenly spaced (0: all)")
@@ -212,7 +278,10 @@ def main():
         if image is None:
             print(f"skipping unreadable {path}", file=sys.stderr)
             continue
-        det = teacher.run_detection(image)
+        if args.tiles:
+            det, cut = tiled_detection(teacher, image)
+        else:
+            det, cut = teacher.run_detection(image), []
         results = teacher._recognize_boxes(image, det, 0.1, 1.0)
         agree = found = None
         if second is not None:
@@ -226,6 +295,7 @@ def main():
                                      min_box_conf=args.min_box_conf, box_agree=not args.teacher_boxes)
         if found is not None:
             ignore += ignore_unconfirmed(found, lines, args.ignore_conf)
+        ignore += cut
         n_lines += len(lines); n_ignored += len(ignore)
         h, w = image.shape[:2]
         dst.write_text(json.dumps({
@@ -235,7 +305,8 @@ def main():
                      "agree": {k: v for k, v in agree_cfg.items() if v} if second else None,
                      "min_box_conf": args.min_box_conf, "min_line_conf": args.min_line_conf,
                      "min_char_conf": args.min_char_conf,
-                     "ignore_conf": args.ignore_conf if second else None, "teacher_boxes": args.teacher_boxes},
+                     "ignore_conf": args.ignore_conf if second else None, "teacher_boxes": args.teacher_boxes,
+                     "tiles": args.tiles},
         }, ensure_ascii=False, indent=1), encoding="utf-8")
         print(f"[{k + 1}/{len(paths)}] {path.name}: {len(lines)} lines kept, {len(ignore)} ignored", flush=True)
     print(f"done: {n_lines} lines kept, {n_ignored} ignored, in {args.out}")
