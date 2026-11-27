@@ -201,7 +201,7 @@ With `--no-live`, or when output is piped, it prints the old plain lines, with g
 
 ```bash
 python training/watch.py                 # newest run
-python training/watch.py run1 --port 8765 --no-open
+python training/watch.py run1 --port 8677 --no-open
 ```
 
 `watch.py` serves a page on `127.0.0.1` that refreshes every 5 s. It can attach to a run that's already going, and it lists every run under `training/runs/`. Every label with a dotted underline explains itself when you hover over it or tab to it. It shows:

@@ -4,7 +4,7 @@ Browser dashboard for training runs: live charts, validation breakdown and predi
 
     python training/watch.py                       # newest run under training/runs/
     python training/watch.py training/runs/run1    # a specific run (or just its name)
-    python training/watch.py --port 8765 --no-open
+    python training/watch.py --port 8677 --no-open
 
 Read-only: it serves runs/<name>/metrics.jsonl (or a legacy log.txt, parsed) and previews/ from a
 local server on 127.0.0.1, and the page polls every few seconds, so it can attach to a run that's
@@ -99,7 +99,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("run", nargs="?", help="run directory or name (default: the newest run)")
     ap.add_argument("--runs", default=str(RUNS), help="folder holding the runs")
-    ap.add_argument("--port", type=int, default=8765)
+    ap.add_argument("--port", type=int, default=8677)
     ap.add_argument("--no-open", action="store_true", help="don't open a browser")
     args = ap.parse_args()
 
