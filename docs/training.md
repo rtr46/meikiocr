@@ -26,12 +26,14 @@ Memory: every DataLoader worker holds its own copy of the corpus and fonts (~700
   - with `--art-ratio`, on procedural game-art backgrounds (`tools/synth/art.py`: Bayer dithering, upscaled pixel art, outlined cartoon shapes and figures, foliage, stroke clusters). These are hard negatives; without them the detector boxed game art as text;
   - with `--icon-ratio`, with rows and grids of UI icons, which are never labels. `--styled-ratio` adds game lettering (gradient fills, thick double outlines, drop shadows, bouncing letters) for titles, signs and some blocks (`tools/synth/game_ui.py`);
   - with `--tight-ratio`, that share of blocks has rows (or columns) almost touching, 0-20% of the text size apart, as in dense RPG dialogue;
+  - with `--spaced-ratio`, that share of horizontal blocks sets separate items on one row, 1.5-4 text sizes apart, each labelled as its own line: a corpus line split at its spaces, a speaker's name beside their line, or buttons (AUTO, SKIP, LOG, はい, いいえ...). 43% of corpus lines contain a full-width space and are drawn as one line, so without these the detector learned to join anything on a row;
   - with `--pseudo-dir`, teacher-labelled real screenshots (see below). Their `ignore` regions are masked out of the loss.
 - **Validation** (`--val-data`, plus any `--extra-val`; with extra sets, best.pt is chosen by their mean F1):
   - `bench/data/det-val`: plain screens, `tools/synth/screens.py --count 200 --seed 1000`.
   - `det-val-art`: `--seed 2000 --art-ratio 1.0`.
   - `det-val-ui`: `--seed 3000 --icon-ratio 1.0 --styled-ratio 0.6`.
   - `det-val-tight`: `--count 150 --seed 4000 --tight-ratio 1.0`.
+  - `det-val-spaced`: `--count 150 --seed 6000 --spaced-ratio 1.0`. `det-tight-ft` scores F1 0.161 there (15.4 false boxes per screen: it joins each row), D-FINE 0.593.
   - A held-out game: pseudo-labels of frames from a video never trained on, with `pseudo_label.py --teacher-boxes --demote-persistent`.
   - `bench/det_eval.py <set> --det-model det-seg.onnx` gives the same numbers for an exported ONNX model.
 - **Loss** (`loss.py`): BCE with 3:1 hard-negative mining, plus dice.

@@ -118,9 +118,35 @@ def _texts(rng, corpus, info, vertical, n, max_len=None, short=False):
     return out
 
 
-def _block(rng, corpus, fonts, kind, w, h, tight=False):
+# Separate items that games and apps set on one row: buttons, a speaker's name beside the line, menu entries
+ROW_ITEMS = ["AUTO", "SKIP", "LOG", "SAVE", "LOAD", "Q.SAVE", "Q.LOAD", "CONFIG", "MENU", "BACK", "OK", "CANCEL",
+             "NEXT", "HELP", "STATUS", "ITEM", "はい", "いいえ", "戻る", "決定", "セーブ", "ロード", "オート", "スキップ",
+             "ログ", "設定", "メニュー", "閉じる", "次へ", "前へ"]
+
+
+def _spaced_row(rng, font, size, t, max_w):
+    """One row of separate items, 1.5-4 sizes apart: `t` split at its spaces, or else a speaker's name or
+    buttons beside it. Returns [(text, dx)] or None if nothing fits in `max_w`."""
+    parts = [p for p in t.replace("\u3000", " ").split(" ") if p]
+    if len(parts) < 2:
+        if rng.random() < 0.5:  # a speaker's name, then their line
+            parts = [t[: rng.randint(2, 5)], t]
+        else:
+            parts = rng.sample(ROW_ITEMS, rng.randint(2, 5))
+    out, x = [], 0.0
+    for p in parts:
+        width = font.getlength(p)
+        if x + width > max_w:
+            break
+        out.append((p, int(x)))
+        x += width + size * rng.uniform(1.5, 4.0)
+    return out if len(out) >= 2 else None
+
+
+def _block(rng, corpus, fonts, kind, w, h, tight=False, spaced=False):
     """Lays out one block: returns (font, size, vertical, [(text, x, y)], (bw, bh), panel?) or None.
-    `tight`: rows or columns almost touching (0-20% of the size apart), as in dense game dialogue."""
+    `tight`: rows or columns almost touching (0-20% of the size apart), as in dense game dialogue.
+    `spaced`: a horizontal block's rows hold separate items, each its own line (_spaced_row)."""
     info = FontInfo.get(rng.choice(fonts))
     size = pick_screen_size(rng)
     vertical = kind == "vertical"
@@ -163,7 +189,10 @@ def _block(rng, corpus, fonts, kind, w, h, tight=False):
         bw = int(max(font.getlength(t) for t in texts))
         bh = len(texts) * size + (len(texts) - 1) * line_gap
         for li, t in enumerate(texts):
-            spots.append((t, 0, li * (size + line_gap), 0))
+            row = _spaced_row(rng, font, size, t, w * 0.92) if spaced else None
+            for part, dx in row or [(t, 0)]:
+                spots.append((part, dx, li * (size + line_gap), 0))
+                bw = max(bw, dx + int(font.getlength(part)))
     panel = rng.random() < {"dialogue": 0.9, "menu": 0.8, "label": 0.4, "dense": 0.5, "vertical": 0.6, "title": 0.2}[kind]
     return font, size, vertical, spots, (bw, bh), panel
 
@@ -173,14 +202,16 @@ def _overlaps(box, taken):
 
 
 def make_screen(rng, corpus, fonts, background_images=(), art_ratio=0.0, icon_ratio=0.0, styled_ratio=0.0,
-                tight_ratio=0.0):
+                tight_ratio=0.0, spaced_ratio=0.0):
     """One synthetic screen: (PIL RGB image, lines). Line boxes are ink extents (plus stroke).
 
     `art_ratio` of screens get a procedural game-art background (art.py), `icon_ratio` get rows of UI
     icons (game_ui.py; never labels), and with `styled_ratio` a screen may open with a big stylized
     title and some blocks get game lettering (gradients, thick outlines, shadows, bouncing letters).
     `tight_ratio` of blocks have rows (or columns) almost touching, as dense game dialogue does.
-    At 0 none of them draws a random number, so existing seeds give the same screens."""
+    `spaced_ratio` of blocks set separate items on one row, far apart (buttons, a name beside its line),
+    each labelled as its own line. At 0 none of them draws a random number, so existing seeds give the
+    same screens."""
     corpus = as_corpus(corpus)
     W, H = rng.choice(SCREEN_SIZES)
     if art_ratio and rng.random() < art_ratio:
@@ -200,7 +231,8 @@ def make_screen(rng, corpus, fonts, background_images=(), art_ratio=0.0, icon_ra
     for bi in range(rng.choice([1, 1, 2, 2, 3, 4, 5, 6, 8])):
         kind = "title" if styled_ratio and bi == 0 and rng.random() < styled_ratio else None
         tight = bool(tight_ratio) and rng.random() < tight_ratio
-        b = _block(rng, corpus, fonts, kind or pick(rng, BLOCK_KINDS), W, H, tight)
+        spaced = bool(spaced_ratio) and rng.random() < spaced_ratio
+        b = _block(rng, corpus, fonts, kind or pick(rng, BLOCK_KINDS), W, H, tight, spaced)
         if b is None:
             continue
         font, size, vertical, spots, (bw, bh), panel = b
@@ -270,6 +302,8 @@ def main():
     ap.add_argument("--art-ratio", type=float, default=0.0, help="share of screens on procedural game-art backgrounds")
     ap.add_argument("--icon-ratio", type=float, default=0.0, help="share of screens with rows of UI icons (not text)")
     ap.add_argument("--tight-ratio", type=float, default=0.0, help="share of blocks with rows almost touching")
+    ap.add_argument("--spaced-ratio", type=float, default=0.0,
+                    help="share of blocks with separate items far apart on one row (each its own line)")
     ap.add_argument("--styled-ratio", type=float, default=0.0,
                     help="chance of a stylized title per screen; blocks get game lettering at 0.4x this")
     ap.add_argument("--draw", action="store_true", help="also write <stem>.boxes.jpg with line boxes drawn")
@@ -283,7 +317,8 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     for i in range(args.count):
         img, lines = make_screen(rng, corpus, fonts, bgs, art_ratio=args.art_ratio, icon_ratio=args.icon_ratio,
-                                 styled_ratio=args.styled_ratio, tight_ratio=args.tight_ratio)
+                                 styled_ratio=args.styled_ratio, tight_ratio=args.tight_ratio,
+                                 spaced_ratio=args.spaced_ratio)
         stem = f"{i:06d}"
         img.save(out / f"{stem}.png")
         gt = {"image": f"{stem}.png", "width": img.width, "height": img.height, "lines": lines}
