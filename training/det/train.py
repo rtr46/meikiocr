@@ -121,6 +121,10 @@ def main():
     ap.add_argument("--val-data", default=str(ROOT / "bench" / "data" / "det-val"))
     ap.add_argument("--val-every", type=int, default=2000)
     ap.add_argument("--val-max-side", type=int, default=1600)
+    ap.add_argument("--art-ratio", type=float, default=0.0,
+                    help="share of synthetic screens on procedural game-art backgrounds (hard negatives)")
+    ap.add_argument("--extra-val", action="append", default=[],
+                    help="more val sets, scored and logged with a prefix (e.g. bench/data/det-val-art); best.pt still by --val-data")
     ap.add_argument("--pseudo-dir", help="teacher-labeled screenshots (training/pseudo_label.py) to mix in")
     ap.add_argument("--pseudo-ratio", type=float, default=0.3, help="share of screens drawn from --pseudo-dir")
     ap.add_argument("--init", type=Path, help="start from these weights (e.g. another run's best.pt)")
@@ -165,7 +169,7 @@ def main():
     if args.pseudo_dir:
         mon.say(f"{len(pseudo)} pseudo-labeled screens from {args.pseudo_dir}, ratio {args.pseudo_ratio}")
     sampler = ScreenSampler(crop=args.crop, stride=args.stride, seed=args.seed + start, pseudo=pseudo,
-                            pseudo_ratio=args.pseudo_ratio)
+                            pseudo_ratio=args.pseudo_ratio, art_ratio=args.art_ratio)
     loader = torch.utils.data.DataLoader(make_dataset(sampler), batch_size=args.batch, num_workers=args.workers,
                                          pin_memory=True, persistent_workers=args.workers > 0,
                                          prefetch_factor=4 if args.workers else None)
@@ -173,6 +177,7 @@ def main():
     if not val:
         mon.event(f"no validation data at {args.val_data}")
     preview_items = set(pick_preview_items(val, args.previews))
+    extra_val = [(Path(d).name.replace("-", "_"), load_val(d)) for d in args.extra_val]
 
     model.train()
     it, t0, wait, stats = start, time.perf_counter(), 0.0, []
@@ -204,6 +209,16 @@ def main():
                 t0, wait, stats = time.perf_counter(), 0.0, []
             if (it % args.val_every == 0 or it == args.iters) and val:
                 r = evaluate(model, val, args.val_max_side, preview_items, preview_dir, it, mon.val_progress)
+                if extra_val:  # f1 (and so best.pt) becomes the mean over all sets; each set's own numbers are kept
+                    f1s = [r["f1"]]
+                    r["f1_main"] = r["f1"]
+                    for name, items in extra_val:
+                        e = evaluate(model, items, args.val_max_side)
+                        r["seconds"] += e["seconds"]
+                        for k in ("precision", "recall", "f1", "fp"):
+                            r[f"{name}_{k}"] = e[k]
+                        f1s.append(e["f1"])
+                    r["f1"] = float(np.mean(f1s))
                 if mon.val(it, r, r.pop("seconds")):
                     best = r["f1"]
                     torch.save({"model": model.state_dict(), "config": config, "iter": it, "val": r}, run / "best.pt")

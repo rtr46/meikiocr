@@ -165,11 +165,17 @@ def _overlaps(box, taken):
     return any(box[0] < t[2] and t[0] < box[2] and box[1] < t[3] and t[1] < box[3] for t in taken)
 
 
-def make_screen(rng, corpus, fonts, background_images=()):
-    """One synthetic screen: (PIL RGB image, lines). Line boxes are ink extents (plus stroke)."""
+def make_screen(rng, corpus, fonts, background_images=(), art_ratio=0.0):
+    """One synthetic screen: (PIL RGB image, lines). Line boxes are ink extents (plus stroke).
+
+    `art_ratio` of screens get a procedural game-art background (art.py), the hard negatives a detector
+    needs; at 0 no extra random numbers are drawn, so existing seeds give the same screens."""
     corpus = as_corpus(corpus)
     W, H = rng.choice(SCREEN_SIZES)
-    if background_images and rng.random() < 0.5:
+    if art_ratio and rng.random() < art_ratio:
+        from art import art_background
+        img = art_background(rng, W, H)
+    elif background_images and rng.random() < 0.5:
         img = Image.open(rng.choice(background_images)).convert("RGB").resize((W, H))
     else:
         img = make_background(rng, W, H)
@@ -228,6 +234,7 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--count", type=int, default=8)
     ap.add_argument("--seed", type=int, default=1000)
+    ap.add_argument("--art-ratio", type=float, default=0.0, help="share of screens on procedural game-art backgrounds")
     ap.add_argument("--draw", action="store_true", help="also write <stem>.boxes.jpg with line boxes drawn")
     ap.add_argument("--background-dir", type=Path, help="text-free images to use as backgrounds half the time")
     args = ap.parse_args()
@@ -238,7 +245,7 @@ def main():
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     for i in range(args.count):
-        img, lines = make_screen(rng, corpus, fonts, bgs)
+        img, lines = make_screen(rng, corpus, fonts, bgs, art_ratio=args.art_ratio)
         stem = f"{i:06d}"
         img.save(out / f"{stem}.png")
         gt = {"image": f"{stem}.png", "width": img.width, "height": img.height, "lines": lines}
