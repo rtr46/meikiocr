@@ -98,6 +98,8 @@ Results so far, on the validation sets:
 | --- | --- | --- | --- |
 | `vrec-60k`, vertical, best at 50k | 0.029 (0.225) | 0.974 (0.821) | 0.8% (19.7%) |
 | `hrec-60k`, horizontal, best at 45k | 0.020 (0.024) | 0.981 (0.979) | 0.55% (2.1%) |
+| `vrec-ft`, vertical, 15k more on the fixed data | 0.0021 (0.225) | 0.998 (0.821) | 0.27% (19.7%) |
+| `hrec-ft`, horizontal, 20k more on the fixed data | 0.0027 (0.024) | 0.997 (0.979) | 0.41% (2.1%) |
 
 The vertical student's benchmark results are in [benchmark.md](benchmark.md#vertical-recognizer-student).
 
@@ -122,6 +124,8 @@ The cause was a data bug. The teacher's vocabulary has ？！１Ａ：（） onl
 | 5 real desktop pages | **0.198** | 0.377 |
 
 On the real lines it can't read Latin script: lowercase English comes out as kana, `l` as `1`, URLs and commands fall apart (`curl -sSL https://raw.github...` -> `CP1・ー5Sし・ト七セっs://Paw.g1...`). The corpus is Japanese, so it had seen Latin only in short UI strings (HP, LV, START). Real desktop pages, and game menus and dialogue too, mix in English, URLs and numbers. `hrec-latin` continues from `hrec-ft` with 25% Latin lines (`--latin-ratio 0.25`) and 30% game lines.
+
+`vrec-ft` (15k iterations from `vrec-60k`, same data fixes, 15% game lines) with `det-tight-ft`: vertical line CER on synth-v2 0.045 -> 0.010, on synth 0.018 -> 0.002, nothing else changed. There is no real vertical text to check it on: the 20 labelled screenshots have one vertical line (missed by every detector), and the user's other screenshots one short column. It replaces `vrec-60k`, with that caveat.
 
 ## Teacher pseudo-labels (real screenshots)
 
