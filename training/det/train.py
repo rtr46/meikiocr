@@ -147,6 +147,8 @@ def main():
                     help="share of synthetic text blocks with separate items far apart on one row, each its own line")
     ap.add_argument("--spaced-gap", type=float, default=1.5,
                     help="those items are at least this many text sizes apart (at most 4)")
+    ap.add_argument("--spaced-icons", type=float, default=0.0,
+                    help="share of those rows with a UI icon (not text) before each item, items 0.3-1.5 sizes apart")
     ap.add_argument("--styled-ratio", type=float, default=0.0,
                     help="game lettering on synthetic screens: chance of a stylized title (blocks: 0.4x)")
     ap.add_argument("--extra-val", action="append", default=[],
@@ -198,7 +200,8 @@ def main():
     sampler = ScreenSampler(crop=args.crop, stride=args.stride, seed=args.seed + start, pseudo=pseudo,
                             pseudo_ratio=args.pseudo_ratio, art_ratio=args.art_ratio, icon_ratio=args.icon_ratio,
                             styled_ratio=args.styled_ratio, tight_ratio=args.tight_ratio,
-                            spaced_ratio=args.spaced_ratio, spaced_gap=args.spaced_gap)
+                            spaced_ratio=args.spaced_ratio, spaced_gap=args.spaced_gap,
+                            spaced_icons=args.spaced_icons)
     loader = torch.utils.data.DataLoader(ScreenDataset(sampler), batch_size=args.batch, num_workers=args.workers,
                                          pin_memory=True, persistent_workers=args.workers > 0,
                                          prefetch_factor=4 if args.workers else None)

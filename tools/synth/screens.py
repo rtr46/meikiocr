@@ -124,9 +124,11 @@ ROW_ITEMS = ["AUTO", "SKIP", "LOG", "SAVE", "LOAD", "Q.SAVE", "Q.LOAD", "CONFIG"
              "ログ", "設定", "メニュー", "閉じる", "次へ", "前へ"]
 
 
-def _spaced_row(rng, font, size, t, max_w, min_gap=1.5):
+def _spaced_row(rng, font, size, t, max_w, min_gap=1.5, icons=False):
     """One row of separate items, `min_gap`-4 sizes apart: `t` split at its spaces, or else a speaker's name
-    or buttons beside it. Returns [(text, dx)] or None if nothing fits in `max_w`."""
+    or buttons beside it. With `icons`, each item has a UI icon (size x size, not text) just before it and the
+    items are closer: 0.3-1.5 sizes from one item to the next one's icon (\u25b6 AUTO \u25b6\u25b6 SKIP; on real screens the
+    icons bridged the gap). Returns [(text, dx, icon_dx or None)] or None if nothing fits in `max_w`."""
     parts = [p for p in t.replace("\u3000", " ").split(" ") if p]
     if len(parts) < 2:
         if rng.random() < 0.5:  # a speaker's name, then their line
@@ -135,18 +137,24 @@ def _spaced_row(rng, font, size, t, max_w, min_gap=1.5):
             parts = rng.sample(ROW_ITEMS, rng.randint(2, 5))
     out, x = [], 0.0
     for p in parts:
+        icon_dx = None
+        if icons:
+            icon_dx = int(x)
+            x += size * (1.0 + rng.uniform(0.1, 0.35))
         width = font.getlength(p)
         if x + width > max_w:
             break
-        out.append((p, int(x)))
-        x += width + size * rng.uniform(min_gap, 4.0)
+        out.append((p, int(x), icon_dx))
+        x += width + size * (rng.uniform(0.3, 1.5) if icons else rng.uniform(min_gap, 4.0))
     return out if len(out) >= 2 else None
 
 
-def _block(rng, corpus, fonts, kind, w, h, tight=False, spaced=False, spaced_gap=1.5):
-    """Lays out one block: returns (font, size, vertical, [(text, x, y)], (bw, bh), panel?) or None.
+def _block(rng, corpus, fonts, kind, w, h, tight=False, spaced=False, spaced_gap=1.5, spaced_icons=0.0):
+    """Lays out one block: returns (font, size, vertical, [(text, x, y, spacing)], (bw, bh), panel?,
+    [(icon x, icon y)]) or None.
     `tight`: rows or columns almost touching (0-20% of the size apart), as in dense game dialogue.
-    `spaced`: a horizontal block's rows hold separate items, each its own line (_spaced_row)."""
+    `spaced`: a horizontal block's rows hold separate items, each its own line (_spaced_row), with an icon
+    before each item in `spaced_icons` of such blocks."""
     info = FontInfo.get(rng.choice(fonts))
     size = pick_screen_size(rng)
     vertical = kind == "vertical"
@@ -168,7 +176,7 @@ def _block(rng, corpus, fonts, kind, w, h, tight=False, spaced=False, spaced_gap
         return None
 
     font, _ = info.load(size, rng)
-    spots = []
+    spots, icon_spots = [], []
     if vertical:
         longest = max(len(t) for t in texts)
         spacing = int(size * rng.uniform(0.0, 0.15))
@@ -188,13 +196,16 @@ def _block(rng, corpus, fonts, kind, w, h, tight=False, spaced=False, spaced_gap
         line_gap = int(size * (rng.uniform(0.0, 0.2) if tight else rng.uniform(0.25, 0.9)))
         bw = int(max(font.getlength(t) for t in texts))
         bh = len(texts) * size + (len(texts) - 1) * line_gap
+        icons = bool(spaced and spaced_icons) and rng.random() < spaced_icons
         for li, t in enumerate(texts):
-            row = _spaced_row(rng, font, size, t, w * 0.92, spaced_gap) if spaced else None
-            for part, dx in row or [(t, 0)]:
+            row = _spaced_row(rng, font, size, t, w * 0.92, spaced_gap, icons) if spaced else None
+            for part, dx, icon_dx in row or [(t, 0, None)]:
                 spots.append((part, dx, li * (size + line_gap), 0))
+                if icon_dx is not None:
+                    icon_spots.append((icon_dx, li * (size + line_gap)))
                 bw = max(bw, dx + int(font.getlength(part)))
     panel = rng.random() < {"dialogue": 0.9, "menu": 0.8, "label": 0.4, "dense": 0.5, "vertical": 0.6, "title": 0.2}[kind]
-    return font, size, vertical, spots, (bw, bh), panel
+    return font, size, vertical, spots, (bw, bh), panel, icon_spots
 
 
 def _overlaps(box, taken):
@@ -202,7 +213,7 @@ def _overlaps(box, taken):
 
 
 def make_screen(rng, corpus, fonts, background_images=(), art_ratio=0.0, icon_ratio=0.0, styled_ratio=0.0,
-                tight_ratio=0.0, spaced_ratio=0.0, spaced_gap=1.5):
+                tight_ratio=0.0, spaced_ratio=0.0, spaced_gap=1.5, spaced_icons=0.0):
     """One synthetic screen: (PIL RGB image, lines). Line boxes are ink extents (plus stroke).
 
     `art_ratio` of screens get a procedural game-art background (art.py), `icon_ratio` get rows of UI
@@ -210,8 +221,9 @@ def make_screen(rng, corpus, fonts, background_images=(), art_ratio=0.0, icon_ra
     title and some blocks get game lettering (gradients, thick outlines, shadows, bouncing letters).
     `tight_ratio` of blocks have rows (or columns) almost touching, as dense game dialogue does.
     `spaced_ratio` of blocks set separate items on one row, `spaced_gap`-4 text sizes apart (buttons, a
-    name beside its line), each labelled as its own line. At 0 none of them draws a random number, so existing seeds give the
-    same screens."""
+    name beside its line), each labelled as its own line; `spaced_icons` of those blocks put an unlabelled UI
+    icon just before each item, with the items closer together. At 0 none of them draws a random number, so
+    existing seeds give the same screens."""
     corpus = as_corpus(corpus)
     W, H = rng.choice(SCREEN_SIZES)
     if art_ratio and rng.random() < art_ratio:
@@ -232,10 +244,10 @@ def make_screen(rng, corpus, fonts, background_images=(), art_ratio=0.0, icon_ra
         kind = "title" if styled_ratio and bi == 0 and rng.random() < styled_ratio else None
         tight = bool(tight_ratio) and rng.random() < tight_ratio
         spaced = bool(spaced_ratio) and rng.random() < spaced_ratio
-        b = _block(rng, corpus, fonts, kind or pick(rng, BLOCK_KINDS), W, H, tight, spaced, spaced_gap)
+        b = _block(rng, corpus, fonts, kind or pick(rng, BLOCK_KINDS), W, H, tight, spaced, spaced_gap, spaced_icons)
         if b is None:
             continue
-        font, size, vertical, spots, (bw, bh), panel = b
+        font, size, vertical, spots, (bw, bh), panel, icon_spots = b
         pad = int(size * rng.uniform(0.4, 1.0)) if panel else 2
         for _ in range(20):  # find a free spot
             x0 = rng.randint(pad + 2, max(pad + 3, W - bw - pad - 2))
@@ -257,6 +269,10 @@ def make_screen(rng, corpus, fonts, background_images=(), art_ratio=0.0, icon_ra
             from game_ui import draw_fancy_char, fancy_style
             style = fancy_style(rng, size)
             phase = rng.uniform(0.6, 1.6)
+        if icon_spots:  # never labelled: the detector must split the items at them
+            from game_ui import _icon
+            for ix, iy in icon_spots:
+                _icon(draw, rng, x0 + ix, y0 + iy, size, color, bg)
         for t, dx, dy, spacing in spots:
             if vertical:
                 placed, _ = layout_vertical(font, size, t, x0 + dx, y0 + dy, spacing)
@@ -304,6 +320,9 @@ def main():
     ap.add_argument("--tight-ratio", type=float, default=0.0, help="share of blocks with rows almost touching")
     ap.add_argument("--spaced-ratio", type=float, default=0.0,
                     help="share of blocks with separate items far apart on one row (each its own line)")
+    ap.add_argument("--spaced-gap", type=float, default=1.5, help="those items are at least this many text sizes apart")
+    ap.add_argument("--spaced-icons", type=float, default=0.0,
+                    help="share of spaced blocks with a UI icon before each item (items closer together)")
     ap.add_argument("--styled-ratio", type=float, default=0.0,
                     help="chance of a stylized title per screen; blocks get game lettering at 0.4x this")
     ap.add_argument("--draw", action="store_true", help="also write <stem>.boxes.jpg with line boxes drawn")
@@ -318,7 +337,8 @@ def main():
     for i in range(args.count):
         img, lines = make_screen(rng, corpus, fonts, bgs, art_ratio=args.art_ratio, icon_ratio=args.icon_ratio,
                                  styled_ratio=args.styled_ratio, tight_ratio=args.tight_ratio,
-                                 spaced_ratio=args.spaced_ratio)
+                                 spaced_ratio=args.spaced_ratio, spaced_gap=args.spaced_gap,
+                                 spaced_icons=args.spaced_icons)
         stem = f"{i:06d}"
         img.save(out / f"{stem}.png")
         gt = {"image": f"{stem}.png", "width": img.width, "height": img.height, "lines": lines}

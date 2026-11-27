@@ -107,7 +107,7 @@ class ScreenSampler:
 
     def __init__(self, crop=640, stride=2, max_sides=(960, 1280, 1600), jitter=1.3, seed=1, crops_per_screen=3,
                  pseudo=(), pseudo_ratio=0.0, art_ratio=0.0, icon_ratio=0.0, styled_ratio=0.0, tight_ratio=0.0,
-                 spaced_ratio=0.0, spaced_gap=1.5):
+                 spaced_ratio=0.0, spaced_gap=1.5, spaced_icons=0.0):
         self.crop, self.stride, self.max_sides, self.jitter, self.seed = crop, stride, max_sides, jitter, seed
         self.crops_per_screen = crops_per_screen
         self.pseudo, self.pseudo_ratio = list(pseudo), pseudo_ratio if pseudo else 0.0
@@ -116,6 +116,7 @@ class ScreenSampler:
         self.tight_ratio = tight_ratio  # blocks whose rows almost touch (dense dialogue)
         self.spaced_ratio = spaced_ratio  # rows of separate items far apart (buttons, a name beside its line)
         self.spaced_gap = spaced_gap  # ...at least this many text sizes apart
+        self.spaced_icons = spaced_icons  # share of those rows with a UI icon before each item (▶ AUTO ▶▶ SKIP)
         self._corpus = self._fonts = None
 
     def _setup(self):
@@ -140,7 +141,8 @@ class ScreenSampler:
         self._setup()
         pil, lines = make_screen(rng, self._corpus, self._fonts, art_ratio=self.art_ratio, icon_ratio=self.icon_ratio,
                                  styled_ratio=self.styled_ratio, tight_ratio=self.tight_ratio,
-                                 spaced_ratio=self.spaced_ratio, spaced_gap=self.spaced_gap)
+                                 spaced_ratio=self.spaced_ratio, spaced_gap=self.spaced_gap,
+                                 spaced_icons=self.spaced_icons)
         screen = np.asarray(pil)[:, :, ::-1]  # RGB -> BGR
         return [self._crop(rng, screen, lines) for _ in range(self.crops_per_screen)]
 
