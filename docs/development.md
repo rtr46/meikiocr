@@ -9,10 +9,13 @@ meikiocr/              the shipped package (keep dependencies light)
   cli.py               `meikiocr` console script
 tests/                 pytest suite (not shipped)
 bench/                 benchmark scorer + committed result reports (not shipped)
-  evaluate.py, metrics.py, results/*.json, data/ (git-ignored)
-tools/synth/           synthetic ground-truth data generator (not shipped)
+  evaluate.py, metrics.py, det_eval.py, compare_real.py, results/*.json, data/ (git-ignored)
+tools/synth/           synthetic data: benchmark samples, detector training screens, art, UI (not shipped)
 tools/label/           pre-fills labels for real screenshots (not shipped)
+tools/capture/         collects frames from the screen or videos for pseudo-labelling (not shipped)
 tools/quantize/        writes INT8 / FP16 model variants to benchmark (not shipped)
+training/              model training, own venv .venv-train (not shipped; see training.md)
+  det/, rec/, pseudo_label.py, monitor.py, watch.py, runs/ (git-ignored)
 demo.py                end-to-end example on a sample image
 pyproject.toml         packaging, dependencies, entry point, pytest config
 requirements-dev.txt   dev-only deps (pytest, pillow)

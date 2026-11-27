@@ -263,7 +263,37 @@ What made the difference beyond the model:
 
 Hotaru picks the detector kind from the model's outputs. With the shipped detector, its predictions are byte-identical before and after the seg-detector change. Bicubic costs ~1.3 ms more per line piece; the end-to-end latency difference was within noise (measured with training running).
 
-Not the default yet: the seg detector is only trained on synthetic screens, and false positives on real game art have to be checked first (see below).
+Not the default yet. On real game screenshots this first detector boxed game art as text; the fine-tunes that fixed that are in the next section.
+
+## Detectors on real screenshots and game footage
+
+Synthetic screens are a proxy. Scored on real screenshots, the first segmentation detector (`small-s2-20k`) boxed game art as text: dithered backgrounds, outlined illustrations, pixel-art faces. The fine-tunes in [training.md](training.md#the-segmentation-detector) fix most of that. Two tools measure it:
+
+- **`bench/det_eval.py <set> --det-model det-seg.onnx`** scores detection only: line boxes matched at IoU 0.5, and false boxes per screen.
+  - The synthetic sets have exact labels: plain `det-val`, `det-val-art` on game-art backgrounds, and `det-val-ui` with UI icon rows and game lettering on every screen.
+  - The held-out game is 150 Steins;Gate frames pseudo-labelled from the upstream detector's boxes (`training/pseudo_label.py --teacher-boxes --demote-persistent`). None of the detectors was trained on that game, but its labels favour the upstream detector.
+
+  | Detector | Plain: F1 (false/screen) | Art: F1 (false/screen) | UI: F1 (false/screen) | Held-out game: F1 (false/frame) |
+  | --- | --- | --- | --- | --- |
+  | upstream D-FINE | 0.866 (0.97) | 0.825 (0.81) | **0.828 (1.50)** | its own labels |
+  | `small-s2-20k` | 0.968 (0.60) | 0.251 (81.6) | 0.782 (5.74) | 0.312 (2.81) |
+  | `det-art-ft` | **0.969 (0.57)** | **0.938** (0.97) | 0.809 (4.89) | 0.719 (0.35) |
+  | `det-real-ft` | 0.965 (0.62) | 0.935 (1.03) | 0.807 (4.83) | **0.779 (0.14)** |
+
+  On the UI set our detectors find much more of the text: recall 0.91 against D-FINE's 0.78, and 0.88 against 0.70 for 9-12 px. But they also box UI icons, which is the open item on the [roadmap](roadmap.md).
+- **`bench/compare_real.py <folder> --out <dir> --b-det-model ... --b-vrec-model ...`** draws two pipelines' line boxes side by side and writes both readings to `report.md`, for screenshots without labels. On 23 real screenshots (games and desktop), these are the lines read with text, upstream pipeline against seg detector plus vertical student:
+
+  | Screenshot | Upstream | `small-s2-20k` | `det-art-ft` | `det-real-ft` |
+  | --- | --- | --- | --- | --- |
+  | PC-98 dungeon (dithered art, one dialogue line) | 1 | 451 | 38 | 6 |
+  | Nyanko Daisensou title screen | 4 | 97 | 13 | 17 |
+  | Pixel-art visual novel | 4 | 23 | 9 | 4 |
+  | Japanese Wikipedia, 2560x1440 | 64 (its limit) | 148 | 148 | 145 |
+  | YouTube page with a game stream and live chat | 58 | 125 | 114 | 99 |
+
+  On the Wikipedia page, `det-real-ft` with the vertical student read 1966 characters (1315 kana/kanji), against the upstream pipeline's 1186 (856). Those are counts, not accuracy: the page has no ground truth. Where the upstream pipeline still does better is large stylized logos and signs, and it doesn't box UI icons.
+
+With the vertical student, `det-real-ft` scores synth-v2 line CER 0.032 against the upstream pipeline's 0.183 (`bench/results/v2-realft-vstudent.json` against `v2-python.json`).
 
 ## Vertical recognizer student
 
