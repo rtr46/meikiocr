@@ -74,9 +74,9 @@ files of the same name, on a branch that has the segmentation-detector support (
 the originals first, or restore them with `git checkout -- models/meiki/`. Vertical text needs Settings > Text
 reader > Read vertical text.
 
-The upstream models are LGPL-3.0. These were trained from scratch in `training/`, but they use the upstream
-recognizers' vocabulary and were partly taught from the upstream models' output (pseudo-labels); decide on a
-licence before distributing them. See docs/training.md and docs/benchmark.md for how they were made and measured.
+Licence: LGPL-3.0, like the upstream models. These were trained from scratch in `training/`, but they use the
+upstream recognizers' vocabulary and were partly taught from the upstream models' output (pseudo-labels). See
+docs/training.md and docs/benchmark.md for how they were made and measured.
 """, encoding="utf-8")
     print(f"wrote {args.out}: " + ", ".join(p.name for p in sorted(args.out.iterdir())))
 

@@ -1,6 +1,6 @@
 # meikiocr
 
-[![license: apache 2.0](https://img.shields.io/badge/license-apache%202.0-blue.svg)](https://github.com/your-github-username/meikiocr/blob/main/license)
+[![license: apache 2.0](https://img.shields.io/badge/license-apache%202.0-blue.svg)](LICENSE)
 [![hugging face space](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-space-blue)](https://huggingface.co/spaces/rtr46/meikiocr)
 [![detection model](https://img.shields.io/badge/hugging%20face-detection%20model-yellow)](https://huggingface.co/rtr46/meiki.text.detect.v0)
 [![recognition model](https://img.shields.io/badge/hugging%20face-recognition%20model-yellow)](https://huggingface.co/rtr46/meiki.txt.recognition.v0)
@@ -19,6 +19,61 @@ high-speed, high-accuracy, local ocr for japanese video games.
 こ、こんなにドキドキするの、
 小学校の学級裁判のとき以来です。
 ```
+
+---
+
+## this fork
+
+This is a fork of [rtr46/meikiocr](https://github.com/rtr46/meikiocr), used as the lab for Hotaru Reader's text reader. It adds a benchmark ([docs/benchmark.md](docs/benchmark.md)), synthetic data tools, pipeline fixes, support for a trained segmentation detector, and the code that trained smaller models ([docs/training.md](docs/training.md)). The code stays under Apache 2.0, like upstream.
+
+The trained models and their training data (fonts, text corpora, game footage, screenshots) aren't in this repository. The models ship with Hotaru under LGPL-3.0, like rtr46's. By default, meikiocr still downloads and runs rtr46's models. To use other models, pass `det_model=`, `rec_model=` and `vrec_model=` (in the CLI: `--det-model`, `--rec-model`, `--vrec-model`).
+
+### trust me bro benchmarks
+
+These compare rtr46's models with the new ones, which were partly taught by rtr46's. Everything was measured on one PC (Ryzen 5 1600, GTX 1070) in one session.
+
+| | rtr46's models | new models |
+| --- | --- | --- |
+| size | 46.0 MB, 11.3 M parameters | **19.1 MB, 4.7 M parameters** |
+| detector | D-FINE, 960x544, at most 64 lines | segmentation, up to 1600 px on the long side, no line limit |
+
+The test set is 20 hand-labelled real screenshots: 15 game screens and 5 desktop or web pages. They're private and were never trained on. Lower is better. Page CER is the share of characters read wrong over the whole screen. The small-text columns are line CER on text under 16 px.
+
+| | games: page CER | desktop: page CER | games: small text | desktop: small text |
+| --- | --- | --- | --- | --- |
+| meikiocr, rtr46's models | 0.180 | 0.290 | 0.274 | 0.484 |
+| meikiocr, new models | **0.167** | **0.179** | **0.113** | **0.354** |
+| Hotaru, rtr46's models | **0.141** | 0.281 | 0.118 | 0.482 |
+| Hotaru, new models | 0.180 | **0.179** | **0.108** | **0.337** |
+
+Speed is the median time to read one screen, pooled over three timed passes after a warm-up pass. Hotaru runs the CPU with 4 threads, so a game keeps its cores; meikiocr uses all of them.
+
+| median ms per screen | games: rtr46's | games: new | desktop: rtr46's | desktop: new |
+| --- | --- | --- | --- | --- |
+| meikiocr, CPU | 197 | **179** | 738 | **604** |
+| Hotaru, CPU | 259 | **208** | 804 | **537** |
+| Hotaru, GPU (WebGPU) | 128 | **89** | 357 | **159** |
+
+In these screenshots, each box is coloured by how its line was read: green exactly, yellow with a few characters wrong (up to a third), red worse, or a box on no text line. Magenta outlines a text line that no box found. These are meikiocr on the CPU, and you can click an image for full size.
+
+![a table of grammar points on a web page: page CER 0.23 with rtr46's models, 0.07 with the new ones](docs/images/benchmark/desktop-table.jpg)
+
+![VS Code with a Japanese terminal session: page CER 0.24 against 0.11](docs/images/benchmark/desktop-editor.jpg)
+
+![a game's build menu with small text: page CER 0.27 against 0.17](docs/images/benchmark/game-menu.jpg)
+
+Where the new models lose: on this title screen they box the cartoon cats and break both buttons into pieces.
+
+![a cartoon game title screen: page CER 0.51 with rtr46's models, 0.97 with the new ones](docs/images/benchmark/game-title.jpg)
+
+The fine print:
+
+- 20 screenshots is a small sample, and Claude labelled them, not a native reader.
+- In Hotaru, rtr46's models still read games better (0.141 against 0.180). Hotaru's handling of rtr46's detector reads games better than meikiocr's does, and why hasn't been found yet. The new detector also still merges a row of game buttons (AUTO / SKIP / LOG) into one box and misses stylized logos.
+- On the GPU, Hotaru's peak graphics memory was higher with the new models: 1.9 GB against 1.3 GB with rtr46's (vertical text on, after reading all 20 screenshots). Both halves add to it, the recognizers the most.
+- On synth-v2, the standard synthetic set, meikiocr's page CER goes from 0.156 to 0.006 and its vertical CER from 0.364 to 0.009. The new models were trained on screens from the same generator, so that set only shows nothing broke. It's also the only set here with vertical text.
+
+All the tables, including each model swapped in on its own, are in [docs/benchmark.md](docs/benchmark.md#upstream-against-the-new-models).
 
 ---
 

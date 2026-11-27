@@ -394,6 +394,91 @@ The spaced-row detector rounds (`det-spaced-ft`, `det-spaced2-ft`, [training.md]
 
 A smaller fragment-merge gap on `det-icons-ft` (0, 0.15, 0.3 line heights instead of 0.5): games line CER 0.176 -> 0.163 and recall 0.885 -> 0.902, page CER unchanged (0.167); desktop line CER 0.210 -> 0.254-0.264, page CER 0.178-0.181. It stays at 0.5.
 
+## Upstream against the new models
+
+rtr46's models against the ones now in Hotaru's `models/meiki/` (`det-icons-ft`, `hrec-latin` and `vrec-ft`, from `training/package.py`), with each half also swapped in alone. The runs were one session on one PC (Ryzen 5 1600, GTX 1070), on the CPU unless a column says GPU, with vertical text on in Hotaru. The README's "trust me bro benchmarks" come from here. The summaries, without per-screen data, are in `bench/results/models.json`.
+
+| Package | Detector | Recognizers |
+| --- | --- | --- |
+| `upstream` | rtr46's (D-FINE, 960x544) | rtr46's |
+| `newdet` | `det-icons-ft` (segmentation) | rtr46's |
+| `newrec` | rtr46's | `hrec-latin`, `vrec-ft` |
+| `new` | `det-icons-ft` | `hrec-latin`, `vrec-ft` (Hotaru's `models/meiki/`) |
+
+Sizes and parameters (the ONNX initializers):
+
+|  | Detector | Horizontal recognizer | Vertical recognizer | Total |
+| --- | --- | --- | --- | --- |
+| upstream | 14.5 MB, 3.55 M | 18.6 MB, 4.57 M | 12.9 MB, 3.15 M | 46.0 MB |
+| newdet | 3.9 MB, 0.97 M | 18.6 MB, 4.57 M | 12.9 MB, 3.15 M | 35.4 MB |
+| newrec | 14.5 MB, 3.55 M | 7.7 MB, 1.84 M | 7.6 MB, 1.84 M | 29.7 MB |
+| new | 3.9 MB, 0.97 M | 7.7 MB, 1.84 M | 7.6 MB, 1.84 M | 19.1 MB |
+
+The hand-labelled real screenshots ([above](#hand-labelled-real-screenshots), `--iou 0.3`), in meikiocr:
+
+|  | Games: page CER | line CER | small CER | recall | Desktop: page CER | line CER | small CER | recall |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| upstream | 0.180 | 0.180 | 0.274 | **0.902** | 0.290 | 0.281 | 0.484 | 0.831 |
+| newdet | 0.180 | 0.186 | 0.140 | 0.885 | 0.190 | 0.225 | 0.379 | **0.875** |
+| newrec | 0.170 | **0.167** | 0.167 | **0.902** | 0.275 | 0.269 | 0.473 | 0.831 |
+| new | **0.167** | 0.176 | **0.113** | 0.885 | **0.179** | **0.210** | **0.354** | **0.875** |
+
+In Hotaru:
+
+|  | Games: page CER | line CER | small CER | recall | Desktop: page CER | line CER | small CER | recall |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| upstream | **0.141** | **0.134** | 0.118 | **0.967** | 0.281 | 0.265 | 0.482 | 0.825 |
+| newdet | 0.184 | 0.189 | 0.129 | 0.861 | 0.193 | 0.228 | 0.392 | **0.875** |
+| newrec | 0.153 | 0.144 | **0.091** | **0.967** | 0.270 | 0.245 | 0.471 | 0.825 |
+| new | 0.180 | 0.185 | 0.108 | 0.852 | **0.179** | **0.207** | **0.337** | **0.875** |
+
+On synth-v2 (default `--iou`), in meikiocr:
+
+|  | synth-v2: page CER | horizontal CER | vertical CER | small CER | recall |
+| --- | --- | --- | --- | --- | --- |
+| upstream | 0.156 | 0.065 | 0.364 | 0.257 | 0.929 |
+| newdet | 0.097 | 0.032 | 0.244 | 0.133 | **0.992** |
+| newrec | 0.075 | 0.026 | 0.195 | 0.157 | 0.929 |
+| new | **0.006** | **0.011** | **0.009** | **0.012** | **0.992** |
+
+In Hotaru:
+
+|  | synth-v2: page CER | horizontal CER | vertical CER | small CER | recall |
+| --- | --- | --- | --- | --- | --- |
+| upstream | 0.133 | 0.055 | 0.321 | 0.205 | 0.958 |
+| newdet | 0.102 | 0.041 | 0.242 | 0.140 | **0.994** |
+| newrec | 0.038 | 0.014 | 0.111 | 0.086 | 0.960 |
+| new | **0.005** | **0.012** | **0.008** | **0.013** | 0.993 |
+
+The new models were trained on screens from the same generator, fonts and text corpus as synth-v2 (other seeds), so synth-v2 overstates them. It's here as a check that nothing broke, and because it's the only set with vertical text (344 columns).
+
+Speed is the median ms per screen on the real sets. It's pooled over passes 2-4 of each set, so every screen size had been seen once (on the GPU, each new size compiles shaders). Hotaru's GPU is ONNX Runtime's WebGPU and reads the same text as its CPU. A single pass of 5 desktop pages varies by up to ~25%, which is why the passes are pooled.
+
+|  | meikiocr CPU: game | meikiocr CPU: desktop | Hotaru CPU: game | Hotaru CPU: desktop | Hotaru GPU: game | Hotaru GPU: desktop |
+| --- | --- | --- | --- | --- | --- | --- |
+| upstream | 197 | 738 | 259 | 804 | 128 | 357 |
+| newdet | 217 | 826 | 304 | 730 | 140 | 351 |
+| newrec | **173** | **568** | **186** | **524** | **85** | 173 |
+| new | 179 | 604 | 208 | 537 | 89 | **159** |
+
+What it shows:
+
+- **Size:** 19.1 MB and 4.65 M parameters against 46.0 MB and 11.27 M.
+- **Desktop pages:** the new models are the best in both engines (page CER 0.290 -> 0.179 in meikiocr, 0.281 -> 0.179 in Hotaru). The detector does most of it (`newdet` 0.190 / 0.193), and the recognizers add the rest.
+- **Games:** better in meikiocr (0.180 -> 0.167), worse in Hotaru (0.141 -> 0.180). Hotaru reads rtr46's detector's boxes better than meikiocr does (see the roadmap), and swapping only the detector costs 0.141 -> 0.184 there (recall 0.967 -> 0.861). Swapping only the recognizers costs 0.141 -> 0.153.
+- **Small text** (line CER, under 16 px): better everywhere: games 0.274 -> 0.113 in meikiocr and 0.118 -> 0.108 in Hotaru; desktop 0.484 -> 0.354 and 0.482 -> 0.337.
+- **Speed:** the new recognizers are the faster half; the new detector alone is a little slower on games, because it reads the screen at up to 1600 px instead of 960x544. Together, on games: 197 -> 179 ms in meikiocr, 259 -> 208 ms in Hotaru's CPU, 128 -> 89 ms on its GPU. On desktop pages: 738 -> 604, 804 -> 537 and 357 -> 159 ms.
+- **GPU memory** (Hotaru's server, dedicated memory from Windows' GPU counters, after warm-up and all the reads): `upstream` 1.26 GB, `newdet` 1.65 GB, `newrec` 1.82 GB, `new` 1.90 GB. That's worse, and the recognizers add the most.
+
+To redo it, score each package (a folder with `detect.onnx`, `recognize.onnx` and `recognize-vertical.onnx`) on each set. Name the reports `<engine>_<device>_<package>_<set>_p<pass>.json` and run the real sets four times:
+
+```bash
+python bench/evaluate.py --data bench/data/real-game --provider CPUExecutionProvider --iou 0.3     --det-model new/detect.onnx --rec-model new/recognize.onnx --vrec-model new/recognize-vertical.onnx     --out bench/results/seg/tmbb/meikiocr_cpu_new_real-game_p1.json
+# Hotaru: the package's files in its models/meiki/, a scratch server (see "Scoring Hotaru"), --hotaru URL
+python bench/compare_models.py bench/results/seg/tmbb --package upstream=DIR --package newdet=DIR     --package newrec=DIR --package new=DIR --out bench/results/models.json
+python bench/compare_shots.py bench/data/real-game/011.jpg --package "rtr46's models=DIR"     --package "new models=DIR" --out docs/images/benchmark/game-menu.jpg
+```
+
 ## Rules for changes
 
 1. Pipeline refactors: `--dump-predictions` output must be byte-identical before and after.
