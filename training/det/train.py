@@ -52,6 +52,9 @@ def load_val(data_dir):
     for js in sorted(Path(data_dir).glob("*.json")):
         gt = json.loads(js.read_text(encoding="utf-8"))
         path = Path(gt["image_path"]) if gt.get("image_path") else js.with_suffix(".png")
+        for l in gt["lines"]:  # pseudo-labels carry no text size: use the box's thickness
+            x1, y1, x2, y2 = l["bbox"]
+            l.setdefault("size", min(x2 - x1, y2 - y1))
         items.append((path, gt["lines"], gt.get("ignore", [])))
     return items
 
