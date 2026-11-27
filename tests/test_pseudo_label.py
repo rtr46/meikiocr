@@ -48,3 +48,32 @@ def test_detector_sampler_masks_ignore_regions(tmp_path):
     assert kernel[25:35, 25:150].any()                 # the kept line is a kernel
     assert not mask[100:110, 25:150].any()             # the ignored line is masked out
     assert mask[150:].all() and not kernel[150:].any()
+
+
+def test_pick_frames_spreads_evenly_per_source(tmp_path):
+    from pseudo_label import pick_frames
+    paths = [tmp_path / f"gameA-{s:06d}s.jpg" for s in range(0, 100, 4)] + [tmp_path / f"gameB-{s:06d}s.jpg" for s in range(3)]
+    picked = pick_frames(paths, 5)
+    a = [p for p in picked if p.name.startswith("gameA")]
+    b = [p for p in picked if p.name.startswith("gameB")]
+    assert len(a) == 5 and len(b) == 3
+    secs = [int(p.stem.split("-")[1][:-1]) for p in a]
+    assert secs[0] == 0 and secs[-1] >= 72  # spread over the whole video, not its first minutes
+
+
+def test_confident_unlabeled_text_is_ignored_not_background():
+    from pseudo_label import ignore_unconfirmed
+    kept = [{"bbox": [0, 0, 100, 20]}]
+    found = [("あいう", [0, 0, 100, 20], 0.9),      # the same line as a label: nothing to add
+             ("小さい字", [0, 50, 60, 60], 0.8),     # confident, unlabeled: small text the teacher missed
+             ("ﾛ|ﾛ", [200, 200, 260, 300], 0.2)]     # unconfident: game art, stays background
+    assert ignore_unconfirmed(found, kept, 0.5) == [[0, 50, 60, 60]]
+
+
+def test_validation_drops_predictions_inside_ignore_regions():
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "training" / "det"))
+    pytest = __import__("pytest")
+    pytest.importorskip("torch")
+    from train import drop_ignored
+    pred = [{"bbox": [10, 10, 50, 20]}, {"bbox": [200, 10, 260, 20]}]
+    assert drop_ignored(pred, [[0, 0, 60, 30]]) == [pred[1]]

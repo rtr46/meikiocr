@@ -251,7 +251,8 @@ class LineSampler:
         """A teacher-labeled line from a real screenshot, as (BGR image, [its chars], size)."""
         path, chars, size = self.rng.choice(self.pseudo_lines)
         if self._image_cache[0] != path:
-            self._image_cache = (path, cv2.imread(path, cv2.IMREAD_COLOR))
+            data = np.fromfile(path, np.uint8)  # non-ASCII paths: cv2.imread can't open them on Windows
+            self._image_cache = (path, cv2.imdecode(data, cv2.IMREAD_COLOR) if data.size else None)
         img = self._image_cache[1]
         return None if img is None else (img, [chars], size)
 

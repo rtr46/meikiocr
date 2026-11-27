@@ -46,11 +46,28 @@ VAL_COLUMNS = ["precision", "recall", "f1", "recall_small", "recall_medium", "re
 
 
 def load_val(data_dir):
+    """[(image path, lines, ignore boxes)]: synthetic screens (<stem>.png beside the JSON) or teacher
+    pseudo-labels (training/pseudo_label.py: "image_path" and "ignore")."""
     items = []
     for js in sorted(Path(data_dir).glob("*.json")):
         gt = json.loads(js.read_text(encoding="utf-8"))
-        items.append((js.with_suffix(".png"), gt["lines"]))
+        path = Path(gt["image_path"]) if gt.get("image_path") else js.with_suffix(".png")
+        items.append((path, gt["lines"], gt.get("ignore", [])))
     return items
+
+
+def drop_ignored(pred, ignore, frac=0.5):
+    """Predictions mostly (more than `frac` of their area) inside an ignore region: neither hits nor misses."""
+    def inside(b, r):
+        w = max(0, min(b[2], r[2]) - max(b[0], r[0]))
+        h = max(0, min(b[3], r[3]) - max(b[1], r[1]))
+        return w * h > frac * max(1, (b[2] - b[0]) * (b[3] - b[1]))
+    return [p for p in pred if not any(inside(p["bbox"], r) for r in ignore)]
+
+
+def imread(path):
+    data = np.fromfile(str(path), np.uint8)  # non-ASCII paths: cv2.imread can't open them on Windows
+    return cv2.imdecode(data, cv2.IMREAD_COLOR)
 
 
 @torch.no_grad()
@@ -80,11 +97,12 @@ def evaluate(model, items, max_side, preview=(), preview_dir=None, it=0, progres
                     [cv2.IMWRITE_JPEG_QUALITY, 85])
         previews.append({"file": name, "image": path.stem, "tag": tag, "f1": round(a["f1"], 4)})
 
-    for i, (path, lines) in enumerate(items):
-        image = cv2.imread(str(path), cv2.IMREAD_COLOR)
+    for i, (path, lines, ignore) in enumerate(items):
+        image = imread(path)
         td = time.perf_counter()
         pred, prob = detect(model, image, max_side)
         det_time += time.perf_counter() - td
+        pred = drop_ignored(pred, ignore)
         matched = match_boxes([l["bbox"] for l in lines], [p["bbox"] for p in pred], 0.5)
         stats.add(path.stem, analyze(lines, pred, matched))
         by_name[path.stem] = i
@@ -95,9 +113,10 @@ def evaluate(model, items, max_side, preview=(), preview_dir=None, it=0, progres
     out = stats.summarize()
     out["ms_per_image"] = det_time * 1000 / max(1, len(items))
     if preview_dir is not None and out["worst"]:
-        path, lines = items[by_name[out["worst"][0]["image"]]]
-        image = cv2.imread(str(path), cv2.IMREAD_COLOR)
+        path, lines, ignore = items[by_name[out["worst"][0]["image"]]]
+        image = imread(path)
         pred, prob = detect(model, image, max_side)
+        pred = drop_ignored(pred, ignore)
         matched = match_boxes([l["bbox"] for l in lines], [p["bbox"] for p in pred], 0.5)
         save_preview(path, lines, image, pred, prob, matched, "worst")
     out["previews"] = previews

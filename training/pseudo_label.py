@@ -21,15 +21,25 @@ Writes <out>/<stem>.json per image (images are referenced, not copied):
 
 Line boxes are the union of the character boxes, the closest thing the teacher gives to the ink box
 the synthetic labels use. Train with --pseudo-dir <out> (training/det/train.py, training/rec/train.py).
+
+The teacher detector reads screens at 960x544, so on 1080p/4K frames it misses small text; unlabeled,
+that text would be taught as background. So a line the second pipeline finds that matches no label
+but reads with mean confidence >= --ignore-conf is added to "ignore" too (likely real text). Its
+low-confidence finds (typically hallucinations on game art) stay background, which is the lesson.
+
+--per-source N keeps N frames per video, evenly spaced (frames from tools/capture/collect.py are named
+<source>-<seconds>s); --include / --exclude are regexes on file names (e.g. hold one game out).
 """
 
 import argparse
 import json
+import re
 import sys
 import unicodedata
 from pathlib import Path
 
 import cv2
+import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -71,6 +81,34 @@ def select_lines(results, det_boxes, min_line_conf, min_char_conf, agree=None, i
     return lines, ignore
 
 
+def imread(path):
+    """cv2.imread that also opens non-ASCII paths on Windows (video titles in frame names)."""
+    data = np.fromfile(str(path), np.uint8)
+    return cv2.imdecode(data, cv2.IMREAD_COLOR) if data.size else None
+
+
+def ignore_unconfirmed(second, kept, min_conf, iou_threshold=0.3):
+    """Boxes of the second pipeline's lines [(text, box, mean conf)] that match no kept label (IoU below
+    iou_threshold) yet read with mean confidence >= min_conf: probably real text the teacher missed."""
+    from metrics import iou
+    return [list(b) for _, b, conf in second
+            if conf >= min_conf and not any(iou(b, l["bbox"]) >= iou_threshold for l in kept)]
+
+
+def pick_frames(paths, per_source):
+    """Up to `per_source` paths per source (name minus a trailing -<seconds>s), evenly spaced in time."""
+    groups = {}
+    for p in sorted(paths):
+        groups.setdefault(re.sub(r"-\d+s$", "", p.stem), []).append(p)
+    out = []
+    for frames in groups.values():
+        if len(frames) <= per_source:
+            out += frames
+        else:
+            out += [frames[int(i * len(frames) / per_source)] for i in range(per_source)]
+    return sorted(out)
+
+
 def load_pseudo(directory):
     """[{'image_path', 'width', 'height', 'lines', 'ignore'}] from a pseudo_label.py output folder."""
     out = []
@@ -89,6 +127,11 @@ def main():
     ap.add_argument("--agree-det-model"); ap.add_argument("--agree-rec-model"); ap.add_argument("--agree-vrec-model")
     ap.add_argument("--min-line-conf", type=float, default=0.7)
     ap.add_argument("--min-char-conf", type=float, default=0.4)
+    ap.add_argument("--ignore-conf", type=float, default=0.5,
+                    help="second-pipeline lines this confident that match no label are ignored, not background")
+    ap.add_argument("--per-source", type=int, default=0, help="frames per video, evenly spaced (0: all)")
+    ap.add_argument("--include", help="regex: only file names matching it")
+    ap.add_argument("--exclude", help="regex: skip file names matching it")
     ap.add_argument("--provider", default=None)
     ap.add_argument("--overwrite", action="store_true")
     args = ap.parse_args()
@@ -101,23 +144,35 @@ def main():
 
     args.out.mkdir(parents=True, exist_ok=True)
     paths = sorted(p for p in args.images.rglob("*") if p.suffix.lower() in IMAGE_EXTS)
+    if args.include:
+        paths = [p for p in paths if re.search(args.include, p.name)]
+    if args.exclude:
+        paths = [p for p in paths if not re.search(args.exclude, p.name)]
+    if args.per_source:
+        paths = pick_frames(paths, args.per_source)
+    print(f"{len(paths)} images", flush=True)
     n_lines = n_ignored = 0
     for k, path in enumerate(paths):
         dst = args.out / f"{path.stem}.json"
         if dst.exists() and not args.overwrite:
             continue
-        image = cv2.imread(str(path), cv2.IMREAD_COLOR)
+        image = imread(path)
         if image is None:
             print(f"skipping unreadable {path}", file=sys.stderr)
             continue
         det = teacher.run_detection(image)
         results = teacher._recognize_boxes(image, det, 0.1, 1.0)
-        agree = None
+        agree = found = None
         if second is not None:
             d2 = second.run_detection(image)
             r2 = second._recognize_boxes(image, d2, 0.1, 1.0)
-            agree = [(r["text"], union_box([c["bbox"] for c in r["chars"]])) for r in r2 if r["chars"]]
+            read = [(r, d) for r, d in zip(r2, d2) if r["chars"]]
+            agree = [(r["text"], union_box([c["bbox"] for c in r["chars"]])) for r, _ in read]
+            found = [(r["text"], union_box([c["bbox"] for c in r["chars"]] + [d["bbox"]]),
+                      sum(c["conf"] for c in r["chars"]) / len(r["chars"])) for r, d in read]
         lines, ignore = select_lines(results, det, args.min_line_conf, args.min_char_conf, agree)
+        if found is not None:
+            ignore += ignore_unconfirmed(found, lines, args.ignore_conf)
         n_lines += len(lines); n_ignored += len(ignore)
         h, w = image.shape[:2]
         dst.write_text(json.dumps({
@@ -125,7 +180,8 @@ def main():
             "lines": lines, "ignore": ignore,
             "meta": {"source": "pseudo", "teacher": {k: v for k, v in teacher_cfg.items() if v},
                      "agree": {k: v for k, v in agree_cfg.items() if v} if second else None,
-                     "min_line_conf": args.min_line_conf, "min_char_conf": args.min_char_conf},
+                     "min_line_conf": args.min_line_conf, "min_char_conf": args.min_char_conf,
+                     "ignore_conf": args.ignore_conf if second else None},
         }, ensure_ascii=False, indent=1), encoding="utf-8")
         print(f"[{k + 1}/{len(paths)}] {path.name}: {len(lines)} lines kept, {len(ignore)} ignored", flush=True)
     print(f"done: {n_lines} lines kept, {n_ignored} ignored, in {args.out}")

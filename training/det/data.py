@@ -124,7 +124,8 @@ class ScreenSampler:
         (rendering is the slow part, so each screen is used more than once)."""
         if self.pseudo and rng.random() < self.pseudo_ratio:
             rec = rng.choice(self.pseudo)
-            screen = cv2.imread(rec["image_path"], cv2.IMREAD_COLOR)
+            data = np.fromfile(rec["image_path"], np.uint8)  # non-ASCII paths: cv2.imread can't open them on Windows
+            screen = cv2.imdecode(data, cv2.IMREAD_COLOR) if data.size else None
             if screen is not None:
                 return [self._crop(rng, screen, rec["lines"], rec.get("ignore", ())) for _ in range(self.crops_per_screen)]
         from screens import make_screen
