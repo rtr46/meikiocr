@@ -226,7 +226,7 @@ def main():
     ap.add_argument("--det-model", default=None, help="local detector ONNX file instead of the Hugging Face one")
     ap.add_argument("--rec-model", default=None, help="local horizontal recognizer ONNX file")
     ap.add_argument("--vrec-model", default=None, help="local vertical recognizer ONNX file")
-    ap.add_argument("--det-threshold", type=float, default=0.5)
+    ap.add_argument("--det-threshold", type=float, default=None, help="default: the detector's own (0.5, segmentation 0.7)")
     ap.add_argument("--rec-threshold", type=float, default=0.1)
     ap.add_argument("--punct-factor", type=float, default=1.0)
     ap.add_argument("--iou", type=float, default=0.5, help="IoU threshold for line matching")

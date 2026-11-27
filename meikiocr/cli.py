@@ -20,7 +20,7 @@ def main():
     # Optional arguments
     parser.add_argument("--output", "-o", help="Path to save the visualized image with bounding boxes.", default=None)
     parser.add_argument("--json", action="store_true", help="Output results in JSON format instead of plain text.")
-    parser.add_argument("--det-threshold", type=float, default=0.5, help="Confidence threshold for text detection (default: 0.5).")
+    parser.add_argument("--det-threshold", type=float, default=None, help="Confidence threshold for text detection (default: 0.5, or 0.7 for a segmentation detector).")
     parser.add_argument("--rec-threshold", type=float, default=0.1, help="Confidence threshold for character recognition (default: 0.1).")
     parser.add_argument("--punct-factor", type=float, default=1.0, help="Confidence factor for punctuation (default: 1.0).")
     parser.add_argument("--provider", type=str, default=None, help="ONNX Runtime provider (e.g., 'CUDAExecutionProvider', 'CPUExecutionProvider').")

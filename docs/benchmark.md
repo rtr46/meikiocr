@@ -323,6 +323,50 @@ python tools/label/prefill.py bench/data/real --vis
 
 This writes `<stem>.json` next to every image that has none (`--overwrite` to redo), in the ground-truth format above, with each box and character on one line. `--vis` also draws the numbered line boxes into `bench/data/real/_vis/`. For each file: fix `text`, delete false lines, add missed ones (`text`, `bbox` and `is_vertical` are enough; `chars` is optional), keep `lines` in reading order, then set `meta.reviewed` to `true`. `evaluate.py` warns about files that are still unreviewed, because scoring the pipeline against its own unchecked output measures nothing.
 
+## Hand-labelled real screenshots
+
+20 of the user's real screenshots have line-level ground truth: `bench/data/real-game` (15 game screens: RPG dialogue, visual novels, title and menu screens, a dithered PC-98 game) and `bench/data/real-desktop` (5 desktop and web pages). Like all real screenshots here they're private and git-ignored, and nothing is trained on them. 122 game lines and 160 desktop lines; one vertical line.
+
+The labels were pre-filled by `tools/label/prefill.py` and corrected line by line by Claude Code from the images. They have not been checked by a native reader. The rules:
+
+- every line of readable Japanese or UI text is a line, including button labels, menus and copyright lines;
+- furigana are left out (no detector here reads them as their own lines), and so are decorative Latin lettering and the numbers on badges and counters;
+- a big stylized title is labelled when it's real text (a game's logo), so detectors that skip logos lose recall there.
+
+Score them with `--iou 0.3` (hand-drawn boxes are looser than the detectors'). Page CER is box-free, so it's the fairest single number:
+
+```bash
+python bench/evaluate.py --data bench/data/real-game --provider CPUExecutionProvider --iou 0.3 \
+    --det-model det-seg.onnx --vrec-model vrec.onnx --compare bench/results/seg/real-game-default.json
+```
+
+All seg rows use the vertical student (`vrec-60k`). "Old" is the seg post-processing before the fixes below: threshold 0.5, no band split, no fragment merge. "New" is the current code.
+
+| Detector | Games: precision / recall | line CER | small CER | page CER | Desktop: precision / recall | line CER | small CER | page CER |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| upstream D-FINE | **0.924 / 0.902** | **0.180** | 0.274 | **0.180** | 0.853 / **0.831** | 0.281 | 0.484 | 0.290 |
+| `det-real-ft`, old | 0.599 / 0.770 | 0.544 | **0.134** | 0.442 | 0.806 / 0.806 | 0.288 | 0.508 | 0.231 |
+| `det-ui-ft`, old | 0.636 / 0.803 | 0.509 | 0.188 | 0.440 | 0.798 / 0.812 | 0.304 | 0.497 | 0.243 |
+| `det-tight-ft` @10k, old | 0.678 / 0.811 | 0.496 | 0.183 | 0.436 | 0.834 / 0.819 | **0.253** | 0.477 | 0.244 |
+| `det-real-ft`, new | 0.774 / 0.787 | 0.451 | **0.134** | 0.363 | 0.906 / 0.787 | 0.262 | 0.528 | 0.225 |
+| `det-ui-ft`, new | 0.847 / 0.770 | 0.442 | 0.253 | 0.396 | 0.914 / 0.800 | 0.301 | 0.506 | 0.218 |
+| `det-tight-ft` @10k, new | 0.864 / 0.836 | 0.247 | 0.194 | 0.216 | 0.921 / 0.800 | **0.252** | 0.452 | **0.204** |
+| **`det-tight-ft` @4k, new** | 0.866 / 0.844 | 0.210 | 0.156 | 0.189 | **0.934** / 0.800 | 0.256 | **0.446** | **0.204** |
+
+`det-tight-ft` @4k is that run's best.pt, chosen during training by mean validation F1, not by these screenshots. What the table shows:
+
+- **Desktop:** the seg detector beats D-FINE: page CER 0.204 against 0.290. It finds slightly fewer lines (recall 0.800 against 0.831), but far fewer false ones (precision 0.934 against 0.853), and its lines read better at every size (medium text line CER 0.108 against 0.175).
+- **Games:** the old seg pipeline lost badly. Most of the loss was two dense RPG dialogue screens whose rows sit closer than a quarter of a line height apart. Their kernels touch, so one box spanned three or four lines and the recognizer read nothing useful. Training on tight blocks (`--tight-ratio`, [training.md](training.md#the-segmentation-detector)) and splitting touching rows (`_split_bands`) together fix it. Neither does alone: the split on `det-real-ft` still leaves line CER at 0.451.
+- **Where D-FINE still wins:** large stylized title logos (line CER on 24+ px game lines 0.110 against 0.126) and precision on busy title screens (cartoon faces boxed as characters). The seg detector reads small and medium game text better (small CER 0.156 against 0.274, medium 0.201 against 0.216).
+
+The seg post-processing changes, on `det-tight-ft` @10k (games line CER 0.496 -> 0.247, desktop page CER 0.244 -> 0.204; synth-v2 unchanged, line CER 0.0332 -> 0.0326):
+
+- **Band split** (`_split_bands`, `SEG_SPLIT_FRAC` 0.65): det-val-tight F1 0.801 -> 0.910 (fraction 0.35: 0.897, 0.5: 0.907, 0.8: 0.910), det-val-ui 0.929 -> 0.937, det-val 0.960 -> 0.965.
+- **Fragment merge** (`_merge_row_fragments`, half a line height): helps every synthetic set and the held-out game at every threshold (held-out game F1 at threshold 0.5: 0.770 -> 0.825). A gap of a full line height hurts det-val-ui (0.950 -> 0.941), so half.
+- **Threshold 0.7** (`SEG_CONF_THRESHOLD`; was 0.5): with the merge, F1 0.6 vs 0.7 is within 0.002 on the synthetic sets, and 0.7 has 20-40% fewer false boxes (det-val-ui 0.64 -> 0.42 per screen, det-val-art 0.58 -> 0.41).
+
+The default D-FINE pipeline's `--dump-predictions` on `bench/data/synth` is byte-identical before and after these changes.
+
 ## Rules for changes
 
 1. Pipeline refactors: `--dump-predictions` output must be byte-identical before and after.

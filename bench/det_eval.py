@@ -34,7 +34,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("data", type=Path)
     ap.add_argument("--det-model", help="ONNX detector (default: the upstream one)")
-    ap.add_argument("--threshold", type=float, default=0.5, help="detection confidence threshold")
+    ap.add_argument("--threshold", type=float, default=None, help="detection confidence threshold (default: the detector's own)")
     args = ap.parse_args()
 
     from meikiocr import MeikiOCR

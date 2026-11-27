@@ -21,7 +21,7 @@ import cv2
 class PythonEngine:
     """This repo's `meikiocr` package."""
 
-    def __init__(self, provider=None, det_threshold=0.5, rec_threshold=0.1, punct_factor=1.0, models=None):
+    def __init__(self, provider=None, det_threshold=None, rec_threshold=0.1, punct_factor=1.0, models=None):
         import os
 
         from meikiocr import MeikiOCR

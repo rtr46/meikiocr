@@ -12,6 +12,8 @@ from meikiocr.ocr import (
     _char_at_point,
     _choose_providers,
     _boxes_from_text_map,
+    _split_bands,
+    _merge_row_fragments,
     _clamp_region,
     _seg_input_size,
     _unshrink,
@@ -475,3 +477,66 @@ class TestVrecSegCrop:
 
     def test_malformed_falls_back(self):
         assert _vrec_seg_crop({"meikiocr.vrec_seg_crop": "left"}) == VREC_SEG_CROP
+
+
+
+class TestSplitBands:
+    def test_rows_bridged_at_one_end_are_split(self):
+        prob = np.zeros((40, 100), np.float32)
+        prob[4:8, 10:90] = 0.9     # row 1
+        prob[11:15, 10:90] = 0.9   # row 2, 3 cells below
+        prob[8:11, 10:13] = 0.9    # a bridge at the left end joins them into one component
+        boxes = _boxes_from_text_map(prob, 1.0, 1.0, 100, 40)
+        assert len(boxes) == 2
+        assert boxes[0]["bbox"][3] <= boxes[1]["bbox"][1] + 3   # one above the other, not one block
+        assert len(_boxes_from_text_map(prob, 1.0, 1.0, 100, 40, split_frac=0)) == 1
+
+    def test_a_single_line_is_not_split(self):
+        region = np.zeros((6, 50), bool)
+        region[1:5, :] = True
+        region[0, 10:14] = True    # a ragged top edge (a tall glyph) is not a gap
+        assert _split_bands(region) == [(0, 6, 0, 50)]
+
+    def test_rows_that_touch_split_at_the_valley(self):
+        prob = np.zeros((30, 100), np.float32)
+        prob[4:10, 10:90] = 1.0
+        prob[10, 10:90] = 0.32     # the rows touch: the dip stays above the binarization threshold
+        prob[11:17, 10:90] = 0.7   # a fainter second row
+        boxes = _boxes_from_text_map(prob, 1.0, 1.0, 100, 30)
+        assert len(boxes) == 2
+
+    def test_columns_split_across(self):
+        region = np.zeros((60, 12), bool)
+        region[:, 0:4] = True
+        region[:, 7:11] = True
+        region[0:2, 4:7] = True    # bridged at the top
+        assert [(c0, c1) for _, _, c0, c1 in _split_bands(region)] == [(0, 4), (7, 11)]
+
+
+
+class TestMergeRowFragments:
+    def test_pieces_of_one_row_are_joined(self):
+        boxes = [{"bbox": [255, 301, 427, 315], "conf": 0.7}, {"bbox": [422, 298, 516, 318], "conf": 0.7},
+                 {"bbox": [532, 298, 584, 318], "conf": 0.6}]
+        merged = _merge_row_fragments(boxes)
+        assert [b["bbox"] for b in merged] == [[255, 298, 516, 318], [532, 298, 584, 318]]
+        assert merged[0]["conf"] == 0.7
+        # a piece a line height away (a fainter glyph between) is joined only with a wider gap
+        assert [b["bbox"] for b in _merge_row_fragments(boxes, gap=1.0)] == [[255, 298, 584, 318]]
+
+    def test_rows_above_each_other_stay_apart(self):
+        boxes = [{"bbox": [250, 300, 870, 324], "conf": 0.9}, {"bbox": [250, 322, 870, 346], "conf": 0.9}]
+        assert len(_merge_row_fragments(boxes)) == 2
+
+    def test_distant_items_on_a_row_stay_apart(self):
+        boxes = [{"bbox": [0, 0, 100, 20], "conf": 0.9}, {"bbox": [115, 0, 200, 20], "conf": 0.9}]
+        assert len(_merge_row_fragments(boxes)) == 2   # 15 px apart: more than half the 20 px line height
+        assert len(_merge_row_fragments(boxes, gap=1.0)) == 1
+
+    def test_a_row_and_a_column_are_not_joined(self):
+        boxes = [{"bbox": [0, 0, 100, 20], "conf": 0.9}, {"bbox": [102, 0, 122, 200], "conf": 0.9}]
+        assert len(_merge_row_fragments(boxes)) == 2
+
+    def test_pieces_of_one_column_are_joined(self):
+        boxes = [{"bbox": [10, 0, 30, 100], "conf": 0.9}, {"bbox": [11, 105, 30, 200], "conf": 0.9}]
+        assert [b["bbox"] for b in _merge_row_fragments(boxes)] == [[10, 0, 30, 200]]

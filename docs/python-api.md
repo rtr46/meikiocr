@@ -33,14 +33,14 @@ Loads the three ONNX models and creates one ONNX Runtime session for each. This 
 
 **Errors:** raises whatever `huggingface_hub.hf_hub_download` raises if a model is neither cached nor downloadable, or whatever ONNX Runtime raises if a session cannot be created.
 
-## `run_ocr(image, det_threshold=0.5, rec_threshold=0.1, punct_conf_factor=1.0, region=None)`
+## `run_ocr(image, det_threshold=None, rec_threshold=0.1, punct_conf_factor=1.0, region=None)`
 
 Runs the full pipeline: detection, then recognition of every detected line.
 
 | Parameter | Meaning |
 | --- | --- |
 | `image` | BGR image array |
-| `det_threshold` | Minimum detection score for a line box to be kept (strictly greater than) |
+| `det_threshold` | Minimum detection score for a line box to be kept (strictly greater than for the upstream detector). `None` uses the detector's own default: 0.5 for the upstream D-FINE detector, 0.7 for a segmentation detector (its score is the mean kernel probability, a different scale) |
 | `rec_threshold` | Minimum score for a character candidate (candidates below it are discarded) |
 | `punct_conf_factor` | Multiplier for the confidence of punctuation characters (Unicode category `P*`) before overlap resolution. `< 1.0` makes punctuation lose ties to overlapping letters or kana. The adjusted confidence is the one reported in the output. |
 | `region` | Optional `(x1, y1, x2, y2)` in image pixels: read only this part of the image. It's cropped **before** detection, and the upstream detector always works at 960x544, so text in a small region is detected at a higher effective resolution (useful for a pop-up dictionary reading around the cursor). A segmentation detector reads the region at its own size (up to 1600 px; a region smaller than 960 px is enlarged to 960, like any small screen). The region is clamped to the image; one with no area raises `ValueError`. Returned boxes are in full-image coordinates. |
@@ -55,7 +55,7 @@ Reads the text line under a point, such as a pop-up dictionary's cursor. `kwargs
 
 ## `frame_cache()` and `FrameCache`
 
-`ocr.frame_cache()` (or `FrameCache(ocr)`) wraps an instance for repeated reads of a mostly static screen. Its `run_ocr(image, det_threshold=0.5, rec_threshold=0.1, punct_conf_factor=1.0)` returns exactly what `MeikiOCR.run_ocr` would, but:
+`ocr.frame_cache()` (or `FrameCache(ocr)`) wraps an instance for repeated reads of a mostly static screen. Its `run_ocr(image, det_threshold=None, rec_threshold=0.1, punct_conf_factor=1.0)` returns exactly what `MeikiOCR.run_ocr` would, but:
 
 - an **identical frame** (same pixels and thresholds) returns the previous results without running any model;
 - on a **changed frame**, detection runs again, and only boxes that are new or whose pixels changed are recognized. A box is reused only when its coordinates are identical to a previous box.

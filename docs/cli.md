@@ -15,7 +15,7 @@ meikiocr IMAGE_PATH [--output PATH] [--json]
 | `image_path` | (required) | Image file to OCR. Anything `cv2.imread` can decode (PNG, JPEG, BMP, WebP, ...). |
 | `--output`, `-o` | none | Write a copy of the image with a green 1px rectangle around every recognized character. |
 | `--json` | off | Print the full result list as JSON instead of plain text. |
-| `--det-threshold` | `0.5` | Minimum confidence for a detected text line to be kept. |
+| `--det-threshold` | the detector's | Minimum confidence for a detected text line to be kept: 0.5 for the default detector, 0.7 for a segmentation detector (`--det-model`). |
 | `--rec-threshold` | `0.1` | Minimum confidence for a recognized character to be considered. |
 | `--punct-factor` | `1.0` | Multiplier applied to punctuation confidence before overlap resolution. Values below 1.0 let overlapping non-punctuation characters win. `demo.py` uses `0.2`. |
 | `--det-model`, `--rec-model`, `--vrec-model` | downloaded models | Local ONNX files to use instead of the downloaded detector, horizontal recognizer or vertical recognizer, for example the models trained in `training/` (see [python-api.md](python-api.md)). A missing file is an error. |

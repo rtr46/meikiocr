@@ -45,6 +45,7 @@ VREC_OVERLAP_PX = 64  # Overlap strictly by 64px in the scaled space
 # inside it is kept.
 DET_CONTAINMENT_THRESHOLD = 0.8
 DET_THICKNESS_RATIO = 1.5
+DET_CONF_THRESHOLD = 0.5  # default detection threshold: the D-FINE detector's box score...
 
 # Segmentation text detector (DBNet-style): the model predicts a "text kernel" map,
 # each line box shrunk by SEG_SHRINK of its thickness on every side (training uses
@@ -52,6 +53,12 @@ DET_THICKNESS_RATIO = 1.5
 SEG_SHRINK = 0.2
 SEG_BIN_THRESHOLD = 0.3   # kernel pixels: probability above this
 SEG_MIN_AREA = 2          # kernels smaller than this many map cells are noise
+SEG_CONF_THRESHOLD = 0.7  # ...and a segmentation box's mean probability (validation sets: as good as 0.5-0.6 in F1,
+                          # 20-40% fewer false boxes on game art and UI, see docs/benchmark.md)
+SEG_SPLIT_FRAC = 0.65     # a region is split at an interior row (column) whose summed probability is below this share
+                          # of the fullest row on both sides of it: rows of dense dialogue touch in the map and join
+SEG_MERGE_OVERLAP = 0.6   # pieces of one line are joined back (_merge_row_fragments) when they share this much height
+SEG_MERGE_GAP = 0.5       # ...and lie at most this many line heights apart
 DET_SEG_MAX_SIDE = 1600   # a segmentation detector reads the screen scaled to at most this long side
 DET_SEG_MIN_SIDE = 960    # ...and a smaller screen enlarged to this long side (tiny windows' 8 px text; real-screenshot
                           # desktop line CER 0.356 -> 0.288 against not enlarging, see docs/benchmark.md)
@@ -209,15 +216,57 @@ def _unshrink(x1, y1, x2, y2, shrink=SEG_SHRINK):
     return x1 - d, y1 - d, x2 + d, y2 + d
 
 
+def _split_bands(region, weights=None, frac=SEG_SPLIT_FRAC):
+    """Splits a component (boolean HxW mask of its bounding box) into the bands of a multi-row block.
+
+    A region at least as wide as tall is cut across its rows, a taller one across its columns. Each row's
+    (column's) weight is its cells' summed `weights` (the probability map; cell counts if None). A row is a
+    gap when its weight is below `frac` of the heaviest row on each side of it: a valley between two lines
+    that touch or are joined by thin bridges. Bands thinner than a third of the thickest are edge noise and
+    dropped. Returns [(r0, r1, c0, c1)] boxes in the region's cells, one per band (the whole region when
+    there is nothing to split)."""
+    h, w = region.shape
+    across = w >= h
+    cells = region if weights is None else np.where(region, weights, 0.0)
+    profile = cells.sum(axis=1 if across else 0)
+    left = np.maximum.accumulate(profile)
+    right = np.maximum.accumulate(profile[::-1])[::-1]
+    full = profile > 0
+    full[1:-1] = profile[1:-1] >= frac * np.minimum(left[:-2], right[2:])
+    runs, start = [], None
+    for i, f in enumerate(full):
+        if f and start is None:
+            start = i
+        elif not f and start is not None:
+            runs.append((start, i))
+            start = None
+    if start is not None:
+        runs.append((start, len(full)))
+    if not frac or len(runs) < 2:
+        return [(0, h, 0, w)]
+    thickest = max(b - a for a, b in runs)
+    out = []
+    for a, b in runs:
+        if 3 * (b - a) < thickest:
+            continue
+        band = region[a:b] if across else region[:, a:b]
+        other = np.flatnonzero(band.any(axis=0 if across else 1))
+        if other.size:
+            out.append((a, b, other[0], other[-1] + 1) if across else (other[0], other[-1] + 1, a, b))
+    return out
+
+
 def _boxes_from_text_map(prob, scale_x, scale_y, image_w, image_h, conf_threshold=0.5,
-                         bin_threshold=SEG_BIN_THRESHOLD, min_area=SEG_MIN_AREA):
+                         bin_threshold=SEG_BIN_THRESHOLD, min_area=SEG_MIN_AREA, split_frac=SEG_SPLIT_FRAC):
     """Line boxes from a segmentation detector's kernel map.
 
     `prob` is the HxW map; `scale_x`/`scale_y` map one map cell to image pixels.
-    Pixels above `bin_threshold` are grouped into 4-connected components; each
-    component's box is grown back by _unshrink, mapped to the image and clamped.
-    Its confidence is the component's mean probability, and components below
-    `conf_threshold` or `min_area` cells are dropped. Returns [{'bbox', 'conf'}].
+    Pixels above `bin_threshold` are grouped into 4-connected components. A component
+    that is really several touching rows (or columns) is split into its bands
+    (_split_bands, `split_frac`; 0 turns it off). Each piece's box is grown back by
+    _unshrink, mapped to the image and clamped. Its confidence is the mean probability
+    of its cells, and pieces below `conf_threshold` or `min_area` cells are dropped.
+    Returns [{'bbox', 'conf'}].
     """
     mask = (prob > bin_threshold).astype(np.uint8)
     n, labels, stats, _ = cv2.connectedComponentsWithStats(mask, connectivity=4)
@@ -227,19 +276,27 @@ def _boxes_from_text_map(prob, scale_x, scale_y, image_w, image_h, conf_threshol
     boxes = []
     for k in range(1, n):
         x, y, w, h, area = stats[k]
-        if area < min_area:
+        if area < min_area or sums[k] / area < conf_threshold:
             continue
-        conf = float(sums[k] / area)
-        if conf < conf_threshold:
-            continue
-        # cell k covers [k, k+1) in map units
-        x1, y1, x2, y2 = _unshrink(x, y, x + w, y + h)
-        bx1 = int(np.clip(np.floor(x1 * scale_x), 0, image_w))
-        by1 = int(np.clip(np.floor(y1 * scale_y), 0, image_h))
-        bx2 = int(np.clip(np.ceil(x2 * scale_x), 0, image_w))
-        by2 = int(np.clip(np.ceil(y2 * scale_y), 0, image_h))
-        if bx2 > bx1 and by2 > by1:
-            boxes.append({'bbox': [bx1, by1, bx2, by2], 'conf': conf})
+        region = labels[y:y + h, x:x + w] == k
+        pieces = (_split_bands(region, prob[y:y + h, x:x + w], split_frac) if split_frac and min(w, h) > 2
+                  else [(0, h, 0, w)])
+        for r0, r1, c0, c1 in pieces:
+            cells = region[r0:r1, c0:c1]
+            n_cells = int(cells.sum())
+            if n_cells < min_area:
+                continue
+            conf = float(prob[y + r0:y + r1, x + c0:x + c1][cells].mean())
+            if conf < conf_threshold:
+                continue
+            # cell k covers [k, k+1) in map units
+            x1, y1, x2, y2 = _unshrink(x + c0, y + r0, x + c1, y + r1)
+            bx1 = int(np.clip(np.floor(x1 * scale_x), 0, image_w))
+            by1 = int(np.clip(np.floor(y1 * scale_y), 0, image_h))
+            bx2 = int(np.clip(np.ceil(x2 * scale_x), 0, image_w))
+            by2 = int(np.clip(np.ceil(y2 * scale_y), 0, image_h))
+            if bx2 > bx1 and by2 > by1:
+                boxes.append({'bbox': [bx1, by1, bx2, by2], 'conf': conf})
     return boxes
 
 
@@ -250,6 +307,43 @@ def _seg_input_size(width, height, max_side, multiple=32, min_side=DET_SEG_MIN_S
     s = min_side / long if long < min_side else min(1.0, max_side / long)
     return (max(multiple, int(round(width * s / multiple)) * multiple),
             max(multiple, int(round(height * s / multiple)) * multiple))
+
+
+def _merge_row_fragments(text_boxes, overlap=SEG_MERGE_OVERLAP, gap=SEG_MERGE_GAP):
+    """Joins pieces of one line that a segmentation map broke apart (faint or dithered glyphs leave holes).
+
+    Two horizontal boxes (h <= w) on the same row are merged when they share at least `overlap` of the
+    shorter one's height and the horizontal gap between them is at most `gap` times the taller one's
+    height; two vertical boxes likewise along the column. The merged box's confidence is the
+    area-weighted mean. Repeats until nothing merges. Returns a new list."""
+    boxes = [dict(b) for b in text_boxes]
+    merged = True
+    while merged:
+        merged = False
+        for i in range(len(boxes)):
+            for j in range(i + 1, len(boxes)):
+                a, b = boxes[i]['bbox'], boxes[j]['bbox']
+                va, vb = a[3] - a[1] > a[2] - a[0], b[3] - b[1] > b[2] - b[0]
+                if va != vb:
+                    continue
+                # the reading axis (x for rows, y for columns) and the cross axis
+                r0, r1, c0, c1 = (1, 3, 0, 2) if va else (0, 2, 1, 3)
+                thick_a, thick_b = a[c1] - a[c0], b[c1] - b[c0]
+                shared = min(a[c1], b[c1]) - max(a[c0], b[c0])
+                space = max(a[r0], b[r0]) - min(a[r1], b[r1])
+                if shared < overlap * min(thick_a, thick_b) or space > gap * max(thick_a, thick_b):
+                    continue
+                area_a = (a[2] - a[0]) * (a[3] - a[1])
+                area_b = (b[2] - b[0]) * (b[3] - b[1])
+                conf = (boxes[i]['conf'] * area_a + boxes[j]['conf'] * area_b) / max(1, area_a + area_b)
+                boxes[i] = {'bbox': [min(a[0], b[0]), min(a[1], b[1]), max(a[2], b[2]), max(a[3], b[3])],
+                            'conf': conf}
+                del boxes[j]
+                merged = True
+                break
+            if merged:
+                break
+    return boxes
 
 
 def _suppress_contained_boxes(text_boxes, threshold=DET_CONTAINMENT_THRESHOLD,
@@ -606,14 +700,15 @@ class MeikiOCR:
         self._run_recognition_inference(np.zeros((1, 3, INPUT_REC_HEIGHT, INPUT_REC_WIDTH), np.float32), False)
         self._run_recognition_inference(np.zeros((1, 3, INPUT_VREC_HEIGHT, INPUT_VREC_WIDTH), np.float32), True)
 
-    def run_ocr(self, image, det_threshold=0.5, rec_threshold=0.1, punct_conf_factor=1.0, region=None):
+    def run_ocr(self, image, det_threshold=None, rec_threshold=0.1, punct_conf_factor=1.0, region=None):
         """
         Runs the full OCR pipeline on a given image.
 
         Args:
             image (np.ndarray): The input image in OpenCV format: BGR (HxWx3),
                                 BGRA (HxWx4) or grayscale (HxW).
-            det_threshold (float): Confidence threshold for text detection.
+            det_threshold (float): Confidence threshold for text detection (None: the detector's
+                                   default, DET_CONF_THRESHOLD or SEG_CONF_THRESHOLD).
             rec_threshold (float): Confidence threshold for character recognition.
             punct_conf_factor (float): Confidence factor for punctuation characters.
                                        Values < 1.0 allow overlapping non-punctuation text to take precedence.
@@ -712,14 +807,15 @@ class MeikiOCR:
             return None
         return {'line': results[hit[0]], 'index': hit[1]}
 
-    def run_detection(self, image, conf_threshold=0.5, region=None):
+    def run_detection(self, image, conf_threshold=None, region=None):
         """
         Runs only the text detection part of the pipeline.
 
         Args:
             image (np.ndarray): The input image in OpenCV format: BGR (HxWx3),
                                 BGRA (HxWx4) or grayscale (HxW).
-            conf_threshold (float): Confidence threshold for text detection.
+            conf_threshold (float): Confidence threshold for text detection (None: the
+                                    detector's default, as for run_ocr).
             region (tuple, optional): (x1, y1, x2, y2): detect only in this part of the
                                       image (see run_ocr). Boxes are in full-image coordinates.
 
@@ -736,7 +832,9 @@ class MeikiOCR:
             return text_boxes
 
         if self.det_kind == 'seg':
-            return self._run_seg_detection(image, conf_threshold)
+            return self._run_seg_detection(image, SEG_CONF_THRESHOLD if conf_threshold is None else conf_threshold)
+        if conf_threshold is None:
+            conf_threshold = DET_CONF_THRESHOLD
         det_input, scale = self._preprocess_for_detection(image)
         det_raw = self._run_detection_inference(det_input, scale)
         text_boxes = self._postprocess_detection_results(det_raw, image, conf_threshold)
@@ -804,7 +902,7 @@ class MeikiOCR:
         tensor = (resized.astype(np.float32) / 255.0).transpose(2, 0, 1)[None]
         prob = self.det_session.run(None, {self.det_session.get_inputs()[0].name: tensor})[0][0, 0]
         boxes = _boxes_from_text_map(prob, w / prob.shape[1], h / prob.shape[0], w, h, conf_threshold)
-        return _reading_order(_suppress_contained_boxes(boxes))
+        return _reading_order(_suppress_contained_boxes(_merge_row_fragments(boxes)))
 
     def _run_detection_inference(self, tensor: np.ndarray, scale):
         inputs = {
@@ -1010,10 +1108,10 @@ class FrameCache:
         self._frame = self._key = self._boxes = self._results = None
         self.stats = {'frames': 0, 'unchanged_frames': 0, 'reused_lines': 0, 'recognized_lines': 0}
 
-    def run_ocr(self, image, det_threshold=0.5, rec_threshold=0.1, punct_conf_factor=1.0):
+    def run_ocr(self, image, det_threshold=None, rec_threshold=0.1, punct_conf_factor=1.0):
         """Like MeikiOCR.run_ocr (without `region`), reusing what it can from the previous frame."""
         image = _to_bgr(image)
-        key = (float(det_threshold), float(rec_threshold), float(punct_conf_factor))
+        key = (det_threshold, float(rec_threshold), float(punct_conf_factor))
         self.stats['frames'] += 1
         prev = self._frame if (self._frame is not None and key == self._key
                                and self._frame.shape == image.shape) else None
