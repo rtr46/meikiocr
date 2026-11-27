@@ -10,6 +10,8 @@ Usage:
 Each image in --data needs a sibling <stem>.json in the ground-truth schema
 documented in tools/synth/generate.py (only "lines[].text", "lines[].bbox" and
 "lines[].is_vertical" are required, so hand-labeled real screenshots work too).
+An optional "ignore": [[x1, y1, x2, y2], ...] lists regions the labels don't
+judge: a predicted line mostly inside one is left out of the scores.
 
 Metrics (see docs/benchmark.md):
     det_precision / det_recall / det_f1   line boxes matched at IoU >= --iou
@@ -48,7 +50,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from engines import HotaruEngine, PythonEngine  # noqa: E402
-from metrics import edit_distance, match_boxes, percentile  # noqa: E402
+from metrics import edit_distance, inside, match_boxes, percentile  # noqa: E402
 from meikiocr import __version__  # noqa: E402
 
 IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".bmp", ".webp"}
@@ -120,6 +122,12 @@ def size_bucket(size):
 
 
 def evaluate_image(gt, results, det_boxes, iou_threshold, normalize=True):
+    # gt["ignore"]: regions the labels don't judge (an uploader's watermark, say); a predicted line mostly inside one
+    # is dropped, so it's neither a hit nor a false line
+    ignore = gt.get("ignore") or []
+    if ignore:
+        keep = [i for i, b in enumerate(det_boxes) if not any(inside(b["bbox"], r) > 0.5 for r in ignore)]
+        results, det_boxes = [results[i] for i in keep], [det_boxes[i] for i in keep]
     norm = normalize_text if normalize else (lambda t: t)
     gt_lines = [dict(l, text=norm(l["text"])) for l in gt["lines"]]
     results = [dict(r, text=norm(r["text"])) for r in results]

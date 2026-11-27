@@ -61,6 +61,19 @@ def test_evaluate_image_normalizes_and_counts_misses():
 
 
 
+def test_evaluate_image_ignore_regions():
+    evaluate = pytest.importorskip("evaluate")
+    gt = {"lines": [{"text": "はい", "bbox": [0, 0, 100, 20], "is_vertical": False}],
+          "ignore": [[400, 400, 700, 600]]}
+    det = [{"bbox": [0, 0, 100, 20]}, {"bbox": [500, 500, 600, 520]}, {"bbox": [650, 500, 800, 520]}]
+    results = [{"text": "はい", "is_vertical": False}, {"text": "Gameplay", "is_vertical": False},
+               {"text": "xy", "is_vertical": False}]
+    s = evaluate.evaluate_image(gt, results, det, 0.5)
+    assert s["pred_lines"] == 2  # the line inside the ignore region is gone, the one mostly outside stays
+    assert s["fp_chars"] == 2
+    assert s["page_errors"] == 2  # "はい" + "xy"
+
+
 def test_detection_recall_by_size():
     evaluate = pytest.importorskip("evaluate")
     gt = {"lines": [
