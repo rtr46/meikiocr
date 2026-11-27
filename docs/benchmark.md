@@ -352,6 +352,7 @@ All seg rows use the vertical student (`vrec-60k`). "Old" is the seg post-proces
 | `det-ui-ft`, new | 0.847 / 0.770 | 0.442 | 0.253 | 0.396 | 0.914 / 0.800 | 0.301 | 0.506 | 0.218 |
 | `det-tight-ft` @10k, new | 0.864 / 0.836 | 0.247 | 0.194 | 0.216 | 0.921 / 0.800 | **0.252** | 0.452 | **0.204** |
 | **`det-tight-ft` @4k, new** | 0.866 / 0.844 | 0.210 | 0.156 | 0.189 | **0.934** / 0.800 | 0.256 | **0.446** | **0.204** |
+| `det-spaced-ft` @8k, new, with `vrec-ft` | 0.898 / 0.869 | 0.199 | 0.237 | 0.190 | 0.913 / **0.856** | **0.228** | **0.395** | **0.201** |
 
 `det-tight-ft` @4k is that run's best.pt, chosen during training by mean validation F1, not by these screenshots. What the table shows:
 
@@ -373,6 +374,7 @@ The default D-FINE pipeline's `--dump-predictions` on `bench/data/synth` is byte
 | --- | --- | --- | --- | --- | --- | --- |
 | Hotaru as shipped (D-FINE) | **0.134** | **0.141** | **0.967** | 0.265 | 0.281 | 0.852 |
 | Hotaru with the trained package | 0.203 | 0.185 | 0.836 | 0.265 | **0.211** | **0.934** |
+| Hotaru with `det-spaced-ft` @8k (candidate) | 0.213 | 0.202 | 0.844 | **0.235** | **0.204** | 0.914 |
 | meikiocr, same models | 0.210 | 0.189 | 0.844 | 0.256 | 0.204 | 0.934 |
 
 Hotaru as shipped reads games much better than this repo's upstream pipeline (page CER 0.141 against 0.180), so in Hotaru the trained detector wins on desktop pages but loses on games. Most of the game loss (54 page errors) is on a few screens. On three, it joins separate items on one row into one box: the AUTO / SKIP / LOG buttons, a speaker's name and their line, a shop sign and the logo beside it. Its map stays high across those gaps, as it would across word spaces in Latin text, so that needs training data with spaced items labelled as separate lines, not post-processing. On a busy title screen it misses the stylized logo and boxes cartoon faces.

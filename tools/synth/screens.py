@@ -124,9 +124,9 @@ ROW_ITEMS = ["AUTO", "SKIP", "LOG", "SAVE", "LOAD", "Q.SAVE", "Q.LOAD", "CONFIG"
              "ログ", "設定", "メニュー", "閉じる", "次へ", "前へ"]
 
 
-def _spaced_row(rng, font, size, t, max_w):
-    """One row of separate items, 1.5-4 sizes apart: `t` split at its spaces, or else a speaker's name or
-    buttons beside it. Returns [(text, dx)] or None if nothing fits in `max_w`."""
+def _spaced_row(rng, font, size, t, max_w, min_gap=1.5):
+    """One row of separate items, `min_gap`-4 sizes apart: `t` split at its spaces, or else a speaker's name
+    or buttons beside it. Returns [(text, dx)] or None if nothing fits in `max_w`."""
     parts = [p for p in t.replace("\u3000", " ").split(" ") if p]
     if len(parts) < 2:
         if rng.random() < 0.5:  # a speaker's name, then their line
@@ -139,11 +139,11 @@ def _spaced_row(rng, font, size, t, max_w):
         if x + width > max_w:
             break
         out.append((p, int(x)))
-        x += width + size * rng.uniform(1.5, 4.0)
+        x += width + size * rng.uniform(min_gap, 4.0)
     return out if len(out) >= 2 else None
 
 
-def _block(rng, corpus, fonts, kind, w, h, tight=False, spaced=False):
+def _block(rng, corpus, fonts, kind, w, h, tight=False, spaced=False, spaced_gap=1.5):
     """Lays out one block: returns (font, size, vertical, [(text, x, y)], (bw, bh), panel?) or None.
     `tight`: rows or columns almost touching (0-20% of the size apart), as in dense game dialogue.
     `spaced`: a horizontal block's rows hold separate items, each its own line (_spaced_row)."""
@@ -189,7 +189,7 @@ def _block(rng, corpus, fonts, kind, w, h, tight=False, spaced=False):
         bw = int(max(font.getlength(t) for t in texts))
         bh = len(texts) * size + (len(texts) - 1) * line_gap
         for li, t in enumerate(texts):
-            row = _spaced_row(rng, font, size, t, w * 0.92) if spaced else None
+            row = _spaced_row(rng, font, size, t, w * 0.92, spaced_gap) if spaced else None
             for part, dx in row or [(t, 0)]:
                 spots.append((part, dx, li * (size + line_gap), 0))
                 bw = max(bw, dx + int(font.getlength(part)))
@@ -202,15 +202,15 @@ def _overlaps(box, taken):
 
 
 def make_screen(rng, corpus, fonts, background_images=(), art_ratio=0.0, icon_ratio=0.0, styled_ratio=0.0,
-                tight_ratio=0.0, spaced_ratio=0.0):
+                tight_ratio=0.0, spaced_ratio=0.0, spaced_gap=1.5):
     """One synthetic screen: (PIL RGB image, lines). Line boxes are ink extents (plus stroke).
 
     `art_ratio` of screens get a procedural game-art background (art.py), `icon_ratio` get rows of UI
     icons (game_ui.py; never labels), and with `styled_ratio` a screen may open with a big stylized
     title and some blocks get game lettering (gradients, thick outlines, shadows, bouncing letters).
     `tight_ratio` of blocks have rows (or columns) almost touching, as dense game dialogue does.
-    `spaced_ratio` of blocks set separate items on one row, far apart (buttons, a name beside its line),
-    each labelled as its own line. At 0 none of them draws a random number, so existing seeds give the
+    `spaced_ratio` of blocks set separate items on one row, `spaced_gap`-4 text sizes apart (buttons, a
+    name beside its line), each labelled as its own line. At 0 none of them draws a random number, so existing seeds give the
     same screens."""
     corpus = as_corpus(corpus)
     W, H = rng.choice(SCREEN_SIZES)
@@ -232,7 +232,7 @@ def make_screen(rng, corpus, fonts, background_images=(), art_ratio=0.0, icon_ra
         kind = "title" if styled_ratio and bi == 0 and rng.random() < styled_ratio else None
         tight = bool(tight_ratio) and rng.random() < tight_ratio
         spaced = bool(spaced_ratio) and rng.random() < spaced_ratio
-        b = _block(rng, corpus, fonts, kind or pick(rng, BLOCK_KINDS), W, H, tight, spaced)
+        b = _block(rng, corpus, fonts, kind or pick(rng, BLOCK_KINDS), W, H, tight, spaced, spaced_gap)
         if b is None:
             continue
         font, size, vertical, spots, (bw, bh), panel = b
