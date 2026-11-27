@@ -17,13 +17,15 @@ def _line(text, confs, x=0, vertical=False):
     return {"text": text, "chars": chars, "is_vertical": vertical}
 
 
-def test_confident_lines_kept_others_ignored():
-    results = [_line("あいう", [0.9, 0.8, 0.95]), _line("かき", [0.9, 0.2], x=100), {"text": "", "chars": [], "is_vertical": False}]
-    det = [{"bbox": [0, 0, 30, 12]}, {"bbox": [100, 0, 120, 12]}, {"bbox": [200, 0, 220, 12]}]
+def test_boxes_and_text_have_separate_trust():
+    results = [_line("あいう", [0.9, 0.8, 0.95]), _line("かき", [0.9, 0.2], x=100), _line("さ", [0.3], x=150),
+               {"text": "", "chars": [], "is_vertical": False}]
+    det = [{"bbox": [0, 0, 30, 12]}, {"bbox": [100, 0, 120, 12]}, {"bbox": [150, 0, 160, 12]}, {"bbox": [200, 0, 220, 12]}]
     lines, ignore = select_lines(results, det, min_line_conf=0.7, min_char_conf=0.4)
-    assert [l["text"] for l in lines] == ["あいう"]
+    # "かき" (mean 0.55) is a box label but its text isn't trusted; "さ" (0.3) is neither
+    assert [(l["text"], l["text_ok"]) for l in lines] == [("あいう", True), ("かき", False)]
     assert lines[0]["bbox"] == [0, 0, 29, 12]          # union of the character boxes
-    assert ignore == [[100, 0, 120, 12], [200, 0, 220, 12]]
+    assert ignore == [[150, 0, 160, 12], [200, 0, 220, 12]]
 
 
 def test_agreement_with_a_second_teacher():
@@ -31,7 +33,11 @@ def test_agreement_with_a_second_teacher():
     det = [{"bbox": [0, 0, 30, 12]}, {"bbox": [100, 0, 120, 12]}]
     agree = [("あいう", [0, 0, 30, 12]), ("かぎ", [100, 0, 120, 12])]  # the second teacher reads the other line differently
     lines, ignore = select_lines(results, det, 0.7, 0.4, agree=agree)
-    assert [l["text"] for l in lines] == ["あいう"] and len(ignore) == 1
+    # both boxes are confirmed; only the line both read the same way has trusted text
+    assert [(l["text"], l["text_ok"]) for l in lines] == [("あいう", True), ("かき", False)] and ignore == []
+    # a line the second pipeline has no box for is not a label
+    lines, ignore = select_lines(results, det, 0.7, 0.4, agree=[("あいう", [0, 0, 30, 12])])
+    assert [l["text"] for l in lines] == ["あいう"] and ignore == [[100, 0, 120, 12]]
 
 
 def test_detector_sampler_masks_ignore_regions(tmp_path):

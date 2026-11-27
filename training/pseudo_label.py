@@ -56,11 +56,19 @@ def _norm(s):
     return unicodedata.normalize("NFKC", s)
 
 
-def select_lines(results, det_boxes, min_line_conf, min_char_conf, agree=None, iou_threshold=0.5):
+def select_lines(results, det_boxes, min_line_conf, min_char_conf, agree=None, iou_threshold=0.5,
+                 min_box_conf=0.5, box_agree=True):
     """Splits a teacher's run_ocr results (index-aligned with det_boxes) into (labels, ignore boxes).
 
-    `agree`, when given, is a second teacher's [(text, bbox)]: a confident line is kept only if it has
-    the same (NFKC) text in a box with IoU >= iou_threshold there."""
+    Two levels of trust, because a detector needs only the box and a recognizer needs the text:
+    - a line is a label (its box) when its mean character confidence is >= min_box_conf and, with
+      `agree` (a second pipeline's [(text, bbox)]), that pipeline has a box with IoU >= iou_threshold;
+    - its text is trusted too ("text_ok") when the mean is >= min_line_conf, no character is below
+      min_char_conf and, with `agree`, the overlapping box reads the same (NFKC) text.
+    Requiring identical text for the box as well would drop nearly every long dialogue line (one
+    differing dash or digit is enough), leaving the detector few real lines to learn from.
+    With box_agree=False the boxes are the teacher's alone (for a validation set that mustn't favour
+    the second pipeline's detector); `agree` then only decides text_ok."""
     from metrics import iou
     lines, ignore = [], []
     for res, det in zip(results, det_boxes):
@@ -70,11 +78,13 @@ def select_lines(results, det_boxes, min_line_conf, min_char_conf, agree=None, i
             continue
         box = union_box([c["bbox"] for c in chars])
         confs = [c["conf"] for c in chars]
-        ok = sum(confs) / len(confs) >= min_line_conf and min(confs) >= min_char_conf
-        if ok and agree is not None:
-            ok = any(_norm(t) == _norm(res["text"]) and iou(box, b) >= iou_threshold for t, b in agree)
-        if ok:
-            lines.append({"text": res["text"], "is_vertical": res["is_vertical"], "bbox": box,
+        mean = sum(confs) / len(confs)
+        near = [t for t, b in agree if iou(box, b) >= iou_threshold] if agree is not None else None
+        box_ok = mean >= min_box_conf and (near is None or not box_agree or bool(near))
+        text_ok = (box_ok and mean >= min_line_conf and min(confs) >= min_char_conf
+                   and (near is None or any(_norm(t) == _norm(res["text"]) for t in near)))
+        if box_ok:
+            lines.append({"text": res["text"], "is_vertical": res["is_vertical"], "bbox": box, "text_ok": text_ok,
                           "chars": [{"char": c["char"], "bbox": c["bbox"], "conf": round(c["conf"], 4)} for c in chars]})
         else:
             ignore.append(union_box([det["bbox"], box]))
@@ -125,10 +135,13 @@ def main():
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--det-model"); ap.add_argument("--rec-model"); ap.add_argument("--vrec-model")
     ap.add_argument("--agree-det-model"); ap.add_argument("--agree-rec-model"); ap.add_argument("--agree-vrec-model")
-    ap.add_argument("--min-line-conf", type=float, default=0.7)
+    ap.add_argument("--min-box-conf", type=float, default=0.5, help="mean char confidence to label a line's box")
+    ap.add_argument("--min-line-conf", type=float, default=0.7, help="mean char confidence to trust its text")
     ap.add_argument("--min-char-conf", type=float, default=0.4)
     ap.add_argument("--ignore-conf", type=float, default=0.5,
                     help="second-pipeline lines this confident that match no label are ignored, not background")
+    ap.add_argument("--teacher-boxes", action="store_true",
+                    help="label boxes from the teacher alone (validation sets: don't favour the --agree detector)")
     ap.add_argument("--per-source", type=int, default=0, help="frames per video, evenly spaced (0: all)")
     ap.add_argument("--include", help="regex: only file names matching it")
     ap.add_argument("--exclude", help="regex: skip file names matching it")
@@ -170,7 +183,8 @@ def main():
             agree = [(r["text"], union_box([c["bbox"] for c in r["chars"]])) for r, _ in read]
             found = [(r["text"], union_box([c["bbox"] for c in r["chars"]] + [d["bbox"]]),
                       sum(c["conf"] for c in r["chars"]) / len(r["chars"])) for r, d in read]
-        lines, ignore = select_lines(results, det, args.min_line_conf, args.min_char_conf, agree)
+        lines, ignore = select_lines(results, det, args.min_line_conf, args.min_char_conf, agree,
+                                     min_box_conf=args.min_box_conf, box_agree=not args.teacher_boxes)
         if found is not None:
             ignore += ignore_unconfirmed(found, lines, args.ignore_conf)
         n_lines += len(lines); n_ignored += len(ignore)
@@ -180,8 +194,9 @@ def main():
             "lines": lines, "ignore": ignore,
             "meta": {"source": "pseudo", "teacher": {k: v for k, v in teacher_cfg.items() if v},
                      "agree": {k: v for k, v in agree_cfg.items() if v} if second else None,
-                     "min_line_conf": args.min_line_conf, "min_char_conf": args.min_char_conf,
-                     "ignore_conf": args.ignore_conf if second else None},
+                     "min_box_conf": args.min_box_conf, "min_line_conf": args.min_line_conf,
+                     "min_char_conf": args.min_char_conf,
+                     "ignore_conf": args.ignore_conf if second else None, "teacher_boxes": args.teacher_boxes},
         }, ensure_ascii=False, indent=1), encoding="utf-8")
         print(f"[{k + 1}/{len(paths)}] {path.name}: {len(lines)} lines kept, {len(ignore)} ignored", flush=True)
     print(f"done: {n_lines} lines kept, {n_ignored} ignored, in {args.out}")

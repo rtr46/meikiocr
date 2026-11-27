@@ -86,7 +86,8 @@ class LineSampler:
         self.pseudo_lines = [(rec["image_path"], [(c["char"], c["bbox"]) for c in l["chars"]],
                               int(min(l["bbox"][2] - l["bbox"][0], l["bbox"][3] - l["bbox"][1])))
                              for rec in pseudo for l in rec["lines"]
-                             if l["is_vertical"] == vertical and l["chars"] and all(ord(c["char"]) in vocab for c in l["chars"])]
+                             if l["is_vertical"] == vertical and l["chars"] and l.get("text_ok", True)
+                             and all(ord(c["char"]) in vocab for c in l["chars"])]
         self.pseudo_ratio = pseudo_ratio if self.pseudo_lines else 0.0
         self._image_cache = (None, None)
         self.vocab = vocab
