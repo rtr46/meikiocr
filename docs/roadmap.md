@@ -60,5 +60,5 @@ Layout rule: `meikiocr/` stays a lightweight inference package (numpy, opencv, o
 - [ ] Make it the default: candidate `det-real-ft`; ship the model (where: Hotaru's `models/meiki/` or a Hugging Face repo of the user's; license: decide, LGPL-3.0 like the upstream models is the simple choice). The plain longer run (`small-s2-60k`) is retired: more iterations on the same data wouldn't fix game art
 - [x] Recognizer student training (`training/rec/`): same ONNX contract and vocabulary as the teacher, 1.84 M parameters
 - [x] Vertical recognizer student (`vrec-60k`): synth-v2 vertical CER 0.236 -> 0.043 with the seg detector, first character of a column missed 19.7% -> 0.8% on its val set, ~10 ms faster per read (see [benchmark.md](benchmark.md#vertical-recognizer-student))
-- [ ] Horizontal recognizer student (training)
+- [ ] Horizontal recognizer student: `hrec-60k` is faster but misread full-width ？！ (a data-filter bug, fixed); fine-tuning on the fixed data (`hrec-ft`), then the vertical student too (`vrec-ft`)
 - [ ] Export with the identical ONNX I/O contract. Accept it only if CER stays within an agreed tolerance and it's measurably faster or better on vertical text

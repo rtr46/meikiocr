@@ -82,9 +82,19 @@ Results so far, on the validation sets:
 | Student | CER (teacher) | Character F1 (teacher) | First character missed (teacher) |
 | --- | --- | --- | --- |
 | `vrec-60k`, vertical, best at 50k | 0.029 (0.225) | 0.974 (0.821) | 0.8% (19.7%) |
-| `hrec-60k`, horizontal, at 35k | 0.023 (0.024) | 0.978 (0.979) | 1.0% (2.1%) |
+| `hrec-60k`, horizontal, best at 45k | 0.020 (0.024) | 0.981 (0.979) | 0.55% (2.1%) |
 
-The vertical student's benchmark results are in [benchmark.md](benchmark.md#vertical-recognizer-student). The horizontal one is still training. It is only about level with the teacher, which was already good at horizontal text.
+The vertical student's benchmark results are in [benchmark.md](benchmark.md#vertical-recognizer-student).
+
+The horizontal student was faster than the teacher, but worse on the benchmark's short lines. Full pipeline with the seg detector:
+
+| Set | Teacher's line CER | Student's line CER | Lines read exactly: teacher / student | Read time (median) |
+| --- | --- | --- | --- | --- |
+| synth | 0.012 | 0.020 | 0.871 / 0.769 | 20 ms faster |
+| synth-v2 | 0.023 | 0.026 | 0.826 / 0.788 | 14 ms faster |
+| synth-long | 0.071 | **0.054** | 0.455 / 0.360 | 43 ms faster |
+
+The cause was a data bug. The teacher's vocabulary has ？！１Ａ：（） only as their ASCII forms, and the data filter dropped every corpus line containing a character without a class of its own: 21% of lines, including every one with full-width punctuation. So the student had practically never seen ？ or ！, and read them as 7, 2, つ, 「 or リ. `vocab_class` now maps such characters to their NFKC form's class, which is what the teacher outputs for them. A tenth of lines are also random kana/kanji strings now, for the rare kanji it misread (冶→治, 日→目). Both students are being fine-tuned on the fixed data (`hrec-ft`, `vrec-ft`).
 
 ## Teacher pseudo-labels (real screenshots)
 
