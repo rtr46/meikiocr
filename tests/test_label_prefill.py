@@ -41,3 +41,12 @@ def test_dumps_is_compact_and_round_trips():
     assert json.loads(text) == gt
     assert '{"char": "は", "bbox": [1, 5, 3, 9]}' in text
     assert '"bbox": [0, 0, 4, 10]' in text
+
+
+def test_merge_lines_adds_only_lines_the_first_pipeline_missed():
+    from prefill import merge_lines
+    main = [{"text": "あいう", "bbox": [0, 0, 100, 20]}]
+    extra = [{"text": "あいう", "bbox": [2, 1, 98, 21]},        # the same line: dropped
+             {"text": "ロゴ", "bbox": [0, 100, 200, 160]}]       # only the default models found it: added
+    merged = merge_lines(main, extra)
+    assert [(l["text"], l["src"]) for l in merged] == [("あいう", "main"), ("ロゴ", "default")]
