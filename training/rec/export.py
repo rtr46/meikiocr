@@ -45,7 +45,10 @@ def main():
     args.out.parent.mkdir(parents=True, exist_ok=True)
     torch.onnx.export(exported, dummy, str(args.out), input_names=["images", "orig_target_sizes"],
                       output_names=["char_codes", "boxes", "scores"],
-                      dynamic_axes={"images": {0: "N"}, "char_codes": {0: "N"}, "boxes": {0: "N"}, "scores": {0: "N"}},
+                      # orig_target_sizes: Hotaru passes one row per image, meikiocr one row for the batch (as the
+                      # upstream models allow); its own symbol, so it needn't equal N
+                      dynamic_axes={"images": {0: "N"}, "orig_target_sizes": {0: "S"}, "char_codes": {0: "N"},
+                                    "boxes": {0: "N"}, "scores": {0: "N"}},
                       opset_version=args.opset, dynamo=False)
 
     import onnx
@@ -61,9 +64,9 @@ def main():
     sess = ort.InferenceSession(str(args.out), providers=["CPUExecutionProvider"])
     assert sess.get_modelmeta().custom_metadata_map.get("meikiocr.student")
     worst, mismatched = 0.0, 0
-    for n in (1, 5):
+    for n, rows in ((1, 1), (5, 1), (5, 5)):  # sizes as meikiocr passes them (one row) and as Hotaru does (one per image)
         x = torch.rand(n, 3, h, w) * (torch.rand(n, 1, 1, 1) > 0.5)
-        size = torch.tensor([[w, h]], dtype=torch.int64)
+        size = torch.tensor([[w, h]] * rows, dtype=torch.int64)
         with torch.no_grad():
             ref = [t.numpy() for t in exported(x, size)]
         got = sess.run(None, {"images": x.numpy(), "orig_target_sizes": size.numpy()})
