@@ -37,7 +37,7 @@ These compare rtr46's models with the new ones, which were partly taught by rtr4
 | size | 46.0 MB, 11.3 M parameters | **19.1 MB, 4.7 M parameters** |
 | detector | D-FINE, 960x544, at most 64 lines | segmentation, up to 1600 px on the long side, no line limit |
 
-The test set is 20 hand-labelled real screenshots: 15 game screens and 5 desktop or web pages. They're private and were never trained on. Lower is better. Page CER is the share of characters read wrong over the whole screen. The small-text columns are line CER on text under 16 px.
+The test set is 20 hand-labelled real screenshots: 15 game screens and 5 desktop or web pages. They aren't in this repository (four are shown below), and nothing was trained on them. Lower is better. Page CER is the share of characters read wrong over the whole screen. The small-text columns are line CER on text under 16 px.
 
 | | games: page CER | desktop: page CER | games: small text | desktop: small text |
 | --- | --- | --- | --- | --- |
