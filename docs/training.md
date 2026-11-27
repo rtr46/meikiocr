@@ -62,6 +62,8 @@ Its benchmark results against D-FINE are in [benchmark.md](benchmark.md#segmenta
 | `det-tight-ft` @4k, current post-processing | | 0.965 (0.47) | 0.941 (0.47) | 0.949 (0.40) | 0.903 (0.86) | 0.851 (0.03) |
 | `det-spaced-ft` @8k | + 30% spaced rows (from `det-tight-ft` @4k) | 0.942 (1.27) | 0.906 (1.62) | 0.904 (1.57) | 0.774 (2.80) | 0.776 (0.13) |
 | `det-spaced-ft` @8k, current post-processing | | 0.957 (0.76) | 0.932 (0.80) | 0.936 (0.68) | 0.895 (1.14) | 0.816 (0.07) |
+| `det-spaced2-ft` @6k | + 20% spaced rows, 2-4 sizes apart (from `det-tight-ft` @4k) | 0.950 (1.01) | 0.914 (1.45) | 0.914 (1.31) | 0.777 (2.48) | 0.853 (0.06) |
+| `det-spaced2-ft` @6k, current post-processing | | 0.962 (0.59) | 0.936 (0.70) | 0.941 (0.60) | 0.900 (1.03) | 0.868 (0.03) |
 
 - The data columns are `det-val`, `det-val-art`, `det-val-ui` and `det-val-tight`. The held-out game is `training/pseudo/val-steinsgate-tt`: 150 Steins;Gate frames labelled by the tiled upstream teacher. The training frames come from four other videos. Its labels are the upstream detector's own boxes, so a detector that finds real text the upstream one misses can be counted wrong.
 - `det-ui-ft` and `det-tight-ft` train on `training/pseudo/games-tiled`, the same frames labelled by the tiled teacher, which catches more of dense text than the teacher at its own 960x544.
@@ -69,6 +71,8 @@ Its benchmark results against D-FINE are in [benchmark.md](benchmark.md#segmenta
 - With the current post-processing, `det-tight-ft` @4k (its best.pt, chosen by mean validation F1) and @10k tie on the validation sets (mean F1 0.922 and 0.921). @4k reads the real game screenshots better (line CER 0.210 against 0.247), so it's the candidate.
 
 `det-spaced-ft` (`--spaced-ratio 0.3`, items 1.5-4 text sizes apart) learns the spaced rows (`det-val-spaced` F1 0.161 -> 0.911 with the current post-processing) but loses 0.008-0.035 F1 on every other set, with more false boxes: it also splits ordinary lines at a full-width space (1 text size), too close to its 1.5 minimum. On the real screenshots it detects better (games precision / recall 0.898 / 0.869 against 0.866 / 0.844, desktop recall 0.856 against 0.800) and reads desktop pages better (line CER 0.228 against 0.256), but in Hotaru it reads the game screens worse (page CER 0.202 against 0.186). It stays a candidate (`training/release/cand-spaced8k`); `det-spaced2-ft` tries items at least 2 text sizes apart (`--spaced-gap 2.0`) in 20% of blocks.
+
+`det-spaced2-ft` (best.pt @6k) loses less on the other sets (0.003-0.008 F1 with the current post-processing; held-out game 0.851 -> 0.868) and scores 0.863 on `det-val-spaced`, whose items start 1.5 sizes apart. On the real screenshots, with `hrec-latin` and `vrec-ft`, it's better on desktop (page CER 0.193 -> 0.186, line CER 0.244 -> 0.214, small-text recall 0.540 -> 0.683; in Hotaru 0.193 -> 0.186) and worse on games (page CER 0.185 -> 0.194; in Hotaru 0.184 -> 0.200). Its last checkpoint (@10k) is worse on both. It now splits a speaker's name from their line, but the AUTO / SKIP / LOG bar and a reply option's button row stay joined: an icon sits right before each label and bridges the gap. `det-icons-ft` adds such rows (`--spaced-icons 0.5`, from `det-spaced2-ft` @6k).
 
 Remaining weak spots: large stylized logos and signs, cartoon faces on busy title screens boxed as characters, buttons cut off at the screen edge, and furigana merged with its line.
 

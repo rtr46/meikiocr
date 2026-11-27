@@ -352,8 +352,9 @@ All seg rows use the vertical student (`vrec-60k`). "Old" is the seg post-proces
 | `det-ui-ft`, new | 0.847 / 0.770 | 0.442 | 0.253 | 0.396 | 0.914 / 0.800 | 0.301 | 0.506 | 0.218 |
 | `det-tight-ft` @10k, new | 0.864 / 0.836 | 0.247 | 0.194 | 0.216 | 0.921 / 0.800 | 0.252 | 0.452 | 0.204 |
 | **`det-tight-ft` @4k, new** | 0.866 / 0.844 | 0.210 | 0.156 | 0.189 | **0.934** / 0.800 | 0.256 | 0.446 | 0.204 |
-| `det-spaced-ft` @8k, new, with `vrec-ft` | 0.898 / 0.869 | 0.199 | 0.237 | 0.190 | 0.913 / **0.856** | **0.228** | **0.395** | 0.201 |
-| `det-tight-ft` @4k, new, with `vrec-ft` and `hrec-latin` | 0.866 / 0.844 | 0.203 | **0.124** | 0.185 | **0.934** / 0.800 | 0.244 | 0.431 | **0.193** |
+| `det-spaced-ft` @8k, new, with `vrec-ft` | 0.898 / 0.869 | 0.199 | 0.237 | 0.190 | 0.913 / **0.856** | 0.228 | 0.395 | 0.201 |
+| `det-tight-ft` @4k, new, with `vrec-ft` and `hrec-latin` | 0.866 / 0.844 | 0.203 | 0.124 | 0.185 | **0.934** / 0.800 | 0.244 | 0.431 | 0.193 |
+| `det-spaced2-ft` @6k, new, with `vrec-ft` and `hrec-latin` | 0.854 / 0.861 | 0.205 | **0.113** | 0.194 | 0.913 / **0.856** | **0.214** | **0.377** | **0.186** |
 
 `det-tight-ft` @4k is that run's best.pt, chosen during training by mean validation F1, not by these screenshots. What the table shows:
 
@@ -375,14 +376,17 @@ The default D-FINE pipeline's `--dump-predictions` on `bench/data/synth` is byte
 | --- | --- | --- | --- | --- | --- | --- |
 | Hotaru as shipped (D-FINE) | **0.134** | **0.141** | **0.967** | 0.265 | 0.281 | 0.852 |
 | Hotaru with the trained package | 0.203 | 0.185 | 0.836 | 0.265 | 0.211 | **0.934** |
-| Hotaru with `det-spaced-ft` @8k (candidate) | 0.213 | 0.202 | 0.844 | **0.235** | 0.204 | 0.914 |
-| Hotaru with `det-tight-ft` @4k and `hrec-latin` (the package now) | 0.200 | 0.184 | 0.836 | 0.243 | **0.193** | **0.934** |
+| Hotaru with `det-spaced-ft` @8k (candidate) | 0.213 | 0.202 | 0.844 | 0.235 | 0.204 | 0.914 |
+| Hotaru with `det-tight-ft` @4k and `hrec-latin` (the package now) | 0.200 | 0.184 | 0.836 | 0.243 | 0.193 | **0.934** |
+| Hotaru with `det-spaced2-ft` @6k and `hrec-latin` | 0.207 | 0.200 | 0.852 | **0.215** | **0.186** | 0.914 |
 | Hotaru as shipped, recognizers replaced by `hrec-latin` and `vrec-ft` | 0.144 | 0.153 | **0.967** | 0.245 | 0.270 | 0.852 |
 | meikiocr, same models | 0.210 | 0.189 | 0.844 | 0.256 | 0.204 | 0.934 |
 
 Hotaru as shipped reads games much better than this repo's upstream pipeline (page CER 0.141 against 0.180), so in Hotaru the trained detector wins on desktop pages but loses on games. Most of the game loss (54 page errors) is on a few screens. On three, it joins separate items on one row into one box: the AUTO / SKIP / LOG buttons, a speaker's name and their line, a shop sign and the logo beside it. Its map stays high across those gaps, as it would across word spaces in Latin text, so that needs training data with spaced items labelled as separate lines, not post-processing. On a busy title screen it misses the stylized logo and boxes cartoon faces.
 
 The horizontal student `hrec-latin` ([training.md](training.md#recognizer-students)) helps with the seg detector (against the same detector and `vrec-ft` with the upstream horizontal recognizer: games page CER 0.186 -> 0.184, desktop 0.211 -> 0.193, games small-text line CER 0.145 -> 0.118) but not with Hotaru's D-FINE boxes on games (0.141 -> 0.153): most of that loss is one dense RPG screen where it adds voicing marks (こ -> ご, た -> だ), plus a run of dots it drops. On desktop it helps with either detector.
+
+The spaced-row detector rounds (`det-spaced-ft`, `det-spaced2-ft`, [training.md](training.md#the-segmentation-detector)) keep trading game screens for desktop pages: `det-spaced2-ft` @6k has the best desktop numbers in both engines but reads games worse than `det-tight-ft` @4k (Hotaru page CER 0.200 against 0.184). The three join screens didn't get better: two of them join items through the icons beside each label.
 
 ## Rules for changes
 
