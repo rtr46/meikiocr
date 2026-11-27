@@ -4,7 +4,8 @@ Draw two model packages' line boxes on screenshots, side by side (the README's b
 
 With ground truth (<stem>.json beside the image), each box is coloured by how its line was read (matched as in
 evaluate.py, --iou): green exactly, yellow up to a third of its characters wrong, red worse or a box on no
-labelled line. A labelled line that no box found is outlined in magenta, and the header gives the page CER.
+labelled line. A labelled line that no box found is outlined in magenta, and the header gives the page CER. Its "ignore"
+regions are outlined in grey, and a box mostly inside one is left out, as evaluate.py does.
 Without it, boxes are cyan and the header counts lines and characters. --text adds the lines each side read
 under it; --crop shows one region of the screen at a larger scale.
 
@@ -29,8 +30,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from engines import PythonEngine  # noqa: E402
 from evaluate import normalize_text  # noqa: E402
 from metrics import edit_distance, match_boxes  # noqa: E402
+from metrics import inside as share_inside  # noqa: E402
 
 GREEN, YELLOW, RED, MAGENTA, CYAN = (60, 180, 60), (0, 200, 255), (40, 40, 230), (200, 0, 200), (230, 200, 0)  # BGR
+GREY = (150, 150, 150)
 FONTS = ["C:/Windows/Fonts/YuGothM.ttc", "C:/Windows/Fonts/meiryo.ttc", "C:/Windows/Fonts/msgothic.ttc",
          "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc", "/System/Library/Fonts/Hiragino Sans GB.ttc"]
 
@@ -49,6 +52,12 @@ def line_colours(gt_lines, results, det_boxes, iou):
 def page_cer(gt_lines, results):
     gt = "".join(normalize_text(l["text"]) for l in gt_lines)
     return edit_distance(gt, "".join(normalize_text(r["text"]) for r in results)) / max(1, len(gt))
+
+
+def drop_ignored(results, det_boxes, ignore):
+    """Leave out the lines whose box lies mostly inside an ignore region, as evaluate.py does."""
+    keep = [i for i, b in enumerate(det_boxes) if not any(share_inside(b["bbox"], r) > 0.5 for r in ignore)]
+    return [results[i] for i in keep], [det_boxes[i] for i in keep]
 
 
 def inside(box, crop):
@@ -71,10 +80,13 @@ def strip(width, height, lines, font):
     return cv2.cvtColor(np.asarray(img), cv2.COLOR_RGB2BGR)
 
 
-def side(image, crop, gt_lines, results, det_boxes, iou, title, width, font, text_lines):
+def side(image, crop, gt_lines, results, det_boxes, iou, title, width, font, text_lines, ignore=()):
     x1, y1, x2, y2 = crop
     out = image.copy()
     t = max(1, round((x2 - x1) / width * 2))
+    for r in ignore:
+        cv2.rectangle(out, *_corners(r), GREY, max(1, t - 1))
+    results, det_boxes = drop_ignored(results, det_boxes, ignore)
     if gt_lines is not None:
         colours, missed = line_colours(gt_lines, results, det_boxes, iou)
         for gi in missed:
@@ -136,14 +148,16 @@ def main():
     for name in args.images:
         path = Path(name)
         gt_path = path.with_suffix(".json")
-        gt_lines = json.loads(gt_path.read_text(encoding="utf-8"))["lines"] if gt_path.exists() else None
+        gt = json.loads(gt_path.read_text(encoding="utf-8")) if gt_path.exists() else {}
+        gt_lines, ignore = gt.get("lines"), gt.get("ignore") or []
         image = read_image(path)
         h, w = image.shape[:2]
         crop = tuple(int(v) for v in args.crop.split(",")) if args.crop else (0, 0, w, h)
         sides = []
         for title, engine in engines:
             results, det_boxes, _ = engine.run(image)
-            sides.append(side(image, crop, gt_lines, results, det_boxes, args.iou, title, args.width, font, args.text))
+            sides.append(side(image, crop, gt_lines, results, det_boxes, args.iou, title, args.width, font, args.text,
+                              ignore))
         height = max(s.shape[0] for s in sides)
         sides = [np.vstack([s, np.full((height - s.shape[0], s.shape[1], 3), 32, np.uint8)]) for s in sides]
         gap = np.full((height, 8, 3), 255, np.uint8)

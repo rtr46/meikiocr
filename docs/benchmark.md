@@ -503,6 +503,13 @@ meikiocr, CPU, `--iou 0.3`. The last three columns are page CER per game:
 - Zelda is hard for all of them: HUD hearts and icons boxed as text, large stylized boss names (キングドドンゴ), button prompts next to their glyphs.
 - Not yet run in Hotaru.
 
+Side-by-sides of every frame, with rtr46's models on the left and the new ones on the right. `compare_shots.py` outlines the ignore regions in grey and leaves their boxes out, as `evaluate.py` does, so each header's page CER matches that frame in the report:
+
+```bash
+python bench/compare_shots.py bench/data/real-heldout/*.jpg --package "rtr46's models=DIR" \
+    --package "new models=DIR" --text 8 --out training/release/tmbb/shots/heldout
+```
+
 ## Rules for changes
 
 1. Pipeline refactors: `--dump-predictions` output must be byte-identical before and after.
