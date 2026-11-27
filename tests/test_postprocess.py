@@ -439,8 +439,12 @@ class TestBoxesFromTextMap:
 
 
 class TestSegInputSize:
-    def test_small_screen_not_enlarged(self):
+    def test_screen_at_min_side_not_resized(self):
         assert _seg_input_size(960, 544, 1280) == (960, 544)
+
+    def test_small_screen_enlarged_to_min_side(self):
+        assert _seg_input_size(535, 400, 1600) == (960, 704)   # a tiny window's 8 px text becomes ~14 px
+        assert _seg_input_size(535, 400, 1600, min_side=0) == (544, 384)
 
     def test_large_screen_scaled_to_max_side(self):
         assert _seg_input_size(2560, 1440, 1280) == (1280, 704)

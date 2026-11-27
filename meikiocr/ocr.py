@@ -52,7 +52,9 @@ DET_THICKNESS_RATIO = 1.5
 SEG_SHRINK = 0.2
 SEG_BIN_THRESHOLD = 0.3   # kernel pixels: probability above this
 SEG_MIN_AREA = 2          # kernels smaller than this many map cells are noise
-DET_SEG_MAX_SIDE = 1600   # a segmentation detector reads the screen scaled to at most this long side (never enlarged)
+DET_SEG_MAX_SIDE = 1600   # a segmentation detector reads the screen scaled to at most this long side
+DET_SEG_MIN_SIDE = 960    # ...and a smaller screen enlarged to this long side (tiny windows' 8 px text; real-screenshot
+                          # desktop line CER 0.356 -> 0.288 against not enlarging, see docs/benchmark.md)
 # The vertical recognizer reads best from a column a bit narrower than a segmentation box and offset to
 # its left (the geometry D-FINE's boxes have): x1 and x2 move by these fractions of the box width before
 # cropping. Tuned on synth-v2 (vertical CER 0.42 -> 0.27); the detection boxes themselves are not changed.
@@ -241,10 +243,11 @@ def _boxes_from_text_map(prob, scale_x, scale_y, image_w, image_h, conf_threshol
     return boxes
 
 
-def _seg_input_size(width, height, max_side, multiple=32):
-    """Model input size for the segmentation detector: the image scaled so its long
-    side is at most `max_side` (never enlarged), rounded to multiples of `multiple`."""
-    s = min(1.0, max_side / max(width, height))
+def _seg_input_size(width, height, max_side, multiple=32, min_side=DET_SEG_MIN_SIDE):
+    """Model input size for the segmentation detector: the image scaled so its long side is at most
+    `max_side`, or enlarged to `min_side` when shorter, rounded to multiples of `multiple`."""
+    long = max(width, height)
+    s = min_side / long if long < min_side else min(1.0, max_side / long)
     return (max(multiple, int(round(width * s / multiple)) * multiple),
             max(multiple, int(round(height * s / multiple)) * multiple))
 
