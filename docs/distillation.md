@@ -88,6 +88,6 @@ The current state is kept in the [roadmap](roadmap.md) (Phase 3). In short:
 
 - **Vertical recognizer:** `vrec-ft`, done; synth-v2 vertical CER 0.236 -> 0.010 (no real vertical text to check it on).
 - **Horizontal recognizer:** `hrec-latin`, done; better than the teacher on the real screenshots with the seg detector (desktop page CER 0.204 -> 0.193, games 0.190 -> 0.185), worse with D-FINE boxes on games.
-- **Detector:** `det-tight-ft` (synthetic, then game art, real footage, UI icons and game lettering, then tight dialogue blocks), with the band split and fragment merge. On the 20 hand-labelled real screenshots it beats the upstream pipeline on desktop (page CER 0.204 against 0.290) and is close on games (0.189 against 0.180). It still misses big stylized logos and boxes some cartoon faces on busy title screens.
+- **Detector:** `det-icons-ft` (synthetic, then game art, real footage, UI icons and game lettering, tight dialogue blocks, then rows of separate items with and without icons), with the band split and fragment merge. On the 20 hand-labelled real screenshots, with the students, it beats the upstream pipeline on desktop (page CER 0.179 against 0.290) and on games (0.167 against 0.180). It still misses big stylized logos and boxes some cartoon faces on busy title screens.
 
 See [training.md](training.md) for the commands and numbers.

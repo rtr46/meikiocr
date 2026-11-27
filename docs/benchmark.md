@@ -352,9 +352,10 @@ All seg rows use the vertical student (`vrec-60k`). "Old" is the seg post-proces
 | `det-ui-ft`, new | 0.847 / 0.770 | 0.442 | 0.253 | 0.396 | 0.914 / 0.800 | 0.301 | 0.506 | 0.218 |
 | `det-tight-ft` @10k, new | 0.864 / 0.836 | 0.247 | 0.194 | 0.216 | 0.921 / 0.800 | 0.252 | 0.452 | 0.204 |
 | **`det-tight-ft` @4k, new** | 0.866 / 0.844 | 0.210 | 0.156 | 0.189 | **0.934** / 0.800 | 0.256 | 0.446 | 0.204 |
-| `det-spaced-ft` @8k, new, with `vrec-ft` | 0.898 / 0.869 | 0.199 | 0.237 | 0.190 | 0.913 / **0.856** | 0.228 | 0.395 | 0.201 |
+| `det-spaced-ft` @8k, new, with `vrec-ft` | 0.898 / 0.869 | 0.199 | 0.237 | 0.190 | 0.913 / 0.856 | 0.228 | 0.395 | 0.201 |
 | `det-tight-ft` @4k, new, with `vrec-ft` and `hrec-latin` | 0.866 / 0.844 | 0.203 | 0.124 | 0.185 | **0.934** / 0.800 | 0.244 | 0.431 | 0.193 |
-| `det-spaced2-ft` @6k, new, with `vrec-ft` and `hrec-latin` | 0.854 / 0.861 | 0.205 | **0.113** | 0.194 | 0.913 / **0.856** | **0.214** | **0.377** | **0.186** |
+| `det-spaced2-ft` @6k, new, with `vrec-ft` and `hrec-latin` | 0.854 / 0.861 | 0.205 | **0.113** | 0.194 | 0.913 / 0.856 | 0.214 | 0.377 | 0.186 |
+| **`det-icons-ft` @6k, new, with `vrec-ft` and `hrec-latin`** | 0.871 / 0.885 | 0.176 | **0.113** | **0.167** | 0.921 / **0.875** | **0.210** | **0.354** | **0.179** |
 
 `det-tight-ft` @4k is that run's best.pt, chosen during training by mean validation F1, not by these screenshots. What the table shows:
 
@@ -377,8 +378,9 @@ The default D-FINE pipeline's `--dump-predictions` on `bench/data/synth` is byte
 | Hotaru as shipped (D-FINE) | **0.134** | **0.141** | **0.967** | 0.265 | 0.281 | 0.852 |
 | Hotaru with the trained package | 0.203 | 0.185 | 0.836 | 0.265 | 0.211 | **0.934** |
 | Hotaru with `det-spaced-ft` @8k (candidate) | 0.213 | 0.202 | 0.844 | 0.235 | 0.204 | 0.914 |
-| Hotaru with `det-tight-ft` @4k and `hrec-latin` (the package now) | 0.200 | 0.184 | 0.836 | 0.243 | 0.193 | **0.934** |
-| Hotaru with `det-spaced2-ft` @6k and `hrec-latin` | 0.207 | 0.200 | 0.852 | **0.215** | **0.186** | 0.914 |
+| Hotaru with `det-tight-ft` @4k and `hrec-latin` | 0.200 | 0.184 | 0.836 | 0.243 | 0.193 | **0.934** |
+| Hotaru with `det-spaced2-ft` @6k and `hrec-latin` | 0.207 | 0.200 | 0.852 | 0.215 | 0.186 | 0.914 |
+| **Hotaru with `det-icons-ft` @6k and `hrec-latin` (the package now)** | 0.185 | 0.180 | 0.852 | **0.207** | **0.179** | 0.921 |
 | Hotaru as shipped, recognizers replaced by `hrec-latin` and `vrec-ft` | 0.144 | 0.153 | **0.967** | 0.245 | 0.270 | 0.852 |
 | meikiocr, same models | 0.210 | 0.189 | 0.844 | 0.256 | 0.204 | 0.934 |
 
@@ -387,6 +389,10 @@ Hotaru as shipped reads games much better than this repo's upstream pipeline (pa
 The horizontal student `hrec-latin` ([training.md](training.md#recognizer-students)) helps with the seg detector (against the same detector and `vrec-ft` with the upstream horizontal recognizer: games page CER 0.186 -> 0.184, desktop 0.211 -> 0.193, games small-text line CER 0.145 -> 0.118) but not with Hotaru's D-FINE boxes on games (0.141 -> 0.153): most of that loss is one dense RPG screen where it adds voicing marks (こ -> ご, た -> だ), plus a run of dots it drops. On desktop it helps with either detector.
 
 The spaced-row detector rounds (`det-spaced-ft`, `det-spaced2-ft`, [training.md](training.md#the-segmentation-detector)) keep trading game screens for desktop pages: `det-spaced2-ft` @6k has the best desktop numbers in both engines but reads games worse than `det-tight-ft` @4k (Hotaru page CER 0.200 against 0.184). The three join screens didn't get better: two of them join items through the icons beside each label.
+
+`det-icons-ft`, trained on rows with an icon before each item, is the first round better than `det-tight-ft` @4k on both sets in both engines (Hotaru: games page CER 0.184 -> 0.180, desktop 0.193 -> 0.179; meikiocr: games 0.185 -> 0.167, now below the upstream pipeline's 0.180). Its gain on games is spread over many screens; the AUTO / SKIP / LOG bar is still one box. In Hotaru it reads one screen (a Skyrim crafting menu) much worse than meikiocr with the same models, 25 wrong characters against 14: short items (皮, 革, 軽装) are missing and numbers are lost (防御18 -> 防御:). The preprocessing is the same in both, so the cause isn't known yet.
+
+A smaller fragment-merge gap on `det-icons-ft` (0, 0.15, 0.3 line heights instead of 0.5): games line CER 0.176 -> 0.163 and recall 0.885 -> 0.902, page CER unchanged (0.167); desktop line CER 0.210 -> 0.254-0.264, page CER 0.178-0.181. It stays at 0.5.
 
 ## Rules for changes
 
