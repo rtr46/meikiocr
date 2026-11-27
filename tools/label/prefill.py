@@ -6,6 +6,8 @@ Usage:
     python tools/label/prefill.py bench/data/real            # label every image without a <stem>.json
     python tools/label/prefill.py bench/data/real --vis      # also draw numbered line boxes into <dir>/_vis/
     python tools/label/prefill.py bench/data/real --overwrite
+    # pre-fill from trained models, plus the lines only the default models find
+    python tools/label/prefill.py bench/data/real --det-model det-seg.onnx --vrec-model vrec.onnx --also-default
 
 Writes <stem>.json next to each image, in the benchmark's ground-truth schema (see docs/benchmark.md):
 
@@ -13,6 +15,10 @@ Writes <stem>.json next to each image, in the benchmark's ground-truth schema (s
      "lines": [{"text": "...", "is_vertical": false, "bbox": [x1, y1, x2, y2],
                 "chars": [{"char": "あ", "bbox": [x1, y1, x2, y2]}]}],
      "meta": {"source": "prefill", "reviewed": false, ...}}
+
+With --also-default, a line the default models find that overlaps none of the first pipeline's lines
+(IoU < 0.3) is added too, so that neither pipeline's misses are baked into the labels. Each line records
+which pipeline it came from ("src": "main" or "default").
 
 Then correct each file by hand: fix "text", delete false lines, add missed lines (a "bbox" and "text" are
 enough; "chars" is optional), keep "lines" in reading order, and set "meta.reviewed" to true.
@@ -27,6 +33,7 @@ import sys
 from pathlib import Path
 
 import cv2
+import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
 
@@ -37,6 +44,21 @@ IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".bmp", ".webp"}
 
 def union_box(boxes):
     return [min(b[0] for b in boxes), min(b[1] for b in boxes), max(b[2] for b in boxes), max(b[3] for b in boxes)]
+
+
+def _iou(a, b):
+    w = max(0, min(a[2], b[2]) - max(a[0], b[0]))
+    h = max(0, min(a[3], b[3]) - max(a[1], b[1]))
+    inter = w * h
+    union = (a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - inter
+    return inter / union if union > 0 else 0.0
+
+
+def merge_lines(main, extra, iou_threshold=0.3):
+    """`main` lines plus the `extra` lines that overlap none of them, each tagged with its source."""
+    out = [dict(l, src="main") for l in main]
+    out += [dict(l, src="default") for l in extra if not any(_iou(l["bbox"], m["bbox"]) >= iou_threshold for m in main)]
+    return out
 
 
 def to_ground_truth(image_name, width, height, results, det_boxes):
@@ -82,6 +104,9 @@ def main():
     ap.add_argument("--overwrite", action="store_true", help="replace existing <stem>.json files")
     ap.add_argument("--vis", action="store_true", help="write numbered line boxes to <data>/_vis/<stem>.jpg")
     ap.add_argument("--provider", default=None, help="ONNX Runtime execution provider")
+    ap.add_argument("--det-model"); ap.add_argument("--rec-model"); ap.add_argument("--vrec-model")
+    ap.add_argument("--also-default", action="store_true",
+                    help="also add the lines only the default models find (when --*-model is given)")
     args = ap.parse_args()
 
     images = sorted(p for p in args.data.iterdir() if p.suffix.lower() in IMAGE_EXTS)
@@ -90,17 +115,21 @@ def main():
     if not todo:
         return
 
-    ocr = MeikiOCR(provider=args.provider)
+    ocr = MeikiOCR(provider=args.provider, det_model=args.det_model, rec_model=args.rec_model, vrec_model=args.vrec_model)
+    default = MeikiOCR(provider=args.provider) if args.also_default else None
     if args.vis:
         (args.data / "_vis").mkdir(exist_ok=True)
     for p in todo:
-        image = cv2.imread(str(p), cv2.IMREAD_COLOR)
+        image = cv2.imdecode(np.fromfile(str(p), np.uint8), cv2.IMREAD_COLOR)  # non-ASCII paths too
         if image is None:
             print(f"skip {p.name}: can't decode", file=sys.stderr)
             continue
         det_boxes = ocr.run_detection(image)
         results = ocr.run_ocr(image)
         gt = to_ground_truth(p.name, image.shape[1], image.shape[0], results, det_boxes)
+        if default is not None:
+            extra = to_ground_truth(p.name, image.shape[1], image.shape[0], default.run_ocr(image), default.run_detection(image))
+            gt["lines"] = merge_lines(gt["lines"], extra["lines"])
         p.with_suffix(".json").write_text(dumps(gt) + "\n", encoding="utf-8")
         if args.vis:
             cv2.imwrite(str(args.data / "_vis" / (p.stem + ".jpg")), draw(image, gt))
