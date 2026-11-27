@@ -1,6 +1,6 @@
 # ./training/package.py
 """
-Collect trained models into a folder that drops into Hotaru (models/meiki/) and works with meikiocr.
+Collect trained models into a folder that drops into Hotaru (models/meiki-desktop/) and works with meikiocr.
 
     python training/package.py --out training/release/2026-11-27 \
         --det training/runs/det-tight-ft/det-seg.onnx --vrec training/runs/vrec-ft/vrec.onnx
@@ -69,10 +69,10 @@ def main():
 
 **meikiocr (CLI):** `meikiocr image.png {flags}`
 
-**Hotaru:** copy the `.onnx` files (and `recognize-vertical.json`, if present) into `models/meiki/`, replacing the
-files of the same name, on a branch that has the segmentation-detector support (`feat/meiki-seg-detector`). Back up
-the originals first, or restore them with `git checkout -- models/meiki/`. Vertical text needs Settings > Text
-reader > Read vertical text.
+**Hotaru:** copy the `.onnx` files (and `recognize-vertical.json`, if present) into `models/meiki-desktop/`, replacing
+the files of the same name, then choose Settings > Text reader > Models > Desktop pages (branch
+`feat/meiki-seg-detector`). `models/meiki/` keeps rtr46's models for the Games setting. Vertical text needs Settings >
+Text reader > Read vertical text.
 
 Licence: LGPL-3.0, like the upstream models. These were trained from scratch in `training/`, but they use the
 upstream recognizers' vocabulary and were partly taught from the upstream models' output (pseudo-labels). See

@@ -396,14 +396,14 @@ A smaller fragment-merge gap on `det-icons-ft` (0, 0.15, 0.3 line heights instea
 
 ## Upstream against the new models
 
-rtr46's models against the ones now in Hotaru's `models/meiki/` (`det-icons-ft`, `hrec-latin` and `vrec-ft`, from `training/package.py`), with each half also swapped in alone. The runs were one session on one PC (Ryzen 5 1600, GTX 1070), on the CPU unless a column says GPU, with vertical text on in Hotaru. The README's "trust me bro benchmarks" come from here. The summaries, without per-screen data, are in `bench/results/models.json`.
+rtr46's models against the trained ones, Hotaru's Desktop pages models in `models/meiki-desktop/` (`det-icons-ft`, `hrec-latin` and `vrec-ft`, from `training/package.py`), with each half also swapped in alone. The runs were one session on one PC (Ryzen 5 1600, GTX 1070), on the CPU unless a column says GPU, with vertical text on in Hotaru. The README's "trust me bro benchmarks" come from here. The summaries, without per-screen data, are in `bench/results/models.json`.
 
 | Package | Detector | Recognizers |
 | --- | --- | --- |
 | `upstream` | rtr46's (D-FINE, 960x544) | rtr46's |
 | `newdet` | `det-icons-ft` (segmentation) | rtr46's |
 | `newrec` | rtr46's | `hrec-latin`, `vrec-ft` |
-| `new` | `det-icons-ft` | `hrec-latin`, `vrec-ft` (Hotaru's `models/meiki/`) |
+| `new` | `det-icons-ft` | `hrec-latin`, `vrec-ft` (Hotaru's `models/meiki-desktop/`) |
 
 Sizes and parameters (the ONNX initializers):
 
