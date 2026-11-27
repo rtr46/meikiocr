@@ -75,7 +75,7 @@ Close to a tie: on this RPG dialogue box, both read nearly everything (page CER 
 The fine print:
 
 - 20 screenshots is a small sample, and Claude labelled them, not a native reader.
-- In Hotaru, rtr46's models still read games better (0.141 against 0.180). Hotaru's handling of rtr46's detector reads games better than meikiocr's does, and why hasn't been found yet. The new detector also still merges a row of game buttons (AUTO / SKIP / LOG) into one box and misses stylized logos.
+- rtr46's models still read games better (0.141 against 0.180). Hotaru's handling of rtr46's detector reads games better than meikiocr's does, and why hasn't been found yet. The new detector also still merges a row of game buttons (AUTO / SKIP / LOG) into one box and misses stylized logos.
 - **Steins;Gate**, a game that was never in the training data, shows a gap the labelled screens miss. The new recognizers misread its dialogue font (に as I, と as ど). Over 150 frames with no hand labels, their text differs from rtr46's near-perfect reads in 30% of characters.
 - On the GPU, Hotaru's peak graphics memory was higher with the new models: 1.9 GB against 1.3 GB with rtr46's (vertical text on, after reading all 20 screenshots). Both halves add to it, the recognizers the most.
 - On synth-v2, the standard synthetic set, meikiocr's page CER goes from 0.156 to 0.006 and its vertical CER from 0.364 to 0.009. The new models were trained on screens from the same generator, so that set only shows nothing broke. It's also the only set here with vertical text.
