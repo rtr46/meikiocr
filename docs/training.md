@@ -25,11 +25,13 @@ Memory: every DataLoader worker holds its own copy of the corpus and fonts (~700
   - synthetic, rendered on the fly by `tools/synth/screens.py`: dialogue, menus, vertical blocks, labels, dense UI text and clutter, with 35% of text at 9-12 px;
   - with `--art-ratio`, on procedural game-art backgrounds (`tools/synth/art.py`: Bayer dithering, upscaled pixel art, outlined cartoon shapes and figures, foliage, stroke clusters). These are hard negatives; without them the detector boxed game art as text;
   - with `--icon-ratio`, with rows and grids of UI icons, which are never labels. `--styled-ratio` adds game lettering (gradient fills, thick double outlines, drop shadows, bouncing letters) for titles, signs and some blocks (`tools/synth/game_ui.py`);
+  - with `--tight-ratio`, that share of blocks has rows (or columns) almost touching, 0-20% of the text size apart, as in dense RPG dialogue;
   - with `--pseudo-dir`, teacher-labelled real screenshots (see below). Their `ignore` regions are masked out of the loss.
 - **Validation** (`--val-data`, plus any `--extra-val`; with extra sets, best.pt is chosen by their mean F1):
   - `bench/data/det-val`: plain screens, `tools/synth/screens.py --count 200 --seed 1000`.
   - `det-val-art`: `--seed 2000 --art-ratio 1.0`.
   - `det-val-ui`: `--seed 3000 --icon-ratio 1.0 --styled-ratio 0.6`.
+  - `det-val-tight`: `--count 150 --seed 4000 --tight-ratio 1.0`.
   - A held-out game: pseudo-labels of frames from a video never trained on, with `pseudo_label.py --teacher-boxes --demote-persistent`.
   - `bench/det_eval.py <set> --det-model det-seg.onnx` gives the same numbers for an exported ONNX model.
 - **Loss** (`loss.py`): BCE with 3:1 hard-negative mining, plus dice.
@@ -43,15 +45,25 @@ First run, `small-s2-20k` (`--variant small --stride 2 --iters 20000`, batch 12,
 | 10000 | 0.916 | 0.917 | 0.916 | 0.893 | 0.959 | 0.996 |
 | 20000 | 0.937 | 0.931 | 0.934 | 0.907 | 0.980 | 0.998 |
 
-Its benchmark results against D-FINE are in [benchmark.md](benchmark.md#segmentation-detector). On real game screenshots, though, it boxed game art as text: 451 lines on a dithered PC-98 screen where there is one. A longer run on the same data wouldn't fix that, so the next versions are fine-tunes that add data. Each starts from the previous one's best.pt, runs 10000 iterations, and is scored by `bench/det_eval.py` on the exported model:
+Its benchmark results against D-FINE are in [benchmark.md](benchmark.md#segmentation-detector). On real game screenshots, though, it boxed game art as text: 451 lines on a dithered PC-98 screen where there is one. A longer run on the same data wouldn't fix that, so the next versions are fine-tunes that add data. Each starts from the previous one (`--init`), runs 10000 iterations at lr 3e-4 (`det-art-ft`: 5e-4) and is scored by `bench/det_eval.py` on the exported model. F1 at IoU 0.5, false boxes per screen in brackets, all with the seg post-processing as it was during training (threshold 0.5, no band split or fragment merge):
 
-| Run | Added data | Plain F1 | Art F1 (false boxes per screen) | Held-out game F1 (false boxes per frame) |
-| --- | --- | --- | --- | --- |
-| `small-s2-20k` | (synthetic screens) | 0.968 | 0.251 (81.6) | 0.312 (2.81) |
-| `det-art-ft` | 40% art screens, lr 5e-4 | 0.969 | 0.938 (0.97) | 0.719 (0.35) |
-| `det-real-ft` | 30% art screens, 30% pseudo-labelled game frames, lr 3e-4 | 0.965 | 0.935 (1.03) | 0.779 (0.14) |
+| Run | Added data | Plain | Art | UI | Tight | Held-out game |
+| --- | --- | --- | --- | --- | --- | --- |
+| upstream D-FINE | | 0.866 (0.97) | 0.825 (0.81) | 0.828 (1.50) | 0.741 (1.32) | its own labels |
+| `small-s2-20k` | (synthetic screens) | 0.968 (0.59) | 0.248 (83.0) | 0.782 (5.77) | 0.762 (2.51) | 0.324 (2.73) |
+| `det-art-ft` | 40% art screens | **0.969** (0.56) | **0.939** (0.93) | 0.810 (4.86) | 0.801 (2.46) | 0.705 (0.37) |
+| `det-real-ft` | 30% art, 30% pseudo-labelled game frames | 0.966 (0.61) | 0.938 (0.96) | 0.810 (4.75) | 0.785 (2.37) | **0.794 (0.11)** |
+| `det-ui-ft` | + 40% icon rows, 30% game lettering, tiled-teacher frames | 0.961 (0.68) | 0.924 (1.12) | **0.929 (0.99)** | 0.733 (2.91) | 0.740 (0.21) |
+| `det-tight-ft` @4k | + 35% tight blocks (icons 30%, lettering 20%) | 0.960 (0.69) | 0.927 (1.06) | 0.927 (0.98) | 0.799 (2.01) | 0.777 (0.17) |
+| `det-tight-ft` @10k | | 0.960 (0.70) | 0.928 (0.99) | **0.929** (1.01) | **0.801 (1.92)** | 0.761 (0.19) |
+| `det-tight-ft` @4k, current post-processing | | 0.965 (0.47) | 0.941 (0.47) | 0.949 (0.40) | 0.903 (0.86) | 0.851 (0.03) |
 
-The held-out game is 150 Steins;Gate frames; the training frames come from four other videos. Its labels are the upstream detector's boxes, so a detector that finds real text the upstream one misses can be counted wrong. The remaining weak spots of `det-real-ft` are UI icons boxed as text (UI set: precision 0.725 at 4.83 false boxes per screen, against 0.879 at 1.50 for D-FINE, though recall is 0.911 against 0.783), large stylized logos and signs, buttons cut off at the screen edge, and furigana merged with its line.
+- The data columns are `det-val`, `det-val-art`, `det-val-ui` and `det-val-tight`. The held-out game is `training/pseudo/val-steinsgate-tt`: 150 Steins;Gate frames labelled by the tiled upstream teacher. The training frames come from four other videos. Its labels are the upstream detector's own boxes, so a detector that finds real text the upstream one misses can be counted wrong.
+- `det-ui-ft` and `det-tight-ft` train on `training/pseudo/games-tiled`, the same frames labelled by the tiled teacher, which catches more of dense text than the teacher at its own 960x544.
+- On these sets the tight-block fine-tune barely moves F1 (0.785 -> 0.801 on tight blocks). The bigger change is in the map: rows stay apart enough for the band split (`_split_bands`) to cut them, which is why the current post-processing gains far more on `det-tight-ft` than on `det-real-ft` (real games line CER 0.210 against 0.451, see [benchmark.md](benchmark.md#hand-labelled-real-screenshots)).
+- With the current post-processing, `det-tight-ft` @4k (its best.pt, chosen by mean validation F1) and @10k tie on the validation sets (mean F1 0.922 and 0.921). @4k reads the real game screenshots better (line CER 0.210 against 0.247), so it's the candidate.
+
+Remaining weak spots: large stylized logos and signs, cartoon faces on busy title screens boxed as characters, buttons cut off at the screen edge, and furigana merged with its line.
 
 ## Recognizer students
 

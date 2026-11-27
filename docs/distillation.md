@@ -88,6 +88,6 @@ The current state is kept in the [roadmap](roadmap.md) (Phase 3). In short:
 
 - **Vertical recognizer:** `vrec-60k`, done and benchmarked.
 - **Horizontal recognizer:** `hrec-60k`, still training, and about level with the teacher.
-- **Detector:** `det-real-ft` (synthetic, then game art, then real footage). It is far better on dense desktop and web text, and better on held-out game footage. It still boxes UI icons as text and misses big stylized logos. The next fine-tune adds UI icons, game lettering and tiled-teacher labels.
+- **Detector:** `det-tight-ft` (synthetic, then game art, real footage, UI icons and game lettering, then tight dialogue blocks), with the band split and fragment merge. On the 20 hand-labelled real screenshots it beats the upstream pipeline on desktop (page CER 0.204 against 0.290) and is close on games (0.189 against 0.180). It still misses big stylized logos and boxes some cartoon faces on busy title screens.
 
 See [training.md](training.md) for the commands and numbers.
