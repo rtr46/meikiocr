@@ -345,14 +345,15 @@ All seg rows use the vertical student (`vrec-60k`). "Old" is the seg post-proces
 | Detector | Games: precision / recall | line CER | small CER | page CER | Desktop: precision / recall | line CER | small CER | page CER |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | upstream D-FINE | **0.924 / 0.902** | **0.180** | 0.274 | **0.180** | 0.853 / 0.831 | 0.281 | 0.484 | 0.290 |
-| `det-real-ft`, old | 0.599 / 0.770 | 0.544 | **0.134** | 0.442 | 0.806 / 0.806 | 0.288 | 0.508 | 0.231 |
+| `det-real-ft`, old | 0.599 / 0.770 | 0.544 | 0.134 | 0.442 | 0.806 / 0.806 | 0.288 | 0.508 | 0.231 |
 | `det-ui-ft`, old | 0.636 / 0.803 | 0.509 | 0.188 | 0.440 | 0.798 / 0.812 | 0.304 | 0.497 | 0.243 |
 | `det-tight-ft` @10k, old | 0.678 / 0.811 | 0.496 | 0.183 | 0.436 | 0.834 / 0.819 | 0.253 | 0.477 | 0.244 |
-| `det-real-ft`, new | 0.774 / 0.787 | 0.451 | **0.134** | 0.363 | 0.906 / 0.787 | 0.262 | 0.528 | 0.225 |
+| `det-real-ft`, new | 0.774 / 0.787 | 0.451 | 0.134 | 0.363 | 0.906 / 0.787 | 0.262 | 0.528 | 0.225 |
 | `det-ui-ft`, new | 0.847 / 0.770 | 0.442 | 0.253 | 0.396 | 0.914 / 0.800 | 0.301 | 0.506 | 0.218 |
 | `det-tight-ft` @10k, new | 0.864 / 0.836 | 0.247 | 0.194 | 0.216 | 0.921 / 0.800 | 0.252 | 0.452 | 0.204 |
 | **`det-tight-ft` @4k, new** | 0.866 / 0.844 | 0.210 | 0.156 | 0.189 | **0.934** / 0.800 | 0.256 | 0.446 | 0.204 |
-| `det-spaced-ft` @8k, new, with `vrec-ft` | 0.898 / 0.869 | 0.199 | 0.237 | 0.190 | 0.913 / **0.856** | **0.228** | **0.395** | **0.201** |
+| `det-spaced-ft` @8k, new, with `vrec-ft` | 0.898 / 0.869 | 0.199 | 0.237 | 0.190 | 0.913 / **0.856** | **0.228** | **0.395** | 0.201 |
+| `det-tight-ft` @4k, new, with `vrec-ft` and `hrec-latin` | 0.866 / 0.844 | 0.203 | **0.124** | 0.185 | **0.934** / 0.800 | 0.244 | 0.431 | **0.193** |
 
 `det-tight-ft` @4k is that run's best.pt, chosen during training by mean validation F1, not by these screenshots. What the table shows:
 
@@ -368,16 +369,20 @@ The seg post-processing changes, on `det-tight-ft` @10k (games line CER 0.496 ->
 
 The default D-FINE pipeline's `--dump-predictions` on `bench/data/synth` is byte-identical before and after these changes.
 
-**In Hotaru** (branch `feat/meiki-seg-detector` with the seg post-processing ported, `--hotaru`, CPU, vertical text on). The trained package is `training/package.py` with `det-tight-ft` @4k and `vrec-60k`; the horizontal recognizer stays upstream (`bench/results/seg/real-*-hotaru-*.json`):
+**In Hotaru** (branch `feat/meiki-seg-detector` with the seg post-processing ported, `--hotaru`, CPU, vertical text on). The trained package is `training/package.py` with `det-tight-ft` @4k and `vrec-60k`; the horizontal recognizer stays upstream. The `hrec-latin` rows use the horizontal student and `vrec-ft` (`bench/results/seg/real-*-hotaru-*.json`):
 
 | | Games: line CER | page CER | det recall | Desktop: line CER | page CER | det precision |
 | --- | --- | --- | --- | --- | --- | --- |
 | Hotaru as shipped (D-FINE) | **0.134** | **0.141** | **0.967** | 0.265 | 0.281 | 0.852 |
-| Hotaru with the trained package | 0.203 | 0.185 | 0.836 | 0.265 | **0.211** | **0.934** |
-| Hotaru with `det-spaced-ft` @8k (candidate) | 0.213 | 0.202 | 0.844 | **0.235** | **0.204** | 0.914 |
+| Hotaru with the trained package | 0.203 | 0.185 | 0.836 | 0.265 | 0.211 | **0.934** |
+| Hotaru with `det-spaced-ft` @8k (candidate) | 0.213 | 0.202 | 0.844 | **0.235** | 0.204 | 0.914 |
+| Hotaru with `det-tight-ft` @4k and `hrec-latin` (the package now) | 0.200 | 0.184 | 0.836 | 0.243 | **0.193** | **0.934** |
+| Hotaru as shipped, recognizers replaced by `hrec-latin` and `vrec-ft` | 0.144 | 0.153 | **0.967** | 0.245 | 0.270 | 0.852 |
 | meikiocr, same models | 0.210 | 0.189 | 0.844 | 0.256 | 0.204 | 0.934 |
 
 Hotaru as shipped reads games much better than this repo's upstream pipeline (page CER 0.141 against 0.180), so in Hotaru the trained detector wins on desktop pages but loses on games. Most of the game loss (54 page errors) is on a few screens. On three, it joins separate items on one row into one box: the AUTO / SKIP / LOG buttons, a speaker's name and their line, a shop sign and the logo beside it. Its map stays high across those gaps, as it would across word spaces in Latin text, so that needs training data with spaced items labelled as separate lines, not post-processing. On a busy title screen it misses the stylized logo and boxes cartoon faces.
+
+The horizontal student `hrec-latin` ([training.md](training.md#recognizer-students)) helps with the seg detector (against the same detector and `vrec-ft` with the upstream horizontal recognizer: games page CER 0.186 -> 0.184, desktop 0.211 -> 0.193, games small-text line CER 0.145 -> 0.118) but not with Hotaru's D-FINE boxes on games (0.141 -> 0.153): most of that loss is one dense RPG screen where it adds voicing marks (こ -> ご, た -> だ), plus a run of dots it drops. On desktop it helps with either detector.
 
 ## Rules for changes
 

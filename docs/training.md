@@ -104,6 +104,7 @@ Results so far, on the validation sets:
 | `hrec-60k`, horizontal, best at 45k | 0.020 (0.024) | 0.981 (0.979) | 0.55% (2.1%) |
 | `vrec-ft`, vertical, 15k more on the fixed data | 0.0021 (0.225) | 0.998 (0.821) | 0.27% (19.7%) |
 | `hrec-ft`, horizontal, 20k more on the fixed data | 0.0027 (0.024) | 0.997 (0.979) | 0.41% (2.1%) |
+| `hrec-latin`, horizontal, 20k more with 25% Latin lines | 0.0027 (0.024) | 0.997 (0.979) | 0.41% (2.1%) |
 
 The vertical student's benchmark results are in [benchmark.md](benchmark.md#vertical-recognizer-student).
 
@@ -119,15 +120,17 @@ The cause was a data bug. The teacher's vocabulary has ？！１Ａ：（） onl
 
 `hrec-ft` (20k iterations from `hrec-60k`, 15% tiled-teacher game lines) fixed that and beats the teacher on every synthetic set, but not on real screenshots. Full pipeline with `det-tight-ft` and the vertical student, horizontal line CER:
 
-| Set | Teacher | `hrec-ft` |
-| --- | --- | --- |
-| synth | 0.014 | **0.005** |
-| synth-v2 | 0.024 | **0.003** |
-| synth-long | 0.071 | **0.039** |
-| 15 real game screenshots | **0.146** | 0.203 |
-| 5 real desktop pages | **0.198** | 0.377 |
+| Set | Teacher | `hrec-ft` | `hrec-latin` |
+| --- | --- | --- | --- |
+| synth | 0.014 | **0.005** | 0.006 |
+| synth-v2 | 0.024 | **0.003** | **0.003** |
+| synth-long | 0.071 | **0.039** | 0.041 |
+| 15 real game screenshots | **0.146** | 0.203 | 0.147 |
+| 5 real desktop pages | 0.198 | 0.377 | **0.184** |
 
 On the real lines it can't read Latin script: lowercase English comes out as kana, `l` as `1`, URLs and commands fall apart (`curl -sSL https://raw.github...` -> `CP1・ー5Sし・ト七セっs://Paw.g1...`). The corpus is Japanese, so it had seen Latin only in short UI strings (HP, LV, START). Real desktop pages, and game menus and dialogue too, mix in English, URLs and numbers. `hrec-latin` continues from `hrec-ft` with 25% Latin lines (`--latin-ratio 0.25`) and 30% game lines.
+
+`hrec-latin` (20k iterations) fixed that and keeps most of the synthetic gains. English, commands and mixed words now read (`Memset`, `Unit3`, `N5,N4相当`, `SMARTDrive`). In the full pipeline with `det-tight-ft` and `vrec-ft`, it beats the teacher on both real sets: page CER on games 0.190 -> 0.185, on desktop 0.204 -> 0.193; small-text line CER 0.156 -> 0.124 and 0.446 -> 0.431. End-to-end latency on the real sets was 12-15% lower, in meikiocr and in Hotaru (measured with training running; synth-v2 within noise). Where it's still worse than the teacher: voicing marks (ボ/ポ, ブ/プ, こ/ご on one dense RPG screen), large game text (24+ px line CER 0.126 -> 0.147), a run of dots dropped, and some tiny (8 px) menu text. With Hotaru's shipped detector's boxes it loses on games (page CER 0.141 -> 0.153, [benchmark.md](benchmark.md#hand-labelled-real-screenshots)), so it's packaged only with the seg detector.
 
 `vrec-ft` (15k iterations from `vrec-60k`, same data fixes, 15% game lines) with `det-tight-ft`: vertical line CER on synth-v2 0.045 -> 0.010, on synth 0.018 -> 0.002, nothing else changed. There is no real vertical text to check it on: the 20 labelled screenshots have one vertical line (missed by every detector), and the user's other screenshots one short column. It replaces `vrec-60k`, with that caveat.
 
