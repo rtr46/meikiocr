@@ -16,8 +16,10 @@ Targets are per character, in "sequence" coordinates: u along the reading direct
 it, in model-input pixels. A character counts when at least 60% of its length is inside the piece;
 one cut more than that is ignored in the loss rather than labeled either way.
 
-Text is drawn from the synth corpora, keeping only lines the teacher's vocabulary covers, and never a
-line that appears in any benchmark set (bench/data/*/*.json). With `pseudo`, some lines come from real
+Text is drawn from the synth corpora, keeping only lines the teacher's vocabulary covers (through
+vocab_class, so full-width ？！１Ａ count as the ASCII classes the teacher has), and never a line that
+appears in any benchmark set (bench/data/*/*.json). A `random_ratio` of lines are instead random strings
+of kana and kanji from the vocabulary, so rare characters get practice too. With `pseudo`, some lines come from real
 screenshots instead: teacher-labeled lines whose text is trusted (training/pseudo_label.py, "text_ok"),
 boxed and cut the same way.
 """
@@ -26,6 +28,7 @@ import json
 import math
 import random
 import sys
+import unicodedata
 from pathlib import Path
 
 import cv2
@@ -76,11 +79,23 @@ def _strip(text):
     return "".join(text.split())
 
 
+def vocab_class(vocab, ch):
+    """The class index of character `ch`, or None: its own code point's, or else its NFKC form's. The
+    teacher's vocabulary has ？！１Ａ：（） only as their ASCII forms (and outputs those for them); without
+    this, every corpus line containing one (21% of them) was left out of training."""
+    c = vocab.get(ord(ch))
+    if c is None:
+        n = unicodedata.normalize("NFKC", ch)
+        if len(n) == 1:
+            c = vocab.get(ord(n))
+    return c
+
+
 class LineSampler:
     """Renders recognizer inputs and their character targets. `vocab` maps code point -> class index."""
 
     def __init__(self, vertical, vocab, corpus=None, fonts=None, exclude=None, seed=0, max_chars=None,
-                 pseudo=(), pseudo_ratio=0.0):
+                 pseudo=(), pseudo_ratio=0.0, random_ratio=0.1):
         """`pseudo`: records from training/pseudo_label.load_pseudo; their lines of this orientation (with
         every character in the vocabulary) are used a `pseudo_ratio` of the time instead of rendered ones."""
         self.vertical = vertical
@@ -88,7 +103,7 @@ class LineSampler:
                               int(min(l["bbox"][2] - l["bbox"][0], l["bbox"][3] - l["bbox"][1])))
                              for rec in pseudo for l in rec["lines"]
                              if l["is_vertical"] == vertical and l["chars"] and l.get("text_ok", True)
-                             and all(ord(c["char"]) in vocab for c in l["chars"])]
+                             and all(vocab_class(vocab, c["char"]) is not None for c in l["chars"])]
         self.pseudo_ratio = pseudo_ratio if self.pseudo_lines else 0.0
         self._image_cache = (None, None)
         self.vocab = vocab
@@ -98,6 +113,9 @@ class LineSampler:
         self.rng = random.Random(seed)
         self.max_chars = max_chars or (24 if vertical else 48)
         self.length = INPUT_VREC_HEIGHT if vertical else INPUT_REC_WIDTH
+        self.random_ratio = random_ratio
+        # kana and kanji, each as likely as the next: rare characters get as much practice as common ones
+        self.random_pool = [chr(c) for c in vocab if 0x3041 <= c <= 0x30FA or 0x4E00 <= c <= 0x9FFF]
 
     # --- text -------------------------------------------------------------------------------------
 
@@ -105,7 +123,7 @@ class LineSampler:
         s = _strip(text)
         if not s or s in self.exclude or not info.covers(s):
             return False
-        return all(ord(c) in self.vocab for c in s)
+        return all(vocab_class(self.vocab, c) is not None for c in s)
 
     def _text(self, info, n_max):
         """A corpus line (or a random part of one) the font and the vocabulary cover."""
@@ -114,6 +132,11 @@ class LineSampler:
             from screens import ui_string
             for _ in range(10):
                 t = ui_string(rng)
+                if self._ok(t, info):
+                    return t
+        if self.random_pool and rng.random() < self.random_ratio:
+            for _ in range(10):
+                t = "".join(rng.choice(self.random_pool) for _ in range(rng.randint(1, min(n_max, 16))))
                 if self._ok(t, info):
                     return t
         t = self.corpus.sample(rng, lambda line: self._ok(line, info))
@@ -337,7 +360,7 @@ class LineSampler:
                 length = max(1e-6, u2 - u1)
                 inside = (min(u2, content) - max(u1, 0)) / length
                 if inside >= KEEP:
-                    targets.append((self.vocab[ord(ch)], max(0.0, u1), min(float(content), u2), v1, v2))
+                    targets.append((vocab_class(self.vocab, ch), max(0.0, u1), min(float(content), u2), v1, v2))
                     text.append(ch)
                 elif inside > IGNORE:
                     ignore.append((max(0.0, u1), min(float(content), u2)))

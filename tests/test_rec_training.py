@@ -93,3 +93,11 @@ def test_exported_decoding_contract():
         # boxes follow orig_target_sizes, like the upstream models
         _, boxes2, _ = exp(torch.zeros(1, 3, h, w), torch.tensor([[w * 2, h * 2]]))
         assert boxes2[0, 0].tolist() == pytest.approx([2 * v for v in expect], abs=1e-4)
+
+
+def test_vocab_class_maps_full_width_forms_to_the_teachers_ascii_classes():
+    vocab = {ord("?"): 0, ord("!"): 1, ord("あ"): 2, ord("1"): 3}
+    assert data.vocab_class(vocab, "あ") == 2
+    assert data.vocab_class(vocab, "？") == 0 and data.vocab_class(vocab, "！") == 1 and data.vocab_class(vocab, "１") == 3
+    assert data.vocab_class(vocab, "漢") is None
+    assert data.vocab_class(vocab, "…") is None          # NFKC "..." is three characters: no single class
