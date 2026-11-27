@@ -118,8 +118,9 @@ def _texts(rng, corpus, info, vertical, n, max_len=None, short=False):
     return out
 
 
-def _block(rng, corpus, fonts, kind, w, h):
-    """Lays out one block: returns (font, size, vertical, [(text, x, y)], (bw, bh), panel?) or None."""
+def _block(rng, corpus, fonts, kind, w, h, tight=False):
+    """Lays out one block: returns (font, size, vertical, [(text, x, y)], (bw, bh), panel?) or None.
+    `tight`: rows or columns almost touching (0-20% of the size apart), as in dense game dialogue."""
     info = FontInfo.get(rng.choice(fonts))
     size = pick_screen_size(rng)
     vertical = kind == "vertical"
@@ -148,7 +149,7 @@ def _block(rng, corpus, fonts, kind, w, h):
         if longest * (size + spacing) > h * 0.9:
             texts = [t[: max(1, int(h * 0.9 / (size + spacing)))] for t in texts]
             longest = max(len(t) for t in texts)
-        col_gap = int(size * rng.uniform(0.3, 0.9))
+        col_gap = int(size * (rng.uniform(0.05, 0.25) if tight else rng.uniform(0.3, 0.9)))
         bw = len(texts) * size + (len(texts) - 1) * col_gap
         bh = longest * (size + spacing)
         for ci, t in enumerate(texts):
@@ -158,7 +159,7 @@ def _block(rng, corpus, fonts, kind, w, h):
             texts = [t for t in texts if font.getlength(t) <= w * 0.92] or texts[:1]
             if font.getlength(texts[0]) > w * 0.92:
                 return None
-        line_gap = int(size * rng.uniform(0.25, 0.9))
+        line_gap = int(size * (rng.uniform(0.0, 0.2) if tight else rng.uniform(0.25, 0.9)))
         bw = int(max(font.getlength(t) for t in texts))
         bh = len(texts) * size + (len(texts) - 1) * line_gap
         for li, t in enumerate(texts):
@@ -171,12 +172,14 @@ def _overlaps(box, taken):
     return any(box[0] < t[2] and t[0] < box[2] and box[1] < t[3] and t[1] < box[3] for t in taken)
 
 
-def make_screen(rng, corpus, fonts, background_images=(), art_ratio=0.0, icon_ratio=0.0, styled_ratio=0.0):
+def make_screen(rng, corpus, fonts, background_images=(), art_ratio=0.0, icon_ratio=0.0, styled_ratio=0.0,
+                tight_ratio=0.0):
     """One synthetic screen: (PIL RGB image, lines). Line boxes are ink extents (plus stroke).
 
     `art_ratio` of screens get a procedural game-art background (art.py), `icon_ratio` get rows of UI
     icons (game_ui.py; never labels), and with `styled_ratio` a screen may open with a big stylized
     title and some blocks get game lettering (gradients, thick outlines, shadows, bouncing letters).
+    `tight_ratio` of blocks have rows (or columns) almost touching, as dense game dialogue does.
     At 0 none of them draws a random number, so existing seeds give the same screens."""
     corpus = as_corpus(corpus)
     W, H = rng.choice(SCREEN_SIZES)
@@ -196,7 +199,8 @@ def make_screen(rng, corpus, fonts, background_images=(), art_ratio=0.0, icon_ra
     taken, lines = [], []
     for bi in range(rng.choice([1, 1, 2, 2, 3, 4, 5, 6, 8])):
         kind = "title" if styled_ratio and bi == 0 and rng.random() < styled_ratio else None
-        b = _block(rng, corpus, fonts, kind or pick(rng, BLOCK_KINDS), W, H)
+        tight = bool(tight_ratio) and rng.random() < tight_ratio
+        b = _block(rng, corpus, fonts, kind or pick(rng, BLOCK_KINDS), W, H, tight)
         if b is None:
             continue
         font, size, vertical, spots, (bw, bh), panel = b
@@ -265,6 +269,7 @@ def main():
     ap.add_argument("--seed", type=int, default=1000)
     ap.add_argument("--art-ratio", type=float, default=0.0, help="share of screens on procedural game-art backgrounds")
     ap.add_argument("--icon-ratio", type=float, default=0.0, help="share of screens with rows of UI icons (not text)")
+    ap.add_argument("--tight-ratio", type=float, default=0.0, help="share of blocks with rows almost touching")
     ap.add_argument("--styled-ratio", type=float, default=0.0,
                     help="chance of a stylized title per screen; blocks get game lettering at 0.4x this")
     ap.add_argument("--draw", action="store_true", help="also write <stem>.boxes.jpg with line boxes drawn")
@@ -278,7 +283,7 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     for i in range(args.count):
         img, lines = make_screen(rng, corpus, fonts, bgs, art_ratio=args.art_ratio, icon_ratio=args.icon_ratio,
-                                 styled_ratio=args.styled_ratio)
+                                 styled_ratio=args.styled_ratio, tight_ratio=args.tight_ratio)
         stem = f"{i:06d}"
         img.save(out / f"{stem}.png")
         gt = {"image": f"{stem}.png", "width": img.width, "height": img.height, "lines": lines}

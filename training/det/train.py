@@ -141,6 +141,8 @@ def main():
     ap.add_argument("--art-ratio", type=float, default=0.0,
                     help="share of synthetic screens on procedural game-art backgrounds (hard negatives)")
     ap.add_argument("--icon-ratio", type=float, default=0.0, help="share of synthetic screens with UI icon rows (not text)")
+    ap.add_argument("--tight-ratio", type=float, default=0.0,
+                    help="share of synthetic text blocks whose rows almost touch (dense dialogue)")
     ap.add_argument("--styled-ratio", type=float, default=0.0,
                     help="game lettering on synthetic screens: chance of a stylized title (blocks: 0.4x)")
     ap.add_argument("--extra-val", action="append", default=[],
@@ -191,7 +193,7 @@ def main():
         mon.say(f"{len(pseudo)} pseudo-labeled screens from {args.pseudo_dir}, ratio {args.pseudo_ratio}")
     sampler = ScreenSampler(crop=args.crop, stride=args.stride, seed=args.seed + start, pseudo=pseudo,
                             pseudo_ratio=args.pseudo_ratio, art_ratio=args.art_ratio, icon_ratio=args.icon_ratio,
-                            styled_ratio=args.styled_ratio)
+                            styled_ratio=args.styled_ratio, tight_ratio=args.tight_ratio)
     loader = torch.utils.data.DataLoader(ScreenDataset(sampler), batch_size=args.batch, num_workers=args.workers,
                                          pin_memory=True, persistent_workers=args.workers > 0,
                                          prefetch_factor=4 if args.workers else None)
