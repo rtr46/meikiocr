@@ -38,3 +38,14 @@ def test_crop_boxes():
     kept, ignored = crop_boxes([(10, 10, 110, 30), (90, 10, 300, 30), (500, 500, 600, 520)], 0, 0, 200, 200)
     assert kept == [(10, 10, 110, 30)]
     assert ignored == [(90, 10, 200, 30)]  # only ~52% inside the crop
+
+
+def test_negatives_weigh_more_but_stay_background():
+    kernel, mask = kernel_targets([(0, 0, 40, 20)], 64, 64, 2, ignore=[(0, 40, 20, 50)],
+                                  negatives=[(30, 0, 64, 50)], neg_weight=3.0)
+    assert mask[30:, 20:].max() == 1.0                   # outside any negative
+    assert (mask[2:8, 25:32] == 3.0).all()               # a negative's background cells weigh more
+    assert (mask[kernel > 0] == 1.0).all()               # the line's kernel cells inside it keep weight 1
+    assert mask[20:25, 0:10].sum() == 0                  # an ignore region stays masked inside a negative
+    plain, plain_mask = kernel_targets([(0, 0, 40, 20)], 64, 64, 2)
+    assert (plain == kernel).all() and plain_mask.min() == plain_mask.max() == 1.0

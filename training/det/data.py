@@ -5,7 +5,9 @@ Each item is a random crop of a screen, scaled as inference scales it (long side
 of 960, 1280 or 1600, never enlarged; a 2560-wide screen read at 1280 halves its text) with +-30%
 jitter, plus augmentation, and its targets:
     kernel  1 inside every line box shrunk by SEG_SHRINK of its thickness per side (meikiocr/ocr.py)
-    mask    0 where the loss is ignored: lines cut by the crop edge, and a pseudo-label's ignore regions
+    mask    0 where the loss is ignored: lines cut by the crop edge, and a pseudo-label's ignore regions;
+            the loss weight elsewhere: 1, or negative_weight on a pseudo-label's negatives (what the teacher
+            says isn't text: the student's false finds, furigana)
 The screens are synthetic, rendered on the fly by tools/synth/screens.py (optionally on game-art
 backgrounds, with UI icon rows and game lettering), or teacher-labeled real screenshots
 (training/pseudo_label.py). Images are BGR in [0, 1], as the pipeline feeds them; the model normalizes
@@ -27,12 +29,13 @@ sys.path.insert(0, str(ROOT))
 from meikiocr.ocr import SEG_SHRINK  # noqa: E402
 
 
-def kernel_targets(boxes, width, height, stride, shrink=SEG_SHRINK, ignore=()):
+def kernel_targets(boxes, width, height, stride, shrink=SEG_SHRINK, ignore=(), negatives=(), neg_weight=1.0):
     """Kernel and loss-mask maps of size (height/stride, width/stride) for line boxes in pixels.
 
     Each box is shrunk by shrink * thickness per side and rasterized onto map cells
     (a kernel smaller than a cell still marks the cell holding its centre). Boxes in
-    `ignore` are masked out of the loss instead of drawn.
+    `ignore` are masked out of the loss instead of drawn. The background cells of
+    `negatives` that aren't masked weigh neg_weight in the loss instead of 1.
     """
     mh, mw = math.ceil(height / stride), math.ceil(width / stride)
     kernel = np.zeros((mh, mw), np.float32)
@@ -62,6 +65,10 @@ def kernel_targets(boxes, width, height, stride, shrink=SEG_SHRINK, ignore=()):
         cx1, cy1, cx2, cy2 = cells(x1, y1, x2, y2)
         mask[cy1:cy2, cx1:cx2] = 0.0
         kernel[cy1:cy2, cx1:cx2] = 0.0
+    for x1, y1, x2, y2 in negatives:
+        cx1, cy1, cx2, cy2 = cells(x1, y1, x2, y2)
+        m, k = mask[cy1:cy2, cx1:cx2], kernel[cy1:cy2, cx1:cx2]
+        m[(m > 0) & (k == 0)] = neg_weight
     return kernel, mask
 
 
@@ -103,11 +110,12 @@ def augment(rng, img):
 class ScreenSampler:
     """Draws (image, kernel, mask) training crops from synthetic screens and, with `pseudo` (records from
     training/pseudo_label.load_pseudo), from teacher-labeled real screenshots a `pseudo_ratio` of the time;
-    their "ignore" regions are masked out of the loss. Picklable for DataLoader workers."""
+    their "ignore" regions are masked out of the loss, and their "negatives" weigh `negative_weight`, with
+    `negative_crops` of a screen's crops centred on one. Picklable for DataLoader workers."""
 
     def __init__(self, crop=640, stride=2, max_sides=(960, 1280, 1600), jitter=1.3, seed=1, crops_per_screen=3,
                  pseudo=(), pseudo_ratio=0.0, art_ratio=0.0, icon_ratio=0.0, styled_ratio=0.0, tight_ratio=0.0,
-                 spaced_ratio=0.0, spaced_gap=1.5, spaced_icons=0.0):
+                 spaced_ratio=0.0, spaced_gap=1.5, spaced_icons=0.0, negative_weight=1.0, negative_crops=0.0):
         self.crop, self.stride, self.max_sides, self.jitter, self.seed = crop, stride, max_sides, jitter, seed
         self.crops_per_screen = crops_per_screen
         self.pseudo, self.pseudo_ratio = list(pseudo), pseudo_ratio if pseudo else 0.0
@@ -117,6 +125,7 @@ class ScreenSampler:
         self.spaced_ratio = spaced_ratio  # rows of separate items far apart (buttons, a name beside its line)
         self.spaced_gap = spaced_gap  # ...at least this many text sizes apart
         self.spaced_icons = spaced_icons  # share of those rows with a UI icon before each item (▶ AUTO ▶▶ SKIP)
+        self.negative_weight, self.negative_crops = negative_weight, negative_crops  # pseudo-labels' negatives
         self._corpus = self._fonts = None
 
     def _setup(self):
@@ -136,7 +145,8 @@ class ScreenSampler:
             data = np.fromfile(rec["image_path"], np.uint8)  # non-ASCII paths: cv2.imread can't open them on Windows
             screen = cv2.imdecode(data, cv2.IMREAD_COLOR) if data.size else None
             if screen is not None:
-                return [self._crop(rng, screen, rec["lines"], rec.get("ignore", ())) for _ in range(self.crops_per_screen)]
+                return [self._crop(rng, screen, rec["lines"], rec.get("ignore", ()), rec.get("negatives", ()))
+                        for _ in range(self.crops_per_screen)]
         from screens import make_screen
         self._setup()
         pil, lines = make_screen(rng, self._corpus, self._fonts, art_ratio=self.art_ratio, icon_ratio=self.icon_ratio,
@@ -146,7 +156,7 @@ class ScreenSampler:
         screen = np.asarray(pil)[:, :, ::-1]  # RGB -> BGR
         return [self._crop(rng, screen, lines) for _ in range(self.crops_per_screen)]
 
-    def _crop(self, rng, img, lines, ignore=()):
+    def _crop(self, rng, img, lines, ignore=(), negatives=()):
         h, w = img.shape[:2]
         s = min(1.0, rng.choice(self.max_sides) / max(w, h))
         s *= math.exp(rng.uniform(-math.log(self.jitter), math.log(self.jitter)))
@@ -155,9 +165,14 @@ class ScreenSampler:
         scale_box = lambda b: [v * nw / w if i % 2 == 0 else v * nh / h for i, v in enumerate(b)]
         boxes = [scale_box(l["bbox"]) for l in lines]
         ignore = [scale_box(b) for b in ignore]
+        negatives = [scale_box(b) for b in negatives]
 
         c = self.crop
-        if boxes and rng.random() < 0.8:  # centre most crops near a line, so crops aren't mostly background
+        if negatives and rng.random() < self.negative_crops:  # an icon in a corner that near-line crops miss
+            bx = rng.choice(negatives)
+            cx, cy = (bx[0] + bx[2]) / 2 + rng.uniform(-c / 3, c / 3), (bx[1] + bx[3]) / 2 + rng.uniform(-c / 3, c / 3)
+            x0, y0 = int(cx - c / 2), int(cy - c / 2)
+        elif boxes and rng.random() < 0.8:  # centre most crops near a line, so crops aren't mostly background
             bx = rng.choice(boxes)
             cx, cy = (bx[0] + bx[2]) / 2 + rng.uniform(-c / 3, c / 3), (bx[1] + bx[3]) / 2 + rng.uniform(-c / 3, c / 3)
             x0, y0 = int(cx - c / 2), int(cy - c / 2)
@@ -169,8 +184,10 @@ class ScreenSampler:
         canvas[:part.shape[0], :part.shape[1]] = part
         kept, ignored = crop_boxes(boxes, x0, y0, c, c)
         ignored += crop_boxes(ignore, x0, y0, c, c, keep=0.0)[0]  # every visible part of an ignore region
+        negatives = crop_boxes(negatives, x0, y0, c, c, keep=0.0)[0]
         canvas = augment(rng, canvas)
-        kernel, mask = kernel_targets(kept, c, c, self.stride, ignore=ignored)
+        kernel, mask = kernel_targets(kept, c, c, self.stride, ignore=ignored, negatives=negatives,
+                                      neg_weight=self.negative_weight)
         return canvas, kernel, mask
 
 

@@ -156,6 +156,10 @@ def main():
                          "best.pt is then chosen by the mean F1 over all sets")
     ap.add_argument("--pseudo-dir", help="teacher-labeled screenshots (training/pseudo_label.py) to mix in")
     ap.add_argument("--pseudo-ratio", type=float, default=0.3, help="share of screens drawn from --pseudo-dir")
+    ap.add_argument("--negative-weight", type=float, default=1.0,
+                    help="loss weight of the pseudo-labels' negatives (pseudo_label.py --teacher-authority)")
+    ap.add_argument("--negative-crops", type=float, default=0.0,
+                    help="share of a pseudo-labeled screen's crops centred on one of its negatives")
     ap.add_argument("--init", type=Path, help="start from these weights (e.g. another run's best.pt)")
     ap.add_argument("--resume", action="store_true", help="continue from runs/<name>/last.pt")
     ap.add_argument("--seed", type=int, default=1)
@@ -201,7 +205,8 @@ def main():
                             pseudo_ratio=args.pseudo_ratio, art_ratio=args.art_ratio, icon_ratio=args.icon_ratio,
                             styled_ratio=args.styled_ratio, tight_ratio=args.tight_ratio,
                             spaced_ratio=args.spaced_ratio, spaced_gap=args.spaced_gap,
-                            spaced_icons=args.spaced_icons)
+                            spaced_icons=args.spaced_icons, negative_weight=args.negative_weight,
+                            negative_crops=args.negative_crops)
     loader = torch.utils.data.DataLoader(ScreenDataset(sampler), batch_size=args.batch, num_workers=args.workers,
                                          pin_memory=True, persistent_workers=args.workers > 0,
                                          prefetch_factor=4 if args.workers else None)
@@ -221,7 +226,7 @@ def main():
                 break
             for g in opt.param_groups:
                 g["lr"] = lr_at(it)
-            pos_frac = float((kernel * mask).sum() / mask.sum().clamp(min=1))
+            pos_frac = float(((kernel * mask) > 0).sum() / (mask > 0).sum().clamp(min=1))
             img, kernel, mask = img.cuda(non_blocking=True), kernel.cuda(non_blocking=True), mask.cuda(non_blocking=True)
             loss, parts = kernel_loss(model.logits(img), kernel, mask)
             opt.zero_grad(set_to_none=True)
