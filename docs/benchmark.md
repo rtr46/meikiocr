@@ -265,6 +265,24 @@ Hotaru picks the detector kind from the model's outputs. With the shipped detect
 
 Not the default yet: the seg detector is only trained on synthetic screens, and false positives on real game art have to be checked first (see below).
 
+## Vertical recognizer student
+
+The first student from `training/rec/` (`vrec-60k`, best checkpoint at 50k iterations, 1.84 M parameters, about 2.5 hours on the GTX 1070), loaded with `--vrec-model`. Both runs were taken in the same session, with the CPU otherwise idle (`bench/results/v2-seg-teacher.json`, `v2-seg-vstudent.json`).
+
+| | synth-v2 teacher | synth-v2 student | synth teacher | synth student |
+| --- | --- | --- | --- | --- |
+| line_cer_vertical | 0.2357 | **0.0429** | 0.1153 | **0.0167** |
+| line_cer | 0.0936 | **0.0310** | 0.0502 | **0.0143** |
+| line_cer_horizontal | 0.0227 | 0.0227 | 0.0128 | 0.0128 |
+| line_cer_small | 0.1251 | **0.0378** | 0.0077 | 0.0077 |
+| line_cer_large | 0.0824 | **0.0353** | 0.0509 | **0.0150** |
+| line_exact | 0.6483 | **0.8277** | 0.6908 | **0.8728** |
+| latency p50 (ms) | 134 | **124** | 116 | **105** |
+
+Both use the seg detector. On its own validation set (`rec-val-v`), the student's CER is 0.029 against the teacher's 0.225. It misses the first character of a column on 0.8% of lines; the teacher misses it on 19.7%.
+
+With the default D-FINE detector, the student also helps (synth-v2 vertical CER 0.364 -> 0.219, line CER 0.183 -> 0.136). Much less of its gain survives, though: D-FINE's columns are narrower and offset, and the student was trained on seg-style boxes.
+
 ## Real screenshots
 
 Put screenshots in `bench/data/real/` (git-ignored, they're private), then pre-fill their labels from the current pipeline and correct them by hand:

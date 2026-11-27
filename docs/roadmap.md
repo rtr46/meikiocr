@@ -58,5 +58,6 @@ Layout rule: `meikiocr/` stays a lightweight inference package (numpy, opencv, o
 - [x] Hotaru: bicubic line pieces and the seg-detector path (`linesFromTextMap`, picked by the model's outputs), branches `feat/meiki-bicubic-pieces` and `feat/meiki-seg-detector` (synth-v2 line CER 0.167 -> 0.100)
 - [ ] Make it the default: check false positives on real screenshots, ship the model (Hugging Face, the user's repo). A longer run (60k) is in progress
 - [x] Recognizer student training (`training/rec/`): same ONNX contract and vocabulary as the teacher, 1.84 M parameters
-- [ ] Train the recognizers, vertical first. The vertical recognizer must not drop the first character of a column (37% of vertical lines on synth, 6% on synth-v2)
+- [x] Vertical recognizer student (`vrec-60k`): synth-v2 vertical CER 0.236 -> 0.043 with the seg detector, first character of a column missed 19.7% -> 0.8% on its val set, ~10 ms faster per read (see [benchmark.md](benchmark.md#vertical-recognizer-student))
+- [ ] Horizontal recognizer student (training)
 - [ ] Export with the identical ONNX I/O contract. Accept it only if CER stays within an agreed tolerance and it's measurably faster or better on vertical text
