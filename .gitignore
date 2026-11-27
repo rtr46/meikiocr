@@ -115,3 +115,4 @@ training/pseudo/
 
 # scratch benchmark reports from experiments (the ones docs cite are copied into bench/results/)
 bench/results/seg/
+training/release/
