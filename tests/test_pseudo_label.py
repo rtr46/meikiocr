@@ -83,3 +83,14 @@ def test_validation_drops_predictions_inside_ignore_regions():
     from train import drop_ignored
     pred = [{"bbox": [10, 10, 50, 20]}, {"bbox": [200, 10, 260, 20]}]
     assert drop_ignored(pred, [[0, 0, 60, 30]]) == [pred[1]]
+
+
+
+def test_persistent_ui_counts_once():
+    from pseudo_label import demote_persistent
+    records = [{"lines": [{"bbox": [1830, 840, 1915, 890], "text": "AUTO"},
+                          {"bbox": [240, 940, 900 + 10 * i, 975], "text": f"line {i}"}], "ignore": []} for i in range(20)]
+    assert demote_persistent(records) == 19                 # the button is kept in the first frame only
+    assert [len(r["lines"]) for r in records] == [2] + [1] * 19
+    assert all(r["lines"][-1]["text"].startswith("line") for r in records)   # the dialogue stays
+    assert records[5]["ignore"] == [[1830, 840, 1915, 890]]

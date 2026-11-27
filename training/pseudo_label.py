@@ -119,6 +119,42 @@ def pick_frames(paths, per_source):
     return sorted(out)
 
 
+def demote_persistent(records, share=0.1, min_frames=5, iou_threshold=0.8):
+    """Labels with the same text in the same place in many frames (persistent UI: an AUTO button, a HUD)
+    would dominate a validation set's recall (one button in 130 of 150 frames). A label whose text and
+    box (IoU >= iou_threshold) recur in more than max(min_frames, share x frames) frames is kept in the
+    first one only; its other copies become ignore regions. Dialogue sits in the same place too, but its
+    text changes, so it stays. Edits `records` in place; returns how many were demoted."""
+    from metrics import iou
+    same = lambda a, b: _norm(a[1]) == _norm(b[1]) and iou(a[0], b[0]) >= iou_threshold
+    clusters = []  # [(box, text), count]
+    for rec in records:
+        for l in rec["lines"]:
+            key = (l["bbox"], l.get("text", ""))
+            for c in clusters:
+                if same(c[0], key):
+                    c[1] += 1
+                    break
+            else:
+                clusters.append([key, 1])
+    limit = max(min_frames, share * len(records))
+    persistent = [c[0] for c in clusters if c[1] > limit]
+    seen, demoted = set(), 0
+    for rec in records:
+        keep = []
+        for l in rec["lines"]:
+            k = next((i for i, c in enumerate(persistent) if same(c, (l["bbox"], l.get("text", "")))), None)
+            if k is None or k not in seen:
+                keep.append(l)
+                if k is not None:
+                    seen.add(k)
+            else:
+                rec["ignore"].append(list(l["bbox"]))
+                demoted += 1
+        rec["lines"] = keep
+    return demoted
+
+
 def load_pseudo(directory):
     """[{'image_path', 'width', 'height', 'lines', 'ignore'}] from a pseudo_label.py output folder."""
     out = []
@@ -147,6 +183,9 @@ def main():
     ap.add_argument("--exclude", help="regex: skip file names matching it")
     ap.add_argument("--provider", default=None)
     ap.add_argument("--overwrite", action="store_true")
+    ap.add_argument("--demote-persistent", action="store_true",
+                    help="afterwards, keep labels that recur in the same place in many frames (persistent UI) in "
+                         "their first frame only (for validation sets)")
     args = ap.parse_args()
 
     from meikiocr import MeikiOCR
@@ -200,6 +239,13 @@ def main():
         }, ensure_ascii=False, indent=1), encoding="utf-8")
         print(f"[{k + 1}/{len(paths)}] {path.name}: {len(lines)} lines kept, {len(ignore)} ignored", flush=True)
     print(f"done: {n_lines} lines kept, {n_ignored} ignored, in {args.out}")
+    if args.demote_persistent:
+        files = sorted(args.out.glob("*.json"))
+        records = [json.loads(f.read_text(encoding="utf-8")) for f in files]
+        n = demote_persistent(records)
+        for f, rec in zip(files, records):
+            f.write_text(json.dumps(rec, ensure_ascii=False, indent=1), encoding="utf-8")
+        print(f"demoted {n} copies of persistent labels to ignore regions")
 
 
 if __name__ == "__main__":
