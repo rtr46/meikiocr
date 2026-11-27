@@ -119,3 +119,44 @@ def test_merge_tiled_keeps_sharp_tile_lines_and_ignores_cut_ones():
     kept, ignore = merge_tiled(full, [(tiles[0], left), (tiles[1], right)], w, h)
     assert sorted(k["bbox"] for k in kept) == [[10, 10, 60, 22], [10, 28, 60, 40], [130, 80, 150, 90]]
     assert ignore == [[90, 60, 120, 70]]
+
+
+def test_teacher_authority_splits_furigana_and_judges_unseen_finds():
+    from pseudo_label import split_furigana, teacher_reads_text, unseen_by_teacher
+    chars = lambda text, x, y, w, h, conf=0.9: [{"char": c, "bbox": [x + i * w, y, x + (i + 1) * w, y + h], "conf": conf}
+                                                for i, c in enumerate(text)]
+    results = [{"text": "久しいな小僧", "chars": chars("久しいな小僧", 420, 520, 26, 25), "is_vertical": False},
+               {"text": "ひさ", "chars": chars("ひさ", 422, 506, 9, 11), "is_vertical": False}]
+    det = [{"bbox": [418, 518, 578, 547]}, {"bbox": [421, 505, 441, 518]}]
+    kept, kept_det, furigana = split_furigana(results, det)
+    assert [r["text"] for r in kept] == ["久しいな小僧"] and kept_det == det[:1]
+    assert furigana == [[421, 505, 441, 518]]
+    found = [("久しいな小僧", [418, 518, 578, 547], 0.9),   # the teacher's line
+             ("ここここ", [40, 40, 200, 60], 0.8),          # hearts in a HUD corner: no teacher box near
+             ("ラインは出てる", [700, 690, 1000, 713], 0.8)]  # a subtitle the teacher's detector missed
+    assert unseen_by_teacher(found, [b["bbox"] for b in kept_det] + furigana) == [1, 2]
+    hearts = {"text": "♡♡", "chars": chars("ここ", 40, 40, 20, 20, conf=0.4)}
+    subtitle = {"text": "ラインは出てる", "chars": chars("ラインは出てる", 700, 690, 40, 23, conf=0.87)}
+    glyph = {"text": "R3", "chars": chars("R3", 326, 916, 10, 13, conf=0.93)}
+    assert not teacher_reads_text(hearts, 0.6)      # unconfident: a negative
+    assert teacher_reads_text(subtitle, 0.6)        # confident Japanese: an ignore region, not a negative
+    assert not teacher_reads_text(glyph, 0.6)       # confident, but no Japanese: a button glyph, a negative
+
+
+def test_detector_sampler_weighs_negatives_and_keeps_old_draws(tmp_path):
+    import cv2
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "training" / "det"))
+    from data import ScreenSampler
+    img = np.full((400, 600, 3), 255, np.uint8)
+    cv2.imwrite(str(tmp_path / "shot.png"), img)
+    rec = {"image_path": str(tmp_path / "shot.png"), "width": 600, "height": 400,
+           "lines": [{"bbox": [50, 50, 300, 70], "text": "x", "is_vertical": False, "chars": []}],
+           "ignore": [[50, 200, 300, 220]]}
+    kw = dict(crop=640, stride=2, max_sides=(600,), jitter=1.0, pseudo_ratio=1.0, crops_per_screen=2)
+    old = ScreenSampler(pseudo=[rec], **kw).samples(random.Random(3))
+    new = ScreenSampler(pseudo=[dict(rec, negatives=[])], negative_weight=3.0, negative_crops=0.5,
+                        **kw).samples(random.Random(3))
+    assert all((a[1] == b[1]).all() and (a[2] == b[2]).all() for a, b in zip(old, new))  # no negatives: same draws
+    s = ScreenSampler(pseudo=[dict(rec, negatives=[[400, 300, 500, 340]])], negative_weight=3.0, **kw)
+    _, _, mask = s.sample(random.Random(0))
+    assert (mask[150:170, 200:250] == 3.0).all() and mask[:20].max() == 1.0

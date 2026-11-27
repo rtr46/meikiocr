@@ -8,6 +8,9 @@ Teacher pseudo-labels for unlabeled screenshots (distillation onto real game foo
     # a validation set: the teacher's boxes alone, persistent UI counted once
     python training/pseudo_label.py training/shots --out training/pseudo/val --tiles --per-source 150 \
         --include STEINS --teacher-boxes --demote-persistent --agree-det-model det-seg.onnx
+    # game frames only: the teacher's word is final, the student's extra boxes are taught as background
+    python training/pseudo_label.py training/shots --out training/pseudo/games-auth --tiles --per-source 350 \
+        --exclude STEINS --teacher-authority --agree-det-model det-seg.onnx --agree-rec-model rec.onnx
 
 A teacher pipeline (the upstream models by default; --det-model / --rec-model / --vrec-model change
 it) reads every image, and with --agree-* a second pipeline gives a second opinion. Labels have two
@@ -22,6 +25,17 @@ text nor as background). So does a line the second pipeline reads with mean conf
 that matches no label: probably text the teacher missed. The second pipeline's low-confidence finds stay
 background; on game art those are its hallucinations, which is the lesson.
 
+--teacher-authority (real game frames only; never desktop pages, where the teacher misses most small text)
+makes the teacher's word final, so the student is also taught what isn't text:
+  - furigana (meikiocr.ocr._furigana_lines on the teacher's lines) are never labels but "negatives";
+  - a second-pipeline line that touches no teacher box (neither has more than 0.2 of its area inside the
+    other) is a negative too: an icon, a button glyph, a texture. Unless the teacher's recognizer, run on
+    that box, reads at least 2 kana/kanji there with mean confidence >= --veto-conf: then it's text the
+    teacher's detector missed, and an ignore region.
+Negatives are background like any unlabelled pixel, but training/det weights them (--negative-weight)
+and centres some crops on them (--negative-crops). With --teacher-boxes as well, the teacher's lines are
+labels without the second pipeline's agreement, so the student is also taught the lines it misses.
+
 --tiles makes the teacher much less conservative on dense text. Read whole, a screen is shrunk to the
 teacher's 960x544 and capped at 64 lines, so it misses most of a dense page. With --tiles it also reads
 overlapping tiles of about its input size (2x2 on 1080p, 4x4 on 4K), merged by merge_tiled.
@@ -33,8 +47,9 @@ that recurs in the same place with the same text (an AUTO button, a HUD) in its 
 Writes <out>/<stem>.json per image (images are referenced, not copied):
     {"image": "x.png", "image_path": "<absolute path>", "width": W, "height": H,
      "lines": [{"text", "is_vertical", "bbox", "text_ok", "chars": [{"char", "bbox", "conf"}]}],
-     "ignore": [[x1, y1, x2, y2], ...],
-     "meta": {"source": "pseudo", "teacher", "agree", the thresholds, "teacher_boxes", "tiles"}}
+     "ignore": [[x1, y1, x2, y2], ...], "negatives": [[x1, y1, x2, y2], ...],
+     "meta": {"source": "pseudo", "teacher", "agree", the thresholds, "teacher_boxes", "tiles",
+              "teacher_authority"}}
 Line boxes are the union of the character boxes, the closest thing the teacher gives to the ink box the
 synthetic labels use. Train with --pseudo-dir <out> (training/det/train.py, training/rec/train.py).
 """
@@ -112,6 +127,35 @@ def ignore_unconfirmed(second, kept, min_conf, iou_threshold=0.3):
     from metrics import iou
     return [list(b) for _, b, conf in second
             if conf >= min_conf and not any(iou(b, l["bbox"]) >= iou_threshold for l in kept)]
+
+
+def split_furigana(results, det_boxes):
+    """The teacher's lines (run_ocr results, index-aligned with det_boxes) without their furigana:
+    (results, det_boxes, furigana boxes). A furigana box is the union of its detection and characters."""
+    from meikiocr.ocr import _furigana_lines
+    boxes = [union_box([list(d["bbox"])] + [c["bbox"] for c in r["chars"]]) for r, d in zip(results, det_boxes)]
+    furi = _furigana_lines([{"text": r["text"], "bbox": b, "is_vertical": r["is_vertical"]}
+                            for r, b in zip(results, boxes)])
+    keep = [i for i in range(len(results)) if i not in furi]
+    return [results[i] for i in keep], [det_boxes[i] for i in keep], [boxes[i] for i in sorted(furi)]
+
+
+def unseen_by_teacher(found, teacher_boxes, share=0.2):
+    """Indices of the second pipeline's lines [(text, box, mean conf)] that touch no teacher box: neither
+    has more than `share` of its area inside the other."""
+    from metrics import inside
+    return [i for i, (_, b, _) in enumerate(found)
+            if not any(inside(b, t) > share or inside(t, b) > share for t in teacher_boxes)]
+
+
+def teacher_reads_text(result, min_conf, min_chars=2):
+    """Does the teacher's reading of a box (a run_ocr result) hold at least min_chars kana/kanji, with mean
+    character confidence >= min_conf? Then the box is text its detector missed, not a false find."""
+    from meikiocr.ocr import _has_kanji, _is_kana
+    chars = result["chars"]
+    if not chars or sum(c["conf"] for c in chars) / len(chars) < min_conf:
+        return False
+    return sum(_is_kana(c["char"]) or _has_kanji(c["char"]) for c in chars) >= min_chars
 
 
 def pick_frames(paths, per_source):
@@ -239,6 +283,12 @@ def main():
                     help="the teacher also reads overlapping tiles at about its input size: finds dense and small text")
     ap.add_argument("--teacher-boxes", action="store_true",
                     help="label boxes from the teacher alone (validation sets: don't favour the --agree detector)")
+    ap.add_argument("--teacher-authority", action="store_true",
+                    help="real game frames only: furigana and the second pipeline's finds that no teacher box touches "
+                         "are negatives (taught as background), unless the teacher reads Japanese there")
+    ap.add_argument("--veto-conf", type=float, default=0.6,
+                    help="with --teacher-authority: the teacher reading 2+ kana/kanji this confidently in an unseen "
+                         "box makes it an ignore region instead of a negative")
     ap.add_argument("--per-source", type=int, default=0, help="frames per video, evenly spaced (0: all)")
     ap.add_argument("--include", help="regex: only file names matching it")
     ap.add_argument("--exclude", help="regex: skip file names matching it")
@@ -248,6 +298,8 @@ def main():
                     help="afterwards, keep labels that recur in the same place in many frames (persistent UI) in "
                          "their first frame only (for validation sets)")
     args = ap.parse_args()
+    if args.teacher_authority and not any((args.agree_det_model, args.agree_rec_model, args.agree_vrec_model)):
+        ap.error("--teacher-authority needs a second pipeline (--agree-*) whose extra boxes it judges")
 
     from meikiocr import MeikiOCR
     teacher_cfg = {"det_model": args.det_model, "rec_model": args.rec_model, "vrec_model": args.vrec_model}
@@ -264,7 +316,7 @@ def main():
     if args.per_source:
         paths = pick_frames(paths, args.per_source)
     print(f"{len(paths)} images", flush=True)
-    n_lines = n_ignored = 0
+    n_lines = n_ignored = n_negatives = 0
     for i, path in enumerate(paths):
         dst = args.out / f"{path.stem}.json"
         if dst.exists() and not args.overwrite:
@@ -278,6 +330,9 @@ def main():
         else:
             det, cut = teacher.run_detection(image), []
         results = teacher._recognize_boxes(image, det, 0.1, 1.0)
+        negatives = []
+        if args.teacher_authority:
+            results, det, negatives = split_furigana(results, det)
         agree = found = None
         if second is not None:
             d2 = second.run_detection(image)
@@ -288,23 +343,36 @@ def main():
                       sum(c["conf"] for c in r["chars"]) / len(r["chars"])) for r, d in read]
         lines, ignore = select_lines(results, det, args.min_line_conf, args.min_char_conf, agree,
                                      min_box_conf=args.min_box_conf, box_agree=not args.teacher_boxes)
-        if found is not None:
+        if found is not None and args.teacher_authority:
+            from metrics import inside
+            teacher_boxes = ([union_box([list(d["bbox"])] + [c["bbox"] for c in r["chars"]]) for r, d in zip(results, det)]
+                             + [list(c) for c in cut] + negatives)
+            unseen = unseen_by_teacher(found, teacher_boxes)
+            reads = teacher._recognize_boxes(image, [read[k][1] for k in unseen], 0.1, 1.0) if unseen else []
+            for k, r in zip(unseen, reads):
+                (ignore if teacher_reads_text(r, args.veto_conf) else negatives).append(found[k][1])
+            # the rest keep the usual rule, except a find lying on furigana: that stays a negative
+            seen = [f for k, f in enumerate(found) if k not in set(unseen)
+                    and not any(inside(f[1], n) > 0.5 for n in negatives)]
+            ignore += ignore_unconfirmed(seen, lines, args.ignore_conf)
+        elif found is not None:
             ignore += ignore_unconfirmed(found, lines, args.ignore_conf)
         ignore += cut
-        n_lines += len(lines); n_ignored += len(ignore)
+        n_lines += len(lines); n_ignored += len(ignore); n_negatives += len(negatives)
         h, w = image.shape[:2]
         dst.write_text(json.dumps({
             "image": path.name, "image_path": str(path.resolve()), "width": w, "height": h,
-            "lines": lines, "ignore": ignore,
+            "lines": lines, "ignore": ignore, "negatives": negatives,
             "meta": {"source": "pseudo", "teacher": {k: v for k, v in teacher_cfg.items() if v},
                      "agree": {k: v for k, v in agree_cfg.items() if v} if second else None,
                      "min_box_conf": args.min_box_conf, "min_line_conf": args.min_line_conf,
                      "min_char_conf": args.min_char_conf,
                      "ignore_conf": args.ignore_conf if second else None, "teacher_boxes": args.teacher_boxes,
-                     "tiles": args.tiles},
+                     "tiles": args.tiles, "teacher_authority": args.teacher_authority},
         }, ensure_ascii=False, indent=1), encoding="utf-8")
-        print(f"[{i + 1}/{len(paths)}] {path.name}: {len(lines)} lines kept, {len(ignore)} ignored", flush=True)
-    print(f"done: {n_lines} lines kept, {n_ignored} ignored, in {args.out}")
+        print(f"[{i + 1}/{len(paths)}] {path.name}: {len(lines)} lines kept, {len(ignore)} ignored, "
+              f"{len(negatives)} negatives", flush=True)
+    print(f"done: {n_lines} lines kept, {n_ignored} ignored, {n_negatives} negatives, in {args.out}")
     if args.demote_persistent:
         files = sorted(args.out.glob("*.json"))
         records = [json.loads(f.read_text(encoding="utf-8")) for f in files]

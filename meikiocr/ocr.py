@@ -74,6 +74,13 @@ X_OVERLAP_THRESHOLD = 0.3
 Y_OVERLAP_THRESHOLD = 0.3
 EPSILON = 1e-6
 
+# Furigana (_furigana_lines): a kana-only line at most FURIGANA_MAX_RATIO as thick as a line with kanji, ending at most
+# FURIGANA_GAP of that line's thickness before it (above a horizontal line, right of a vertical one) and overlapping it
+# by at most FURIGANA_OVERLAP
+FURIGANA_MAX_RATIO = 0.65
+FURIGANA_GAP = 0.6
+FURIGANA_OVERLAP = 0.3
+
 SWAPPED_PAIRS = {
     "儡傀": "傀儡",
     "談冗": "冗談",
@@ -543,6 +550,45 @@ def _fix_swapped_pairs(text, chars):
             chars[idx]['char'], chars[idx + 1]['char'] = chars[idx + 1]['char'], chars[idx]['char']
             idx = text.find(wrong, idx + 2)
     return text, chars
+
+
+def _is_kana(text):
+    """Hiragana, katakana and the long-vowel mark only (NFKC first, so half-width katakana counts)."""
+    text = unicodedata.normalize('NFKC', text)
+    return bool(text) and all('ぁ' <= c <= 'ゞ' or 'ァ' <= c <= 'ヾ' for c in text)
+
+
+def _has_kanji(text):
+    return any('一' <= c <= '鿿' or '㐀' <= c <= '䶿' or c == '々' for c in text)
+
+
+def _furigana_lines(lines, max_ratio=FURIGANA_MAX_RATIO, gap=FURIGANA_GAP, overlap=FURIGANA_OVERLAP):
+    """Indices of the lines ([{'text', 'bbox', 'is_vertical'}]) that are furigana: kana only, and sitting on a line
+    with kanji that is much thicker. On a horizontal line (thickness t = its height) the furigana's centre lies within
+    its width and its bottom between gap*t above the line's top and overlap*t below it; on a vertical line (t = its
+    width) the same, mirrored, to its right. The furigana is at most max_ratio*t thick."""
+    found = set()
+    for i, a in enumerate(lines):
+        if not _is_kana(a['text']):
+            continue
+        ax1, ay1, ax2, ay2 = a['bbox']
+        for j, b in enumerate(lines):
+            if j == i or not _has_kanji(b['text']):
+                continue
+            bx1, by1, bx2, by2 = b['bbox']
+            if b['is_vertical']:
+                t = bx2 - bx1
+                if (ax2 - ax1 <= max_ratio * t and by1 <= (ay1 + ay2) / 2 <= by2
+                        and bx2 - overlap * t <= ax1 <= bx2 + gap * t and ax2 > bx2):
+                    found.add(i)
+                    break
+            else:
+                t = by2 - by1
+                if (ay2 - ay1 <= max_ratio * t and bx1 <= (ax1 + ax2) / 2 <= bx2
+                        and by1 - gap * t <= ay2 <= by1 + overlap * t and ay1 < by1):
+                    found.add(i)
+                    break
+    return found
 
 
 def _to_bgr(image):

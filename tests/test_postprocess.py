@@ -540,3 +540,22 @@ class TestMergeRowFragments:
     def test_pieces_of_one_column_are_joined(self):
         boxes = [{"bbox": [10, 0, 30, 100], "conf": 0.9}, {"bbox": [11, 105, 30, 200], "conf": 0.9}]
         assert [b["bbox"] for b in _merge_row_fragments(boxes)] == [[10, 0, 30, 200]]
+
+
+def test_furigana_lines():
+    from meikiocr.ocr import _furigana_lines
+    line = {"text": "久しいな小僧", "bbox": [420, 520, 580, 545], "is_vertical": False}
+    lines = [line,
+             {"text": "ひさ", "bbox": [422, 506, 440, 517], "is_vertical": False},       # over 久: furigana
+             {"text": "こぞう", "bbox": [515, 506, 548, 517], "is_vertical": False},     # over 小僧: furigana
+             {"text": "はい", "bbox": [420, 490, 470, 515], "is_vertical": False},       # as thick as the line: a label
+             {"text": "ここ", "bbox": [800, 506, 830, 517], "is_vertical": False},       # beside no line
+             {"text": "小僧", "bbox": [450, 506, 480, 517], "is_vertical": False}]       # kanji: not furigana
+    assert _furigana_lines(lines) == {1, 2}
+    # on a vertical line, furigana sits to its right
+    col = {"text": "我らに御加護を", "bbox": [500, 100, 530, 400], "is_vertical": True}
+    assert _furigana_lines([col, {"text": "われ", "bbox": [531, 110, 545, 140], "is_vertical": True},
+                            {"text": "われ", "bbox": [470, 110, 484, 140], "is_vertical": True}]) == {1}
+    # kana lines over a kana line aren't furigana
+    assert _furigana_lines([{"text": "ありがとう", "bbox": [0, 100, 200, 130], "is_vertical": False},
+                            {"text": "ひさ", "bbox": [10, 85, 40, 98], "is_vertical": False}]) == set()
