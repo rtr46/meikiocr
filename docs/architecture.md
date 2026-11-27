@@ -49,7 +49,7 @@ image (BGR)
 
 A detector model with a single 4-D output (`det_model=`, e.g. one exported by `training/det/export.py`) is a segmentation detector (`self.det_kind == 'seg'`). `run_detection` then takes `_run_seg_detection`:
 
-1. Scale the screen so its long side is at most 1600 (`DET_SEG_MAX_SIDE`), never enlarging it, with both sides rounded to multiples of 32 (`_seg_input_size`). Area interpolation when shrinking. No letterbox and no box limit.
+1. Scale the screen so its long side is at most 1600 (`DET_SEG_MAX_SIDE`); a screen whose long side is under 960 (`DET_SEG_MIN_SIDE`) is enlarged to 960, so a small window's 8 px text reaches the detector at ~14 px. Both sides are rounded to multiples of 32 (`_seg_input_size`). Area interpolation when shrinking. No letterbox and no box limit.
 2. The model returns the text-kernel probability map `[1, 1, H/stride, W/stride]`: each line shrunk by 0.2 of its thickness per side (`SEG_SHRINK`).
 3. `_boxes_from_text_map`: cells above 0.3 (`SEG_BIN_THRESHOLD`) form 4-connected components; components under 2 cells (`SEG_MIN_AREA`) or with a mean probability under `det_threshold` are dropped; each is grown back by `_unshrink` (each side by kernel thickness x 0.2 / 0.6) and mapped to image pixels.
 4. `_suppress_contained_boxes` and `_reading_order` as above.
