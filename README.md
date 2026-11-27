@@ -60,13 +60,19 @@ In these screenshots, each box is coloured by how its line was read: green exact
 
 ![VS Code with a Japanese terminal session: page CER 0.24 against 0.11](docs/images/benchmark/desktop-editor.jpg)
 
-Japanese Wikipedia's 日本語 article on a 2560x1440 screen. It has no hand labels, so the boxes are cyan and the header counts what each side read. rtr46's detector stops at its 64-line limit, while the new one finds 147 lines. Below that is the article's intro, close up, with the lines each side read.
-
-![the 日本語 Wikipedia article: rtr46's models stop at 64 lines, the new ones find 147](docs/images/benchmark/wikipedia-full.jpg)
+The intro of Japanese Wikipedia's 日本語 article, close up from a 2560x1440 screen. The page has no hand labels, so the boxes are cyan. The header counts what each side read on the whole page: rtr46's detector stops at its 64-line limit, while the new one finds 147 lines. Under each side are the lines it read in this part.
 
 ![the article's intro close up: rtr46's models skip whole sentences, the new ones read them](docs/images/benchmark/wikipedia-intro.jpg)
 
 ![a game's build menu with small text: page CER 0.27 against 0.17](docs/images/benchmark/game-menu.jpg)
+
+![a dithered PC-98 game screen: page CER 0.22 against 0.09](docs/images/benchmark/game-pc98.jpg)
+
+![a crafting menu in Skyrim: page CER 0.16 against 0.12](docs/images/benchmark/game-crafting-menu.jpg)
+
+Close to a tie: on this RPG dialogue box, both read nearly everything (page CER 0.02 with rtr46's models, 0.04 with the new ones).
+
+![an RPG dialogue box: page CER 0.02 against 0.04](docs/images/benchmark/game-rpg-dialogue.jpg)
 
 Where the new models lose: on this title screen they box the cartoon cats and break both buttons into pieces.
 
