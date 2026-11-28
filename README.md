@@ -1,3 +1,4 @@
+
 # meikiocr (fork)
 
 [![license: apache 2.0](https://img.shields.io/badge/code-apache%202.0-blue.svg)](LICENSE)
@@ -6,10 +7,7 @@
 
 A fork of [rtr46/meikiocr](https://github.com/rtr46/meikiocr), the local OCR for Japanese video games. This fork is the lab
 behind Hotaru Reader's text reader: it trains smaller models with rtr46's models
-as teachers, and measures them against rtr46's on real screenshots. These are the "trust me bro benchmarks".
-
-The models are 19 MB against rtr46's 46 MB. They read desktop pages and small text much better than rtr46's models,
-and games about as well.
+as teachers, and measures them against rtr46's on real screenshots.
 
 ---
 
@@ -39,7 +37,7 @@ Without those arguments meikiocr downloads and runs rtr46's models, as upstream 
 
 ---
 
-## Trust me bro benchmarks
+## trust me bro benchmarks
 
 rtr46's models against the latest ones, on one PC (Ryzen 5 1600, GTX 1070) in one session. "meikiocr" is this
 repository's Python pipeline; "Hotaru" is Hotaru Reader's own TypeScript port of it, with rtr46's models as its "Games"
