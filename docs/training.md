@@ -133,6 +133,19 @@ They're scored with the current recognizers in meikiocr (CPU, `--iou 0.3`); the 
   - Reported metrics: character precision/recall/F1 (by longest common subsequence), CER by size, and how often the first character is missed. The teacher's numbers on the same boxes are logged at the start.
 - **Export**: `python training/rec/export.py training/runs/<name>/best.pt --out vrec.onnx` writes the ONNX file and checks it against PyTorch. A vertical student's file carries the metadata `meikiocr.vrec_seg_crop = "0,0"`, because it reads segmentation-detector boxes as they are (see [architecture.md](architecture.md#segmentation-detector)).
 - **Pseudo-labels**: with `--pseudo-dir`, some lines come from real screenshots, but only lines whose text the labeller trusts (`text_ok`).
+  - By default `text_ok` needs the student to read the same text, so the student never trains on the lines it gets wrong. On game frames, `pseudo_label.py --teacher-text` trusts the teacher's confident reading alone (see below), and marks the lines the student misread (`"agrees": false`).
+  - `--pseudo-hard-weight W` draws those misread lines W times as often.
+  - `--pseudo-max-repeats N` keeps at most N lines with the same text, because dialogue stays on screen across several frames.
+- **Fonts**: synthetic lines use the Windows Japanese fonts, any installed in the user's font folder, and any in `tools/synth/fonts/` (git-ignored, never shipped). For the recognizer round after `hrec-latin`, 29 free Google Fonts (OFL) went there, chosen for game-like styles:
+  - pixel: DotGothic16;
+  - rounded and pop: Kiwi Maru, Mochiy Pop One, Hachi Maru Pop, Darumadrop One;
+  - brush and calligraphy: Yuji Syuku, Potta One, Reggae One;
+  - heavy display: Dela Gothic One, RocknRoll One, M PLUS 1p Black, Zen Kaku Gothic New Black, Kaisei Tokumin, Rampart One, Train One;
+  - handwritten: Yomogi, Klee One, Zen Kurenaido, Stick;
+  - mincho: Shippori Mincho, Hina Mincho, New Tegomin, Zen Antique, Kaisei Decol;
+  - plain gothic: BIZ UDPGothic Bold, Sawarabi Gothic, M PLUS 1p Medium, Zen Kaku Gothic New.
+  
+  The discovery isn't recursive, so a subfolder (`tools/synth/fonts/parked/`) keeps fonts out of a run.
 
 Results so far, on the validation sets:
 
@@ -200,7 +213,19 @@ How a frame is labelled (the module docstring has the details):
   - Furigana are `negatives`, never labels. rtr46's detector boxes them as lines of their own. The rule is `meikiocr.ocr._furigana_lines`: a kana-only line at most 0.65 as thick as a line with kanji, sitting just above it (or right of a vertical one).
   - A student line that touches no teacher box at all is a negative: a button glyph (R3), a counter, an icon, the uploader's "Cinematic Gameplay" watermark. The exception is when the teacher's recognizer, run on that box, reads at least 2 kana/kanji there with mean confidence ≥ `--veto-conf` (0.6). Then it's text the teacher's detector missed, such as a Hogwarts Legacy subtitle, and an `ignore` region.
   - In a 100-frame sample, 15 of the 16 negatives were right. The odd one out was a blurry Monster Hunter HUD label.
-  - With `--teacher-boxes` as well, the teacher's lines are labels without the student's agreement, so the lines the student misses are taught too. That only holds for lines where the teacher reads at least 2 kana/kanji with mean confidence ≥ `--miss-conf` (0.7); the others are ignore regions. A confidence guard alone wasn't enough: in `det-auth-tb-ft`'s labels, 282 of the 610 lines only the teacher found were counters ("10", "0"), button glyphs (R1, R2), the minimap's "N" and a score, all read confidently. They taught it to box icons again. Both directions follow one rule: the student is punished for being wrong, never for being right where the teacher is wrong.
+  - With `--teacher-boxes` as well, the teacher's lines are labels without the student's agreement, so the lines the student misses are taught too. That only holds for lines where the teacher reads at least 2 kana/kanji with mean confidence ≥ `--miss-conf` (0.7); the others are ignore regions. A confidence guard alone wasn't enough: in `det-auth-tb-ft`'s labels, 282 of the 610 lines only the teacher found were counters ("10", "0"), button glyphs (R1, R2), the minimap's "N" and a score, all read confidently. They taught it to box icons again.
+  - With `--teacher-text` as well, a line's text is trusted for the recognizer (`text_ok`) on the teacher's reading alone, whatever the student reads. The reading needs 2+ kana/kanji, mean confidence ≥ `--text-conf` (0.9) and no character below `--text-min-char` (0.6).
+    - Calibrated on the hand-labelled real sets (400 teacher lines matched to ground truth), with 2+ kana/kanji:
+
+      | Trusted when | Lines | Exact | CER |
+      | --- | --- | --- | --- |
+      | any reading | 306 | 56% | 9.7% |
+      | mean 0.7, lowest 0.4 (the old threshold) | 231 | 71% | 4.4% |
+      | mean 0.85, lowest 0.5 | 182 | 80% | 2.0% |
+      | mean 0.9, lowest 0.6 | 125 | 89% | 1.1% |
+
+    - On game frames alone that's 91% exact; on desktop pages only 54%, one more reason this is for game frames only.
+    - About 1 in 7 of the lines the teacher reads right are ones the student misreads, exactly the lines the agreement rule never let it train on. Both directions follow one rule: the student is punished for being wrong, never for being right where the teacher is wrong.
 - **`--tiles`:** read whole, a screen is shrunk to the teacher's 960×544 and capped at 64 lines, so the teacher misses most of a dense page. `--tiles` also has it read overlapping tiles at about its input size and merges the boxes. On a 2560×1440 Wikipedia page it then finds 157 lines instead of 64; on a dithered PC-98 game screen it still finds the one dialogue line.
 - **Validation sets:** use `--teacher-boxes`, which takes boxes from the teacher alone so the set doesn't favour the student's detector. `--demote-persistent` counts a label that recurs with the same text in the same place (an AUTO button, a HUD) once. Without it, one half-cut AUTO button made up most of a held-out game's labels.
 - **File names:** frames named after video titles have non-ASCII paths, which `cv2.imread` can't open on Windows. Everything here reads them through `np.fromfile`.

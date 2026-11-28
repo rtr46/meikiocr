@@ -95,17 +95,36 @@ class LineSampler:
     """Renders recognizer inputs and their character targets. `vocab` maps code point -> class index."""
 
     def __init__(self, vertical, vocab, corpus=None, fonts=None, exclude=None, seed=0, max_chars=None,
-                 pseudo=(), pseudo_ratio=0.0, random_ratio=0.1, latin_ratio=0.0):
+                 pseudo=(), pseudo_ratio=0.0, random_ratio=0.1, latin_ratio=0.0, pseudo_max_repeats=0,
+                 pseudo_hard_weight=1.0):
         """`pseudo`: records from training/pseudo_label.load_pseudo; their lines of this orientation (with
         every character in the vocabulary) are used a `pseudo_ratio` of the time instead of rendered ones.
+        With pseudo_max_repeats, at most that many lines with the same text are kept (dialogue stays on screen
+        over several frames). A line the student misread when it was labelled ("agrees": false, from
+        pseudo_label.py --teacher-text) is drawn pseudo_hard_weight times as often.
         `latin_ratio` of horizontal lines are Latin-script text (tools/synth/latin.py): English, URLs,
         commands, numbers, product names inside Japanese."""
         self.vertical = vertical
-        self.pseudo_lines = [(rec["image_path"], [(c["char"], c["bbox"]) for c in l["chars"]],
-                              int(min(l["bbox"][2] - l["bbox"][0], l["bbox"][3] - l["bbox"][1])))
-                             for rec in pseudo for l in rec["lines"]
-                             if l["is_vertical"] == vertical and l["chars"] and l.get("text_ok", True)
-                             and all(vocab_class(vocab, c["char"]) is not None for c in l["chars"])]
+        self.pseudo_lines, weights, seen = [], [], {}
+        for rec in pseudo:
+            for l in rec["lines"]:
+                if (l["is_vertical"] != vertical or not l["chars"] or not l.get("text_ok", True)
+                        or any(vocab_class(vocab, c["char"]) is None for c in l["chars"])):
+                    continue
+                text = "".join(c["char"] for c in l["chars"])
+                seen[text] = seen.get(text, 0) + 1
+                if pseudo_max_repeats and seen[text] > pseudo_max_repeats:
+                    continue
+                self.pseudo_lines.append((rec["image_path"], [(c["char"], c["bbox"]) for c in l["chars"]],
+                                          int(min(l["bbox"][2] - l["bbox"][0], l["bbox"][3] - l["bbox"][1]))))
+                weights.append(pseudo_hard_weight if l.get("agrees") is False else 1.0)
+        # cumulative weights for a weighted draw; None keeps the plain draw (and earlier runs' sequences)
+        self._pseudo_cum = None
+        if any(w != 1.0 for w in weights):
+            total, self._pseudo_cum = 0.0, []
+            for w in weights:
+                total += w
+                self._pseudo_cum.append(total)
         self.pseudo_ratio = pseudo_ratio if self.pseudo_lines else 0.0
         self._image_cache = (None, None)
         self.vocab = vocab
@@ -284,7 +303,10 @@ class LineSampler:
 
     def _pseudo_block(self):
         """A teacher-labeled line from a real screenshot, as (BGR image, [its chars], size)."""
-        path, chars, size = self.rng.choice(self.pseudo_lines)
+        if self._pseudo_cum is None:
+            path, chars, size = self.rng.choice(self.pseudo_lines)
+        else:
+            path, chars, size = self.rng.choices(self.pseudo_lines, cum_weights=self._pseudo_cum)[0]
         if self._image_cache[0] != path:
             data = np.fromfile(path, np.uint8)  # non-ASCII paths: cv2.imread can't open them on Windows
             self._image_cache = (path, cv2.imdecode(data, cv2.IMREAD_COLOR) if data.size else None)
@@ -420,15 +442,18 @@ try:
     class LineDataset(torch.utils.data.IterableDataset):
         """Endless samples; each DataLoader worker renders with its own seed."""
 
-        def __init__(self, vertical, vocab, stride, seed, pseudo=(), pseudo_ratio=0.0, latin_ratio=0.0):
+        def __init__(self, vertical, vocab, stride, seed, pseudo=(), pseudo_ratio=0.0, latin_ratio=0.0,
+                     pseudo_max_repeats=0, pseudo_hard_weight=1.0):
             self.vertical, self.vocab, self.stride, self.seed = vertical, vocab, stride, seed
             self.pseudo, self.pseudo_ratio, self.latin_ratio = pseudo, pseudo_ratio, latin_ratio
+            self.pseudo_max_repeats, self.pseudo_hard_weight = pseudo_max_repeats, pseudo_hard_weight
 
         def __iter__(self):
             info = torch.utils.data.get_worker_info()
             wid = info.id if info else 0
             sampler = LineSampler(self.vertical, self.vocab, seed=self.seed * 1000 + wid, pseudo=self.pseudo,
-                                  pseudo_ratio=self.pseudo_ratio, latin_ratio=self.latin_ratio)
+                                  pseudo_ratio=self.pseudo_ratio, latin_ratio=self.latin_ratio,
+                                  pseudo_max_repeats=self.pseudo_max_repeats, pseudo_hard_weight=self.pseudo_hard_weight)
             length = INPUT_VREC_HEIGHT if self.vertical else INPUT_REC_WIDTH
             while True:
                 img, t = sampler.sample()

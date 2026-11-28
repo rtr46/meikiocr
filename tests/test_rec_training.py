@@ -101,3 +101,22 @@ def test_vocab_class_maps_full_width_forms_to_the_teachers_ascii_classes():
     assert data.vocab_class(vocab, "？") == 0 and data.vocab_class(vocab, "！") == 1 and data.vocab_class(vocab, "１") == 3
     assert data.vocab_class(vocab, "漢") is None
     assert data.vocab_class(vocab, "…") is None          # NFKC "..." is three characters: no single class
+
+
+def test_pseudo_lines_are_capped_per_text_and_misread_ones_weighted():
+    gen = pytest.importorskip("generate")
+    fonts = gen.find_fonts()
+    if not fonts:
+        pytest.skip("no Japanese fonts")
+    vocab = {ord(c): i for i, c in enumerate("あいうかき")}
+    line = lambda text, **kw: {"is_vertical": False, "text_ok": True, "bbox": [0, 0, 60, 20],
+                               "chars": [{"char": c, "bbox": [i * 20, 0, i * 20 + 20, 20]} for i, c in enumerate(text)]} | kw
+    recs = [{"image_path": f"f{i}.png", "lines": [line("あいう", agrees=True)]} for i in range(5)]
+    recs.append({"image_path": "g.png", "lines": [line("かき", agrees=False), line("かき", text_ok=False)]})
+    kw = dict(corpus=gen.Corpus([(["あいう"], 1.0)]), fonts=fonts, exclude=set(), seed=1)
+    plain = data.LineSampler(False, vocab, pseudo=recs, **kw)
+    assert len(plain.pseudo_lines) == 6 and plain._pseudo_cum is None           # untrusted text is never used
+    capped = data.LineSampler(False, vocab, pseudo=recs, pseudo_max_repeats=2, pseudo_hard_weight=4.0, **kw)
+    assert [p for p, _, _ in capped.pseudo_lines] == ["f0.png", "f1.png", "g.png"]
+    assert capped._pseudo_cum == [1.0, 2.0, 6.0]                                  # the misread line weighs 4
+

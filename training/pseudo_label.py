@@ -38,6 +38,10 @@ labels without the second pipeline's agreement, so the student is also taught th
 only the ones where the teacher reads at least 2 kana/kanji with mean confidence >= --miss-conf; the
 others (unconfident reads, and the counters, button glyphs and map letters it reads confidently) are
 ignore regions. So the student is punished for a miss, never for being right where the teacher is wrong.
+With --teacher-text as well, a line's text is trusted ("text_ok", what training/rec learns from) on the
+teacher's reading alone when it reads 2+ kana/kanji with mean confidence >= --text-conf and no character
+below --text-min-char, whatever the student reads. Each line also records "agrees" (did the student read
+the same?): the lines it misread are the recognizer's hard examples, which the agreement rule never kept.
 
 --tiles makes the teacher much less conservative on dense text. Read whole, a screen is shrunk to the
 teacher's 960x544 and capped at 64 lines, so it misses most of a dense page. With --tiles it also reads
@@ -84,7 +88,7 @@ def _norm(s):
 
 
 def select_lines(results, det_boxes, min_line_conf, min_char_conf, agree=None, iou_threshold=0.5,
-                 min_box_conf=0.5, box_agree=True, alone_conf=None):
+                 min_box_conf=0.5, box_agree=True, alone_conf=None, teacher_text=None):
     """Splits a teacher's run_ocr results (index-aligned with det_boxes) into (labels, ignore boxes).
 
     Two levels of trust, because a detector needs only the box and a recognizer needs the text:
@@ -99,7 +103,12 @@ def select_lines(results, det_boxes, min_line_conf, min_char_conf, agree=None, i
     second pipeline has no box for (a line the student missed) is a label only when the teacher reads at least
     2 kana/kanji in it with mean >= alone_conf (teacher_reads_text): the student mustn't be taught to box what
     the teacher itself reads unconfidently (a heart, a texture), nor the counters, button glyphs (R1) and map
-    letters (N) it reads confidently but the labels don't count as text."""
+    letters (N) it reads confidently but the labels don't count as text.
+    With teacher_text = (mean, lowest), the text is trusted on the teacher's reading alone, whatever the second
+    pipeline reads: 2+ kana/kanji, mean confidence >= mean and no character below lowest (game frames only: on
+    the hand-labelled game screenshots, 0.9 / 0.6 gives 1.1% CER and 89% of lines exact). Each line then records
+    "agrees", whether the second pipeline read the same text there: the lines it misread are the recognizer's
+    hard examples, which the agreement rule above never lets it train on."""
     from metrics import iou
     lines, ignore = [], []
     for res, det in zip(results, det_boxes):
@@ -114,11 +123,16 @@ def select_lines(results, det_boxes, min_line_conf, min_char_conf, agree=None, i
         box_ok = mean >= min_box_conf and (near is None or not box_agree or bool(near))
         if box_ok and alone_conf is not None and near is not None and not near and not teacher_reads_text(res, alone_conf):
             box_ok = False
-        text_ok = (box_ok and mean >= min_line_conf and min(confs) >= min_char_conf
-                   and (near is None or any(_norm(t) == _norm(res["text"]) for t in near)))
+        agrees = near is not None and any(_norm(t) == _norm(res["text"]) for t in near)
+        if teacher_text is not None:
+            text_ok = box_ok and teacher_reads_text(res, teacher_text[0]) and min(confs) >= teacher_text[1]
+        else:
+            text_ok = (box_ok and mean >= min_line_conf and min(confs) >= min_char_conf
+                       and (near is None or agrees))
         if box_ok:
             lines.append({"text": res["text"], "is_vertical": res["is_vertical"], "bbox": box, "text_ok": text_ok,
-                          "chars": [{"char": c["char"], "bbox": c["bbox"], "conf": round(c["conf"], 4)} for c in chars]})
+                          "chars": [{"char": c["char"], "bbox": c["bbox"], "conf": round(c["conf"], 4)} for c in chars]}
+                         | ({"agrees": agrees} if teacher_text is not None else {}))
         else:
             ignore.append(union_box([det["bbox"], box]))
     return lines, ignore
@@ -301,6 +315,11 @@ def main():
     ap.add_argument("--miss-conf", type=float, default=0.7,
                     help="with --teacher-authority --teacher-boxes: a teacher line the second pipeline has no box for "
                          "is a label only when it holds 2+ kana/kanji read this confidently (else ignored)")
+    ap.add_argument("--teacher-text", action="store_true",
+                    help="with --teacher-authority: trust a line's text on the teacher's confident reading alone "
+                         "(2+ kana/kanji, --text-conf, --text-min-char), and record whether the student agreed")
+    ap.add_argument("--text-conf", type=float, default=0.9, help="with --teacher-text: mean character confidence")
+    ap.add_argument("--text-min-char", type=float, default=0.6, help="with --teacher-text: lowest character confidence")
     ap.add_argument("--per-source", type=int, default=0, help="frames per video, evenly spaced (0: all)")
     ap.add_argument("--include", help="regex: only file names matching it")
     ap.add_argument("--exclude", help="regex: skip file names matching it")
@@ -312,6 +331,8 @@ def main():
     args = ap.parse_args()
     if args.teacher_authority and not any((args.agree_det_model, args.agree_rec_model, args.agree_vrec_model)):
         ap.error("--teacher-authority needs a second pipeline (--agree-*) whose extra boxes it judges")
+    if args.teacher_text and not args.teacher_authority:
+        ap.error("--teacher-text only makes sense with --teacher-authority (game frames, where the teacher's word is final)")
 
     from meikiocr import MeikiOCR
     teacher_cfg = {"det_model": args.det_model, "rec_model": args.rec_model, "vrec_model": args.vrec_model}
@@ -355,7 +376,8 @@ def main():
                       sum(c["conf"] for c in r["chars"]) / len(r["chars"])) for r, d in read]
         lines, ignore = select_lines(results, det, args.min_line_conf, args.min_char_conf, agree,
                                      min_box_conf=args.min_box_conf, box_agree=not args.teacher_boxes,
-                                     alone_conf=args.miss_conf if args.teacher_authority and args.teacher_boxes else None)
+                                     alone_conf=args.miss_conf if args.teacher_authority and args.teacher_boxes else None,
+                                     teacher_text=(args.text_conf, args.text_min_char) if args.teacher_text else None)
         if found is not None and args.teacher_authority:
             from metrics import inside
             teacher_boxes = ([union_box([list(d["bbox"])] + [c["bbox"] for c in r["chars"]]) for r, d in zip(results, det)]
@@ -382,7 +404,8 @@ def main():
                      "min_char_conf": args.min_char_conf,
                      "ignore_conf": args.ignore_conf if second else None, "teacher_boxes": args.teacher_boxes,
                      "tiles": args.tiles, "teacher_authority": args.teacher_authority,
-                     "miss_conf": args.miss_conf if args.teacher_authority and args.teacher_boxes else None},
+                     "miss_conf": args.miss_conf if args.teacher_authority and args.teacher_boxes else None,
+                     "teacher_text": [args.text_conf, args.text_min_char] if args.teacher_text else None},
         }, ensure_ascii=False, indent=1), encoding="utf-8")
         print(f"[{i + 1}/{len(paths)}] {path.name}: {len(lines)} lines kept, {len(ignore)} ignored, "
               f"{len(negatives)} negatives", flush=True)

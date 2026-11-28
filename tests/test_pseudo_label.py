@@ -177,3 +177,20 @@ def test_a_miss_is_taught_only_when_the_teacher_reads_japanese_confidently():
     lines, _ = select_lines(res, det, 0.7, 0.4, agree, box_agree=False)
     assert len(lines) == 5                                      # without alone_conf, as before
 
+
+def test_teacher_text_trusts_a_confident_reading_whatever_the_student_reads():
+    def line(text, y, confs):
+        return {"text": text, "is_vertical": False,
+                "chars": [{"char": c, "bbox": [i * 20, y, i * 20 + 20, y + 20], "conf": confs[i]} for i, c in enumerate(text)]}
+    res = [line("あいう", 0, [0.95] * 3),          # the student read it the same: text_ok, agrees
+           line("かきく", 50, [0.95] * 3),         # the student misread it: still text_ok (a hard example)
+           line("さしす", 100, [0.99, 0.99, 0.5]),  # one doubtful character: not trusted
+           line("R1", 150, [0.95, 0.95])]          # confident, but no Japanese: not trusted
+    det = [{"bbox": [0, y, 60, y + 20]} for y in (0, 50, 100, 150)]
+    agree = [("あいう", [0, 0, 60, 20]), ("かさく", [0, 50, 60, 70]), ("さしす", [0, 100, 60, 120]), ("R1", [0, 150, 40, 170])]
+    lines, _ = select_lines(res, det, 0.7, 0.4, agree, teacher_text=(0.9, 0.6))
+    assert [(l["text"], l["text_ok"], l["agrees"]) for l in lines] == [
+        ("あいう", True, True), ("かきく", True, False), ("さしす", False, True), ("R1", False, True)]
+    lines, _ = select_lines(res, det, 0.7, 0.4, agree)                          # the agreement rule, as before
+    assert [l["text_ok"] for l in lines] == [True, False, True, True] and "agrees" not in lines[0]
+

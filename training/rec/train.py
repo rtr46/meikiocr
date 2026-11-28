@@ -168,6 +168,11 @@ def main():
     ap.add_argument("--val-every", type=int, default=5000)
     ap.add_argument("--pseudo-dir", help="teacher-labeled screenshots (training/pseudo_label.py) to mix in")
     ap.add_argument("--pseudo-ratio", type=float, default=0.3, help="share of lines drawn from --pseudo-dir")
+    ap.add_argument("--pseudo-max-repeats", type=int, default=0,
+                    help="keep at most this many pseudo lines with the same text (0: all)")
+    ap.add_argument("--pseudo-hard-weight", type=float, default=1.0,
+                    help="draw lines the student misread when labelled (pseudo_label.py --teacher-text) this many "
+                         "times as often")
     ap.add_argument("--latin-ratio", type=float, default=0.0,
                     help="share of horizontal lines that are Latin-script text (English, URLs, code, numbers)")
     ap.add_argument("--resume", action="store_true")
@@ -222,7 +227,8 @@ def main():
     if args.pseudo_dir:
         mon.say(f"{len(pseudo)} pseudo-labeled screens from {args.pseudo_dir}, ratio {args.pseudo_ratio}")
     loader = torch.utils.data.DataLoader(LineDataset(args.vertical, vocab, model.stride, args.seed + start, pseudo,
-                                                     args.pseudo_ratio, args.latin_ratio),
+                                                     args.pseudo_ratio, args.latin_ratio, args.pseudo_max_repeats,
+                                                     args.pseudo_hard_weight),
                                          batch_size=args.batch, num_workers=args.workers, pin_memory=True,
                                          persistent_workers=args.workers > 0,
                                          prefetch_factor=4 if args.workers else None)
