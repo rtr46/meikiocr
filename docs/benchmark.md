@@ -561,7 +561,7 @@ Their texts are excluded from training like every `bench/data` set's. CPU, `--io
 
 The candidate on Hotaru's branch `feat/desktop-detector-icons` has two parts ([training.md](training.md)):
 - the detector is `det-auth-tbj-ft` (run C), taught by rtr46's models on the training games what isn't text and which Japanese lines it missed;
-- the horizontal reader is `hrec-r4` (R4, retrained under the stricter benchmark guard): 34 fonts, then a short distillation from the second teacher on the training games and on other Steins;Gate frames;
+- the horizontal reader is `hrec-r4` (R4, retrained under the stricter benchmark guard): 34 fonts, then a short fine-tune on real lines from the training games and from other Steins;Gate frames;
 - the vertical reader is `vrec-ft`, as before.
 
 Same size and graphs as the shipped set (19.1 MB). Page CER, CPU, `--iou 0.3`:
@@ -580,6 +580,81 @@ Same size and graphs as the shipped set (19.1 MB). Page CER, CPU, `--iou 0.3`:
 - On games no model trained on (FF, Zelda, Steins;Gate; Steins;Gate is a seen game for R4), page CER falls by about a third, 0.264 -> 0.185. rtr46's models are still ahead there in meikiocr (0.131).
 - Desktop pages hold, and in meikiocr the candidate is the best of the four on game screenshots and Taiko. In Hotaru, Taiko's stylized song lists read worse than with the shipped set; that's run C's detector.
 - Reader alone, held-out dialogue: FF 99.6%, Zelda 100%, Steins;Gate 94.3% of characters right. `hrec-latin` gets 99.6 / 100 / 78.7%, rtr46's reader 98.3 / 100 / 95.8%.
+
+### Which part costs what: the swap test
+
+Every labelled frame read by the four detector x reader pairs, meikiocr, CPU (reports and pictures are private, from a scratch script; the pairs are `bench/evaluate.py --det-model ... --rec-model ...`). Page CER:
+
+| | rtr46's detector + rtr46's reader | rtr46's detector + R4 | run C + rtr46's reader | run C + R4 |
+| --- | --- | --- | --- | --- |
+| Final Fantasy | 0.120 | 0.129 | 0.122 | **0.114** |
+| Zelda | 0.426 | **0.380** | 0.490 | 0.498 |
+| Steins;Gate | **0.027** | 0.099 | 0.115 | 0.134 |
+| Taiko | 0.763 | 0.698 | 0.711 | **0.624** |
+| game screenshots | 0.180 | **0.162** | 0.180 | 0.164 |
+| desktop pages | 0.290 | 0.277 | 0.194 | **0.179** |
+
+- Zelda's loss is run C's detector: it boxes the hearts (read as dots or zeros) and stretches a line's box over the button icon beside it.
+- Steins;Gate's is the UI, not the dialogue, which every pair reads right on the frames checked. 9.4% of its labelled characters are "AUTO" and the stylized "YOU GOT TIPS": run C misses AUTO and R4 misreads both, even in rtr46's boxes. Run C also misses the large painted sign on one frame.
+- Desktop pages are run C's win, game screenshots R4's.
+
+Round 9 ([training.md](training.md#recognizer-students)) added detector E and readers R5, R6 and R6L. The readers stay within 0.005 of R4 everywhere. Detector E with R4 against run C with R4:
+
+| | game screenshots | desktop pages | held-out games | Taiko |
+| --- | --- | --- | --- | --- |
+| run C + R4 | **0.164** | 0.179 | 0.185 | **0.624** |
+| E + R4 | 0.171 | 0.180 | **0.176** | 0.651 |
+
+## The user's own desktop: real-desktop2
+
+`real-desktop` has 5 pages, and one of them (an old installer window with 9 px text) carries most of its errors, so it can't steer desktop work. Desktop is Hotaru's main use case, so `bench/data/real-desktop2` is 23 pages of the user's own desktop:
+- Japanese Wikipedia articles (sidebars, tables, citation marks);
+- a prefecture's tourism site (banners, news lists);
+- X in English (timelines, trends, embedded media);
+- the EDRDG/JMdict pages (mixed English and Japanese entries);
+- a search results page.
+
+Like every set in `bench/data` it's private, git-ignored and never trained on.
+
+How it was made:
+- **Capture:** `tools/capture/collect.py screen` saved the screen every 3 s while the user browsed (`bench/data/desktop-raw`, 83 frames).
+- **Picking:** 25 distinct screens were picked by eye. Each was cut to its most text-dense 800x500 window at native size, scored by how much text both pipelines read there.
+- **Draft labels:**
+  - Boxes come from both pipelines, matched at IoU 0.3 and averaged.
+  - Each box is read by three readers: rtr46's, R4 and the second teacher at full size.
+  - Two agreeing readings give the draft text.
+- **Correction by hand:** every line crop was read with the three readings beside it. Wrong text was fixed and junk boxes (icons, cut-off rows) dropped. Missed lines were added, and tiny or faded text became `ignore` regions; a label mostly inside one isn't judged, as `evaluate.py` treats predictions.
+- **Dropped pages:** two of the 25. One was the same screen twice; the other was an English-only VS Code window.
+- **Result:** 23 pages, 651 lines, 12,012 characters (8,730 in lines with kana or kanji).
+- **Style rules:**
+  - spaces are left out, as in the other real sets;
+  - lines cut by the crop edge are labelled as far as they're visible;
+  - each page's lines are in the pipeline's own reading order (`_reading_order` on the labelled boxes).
+
+Caveat: the draft text came from the models. Where all three made the same mistake and the crop was hard to read, a wrong label can have survived the check.
+
+CPU, `--iou 0.3`, meikiocr:
+
+| | page CER | line CER | small text (under 16 px) line CER | Japanese lines CER | Latin-only lines CER |
+| --- | --- | --- | --- | --- | --- |
+| rtr46's models | 0.173 | 0.169 | 0.169 | 0.133 | 0.262 |
+| run C + R4 (Desktop pages set) | 0.117 | 0.102 | 0.103 | 0.067 | **0.185** |
+| run C + R7 (citation marks) | **0.110** | **0.095** | **0.098** | **0.057** | |
+| run C + R6 | 0.116 | 0.102 | 0.104 | | |
+| detector E + R4 | 0.120 | 0.107 | 0.111 | | |
+| rtr46's detector + R4 | 0.139 | 0.132 | 0.121 | | |
+| run C + rtr46's reader | 0.137 | 0.126 | 0.130 | | |
+
+Readers alone (the labelled boxes, widened 0.1 of the line's thickness): rtr46's reader 0.110 line CER (47.5% of lines exact), R4 0.095 (50.1%), R6 0.093 (51.0%), R7 **0.082** (54.4%). In Hotaru, page CER is 0.116 with R4 and 0.110 with R7.
+
+- On the user's own desktop the new set reads about a third fewer characters wrong than rtr46's models. Each half helps: swapping in either the new detector or the new reader alone recovers part of the gain.
+- In lines with Japanese:
+  - kana and kanji are 1.2% wrong (rtr46's models 4.3%);
+  - punctuation and symbols are 20% wrong (33%);
+  - Latin letters and digits are 11% wrong (16%).
+- More than half of the symbol errors are `[` and `]`: Wikipedia's small raised citation marks (`[58]`), which both readers drop or misread. Recognizer round 10 ([training.md](training.md#recognizer-students)) draws such marks into synthetic lines. With it (R7), bracket errors fall from 82 to 12 and Japanese lines from 6.7% to 5.7% wrong; the other real sets hold.
+- Line CER is the steadier number here. Page CER joins every line in reading order, and on pages with a sidebar a slightly different box can change how sidebar entries interleave with the article. On d21, the new set's lines carry 46 errors but its page score counts 109.
+- Merged boxes are rare: each detector makes two boxes that swallow several labelled rows. Run C's one on d03 joins three body lines with the calligraphy image beside them.
 
 ## Rules for changes
 

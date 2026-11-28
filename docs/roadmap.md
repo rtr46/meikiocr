@@ -74,7 +74,16 @@ Layout rule: `meikiocr/` stays a lightweight inference package (numpy, opencv, o
 - [ ] Export with the identical ONNX I/O contract. Accept it only if CER stays within an agreed tolerance and it's measurably faster or better on vertical text
 
 - [ ] Voicing marks in small, chunky menu fonts: on the Sims' Create-a-Sim screen (`real-game/026`) every reader of ours reads ボ as ポ, ペ as ベ and ジ as シ (rtr46's reader doesn't). Synthetic lines heavy on dakuten / handakuten pairs at 10-16 px may fix it
-- [ ] Run C's detector sometimes widens a line's box over the icon beside it (the ◀ arrow before ペンキ on the same screen), which reads as an extra character
+- [ ] Run C's detector sometimes widens a line's box over the icon beside it (the ◀ arrow before ペンキ on the same screen, the ZR button in Zelda), which reads as an extra character. Detector E fixes Zelda's, but cuts ellipses off
+- [ ] Icon junk without retraining: a pipeline rule that drops lines read as only dots, zeros or symbols with low confidence (Zelda's hearts), tuned on frames outside the benchmark
+- [ ] Stylized Latin UI labels ("AUTO", "YOU GOT TIPS"): run C misses them and R4 misreads them; they're 9.4% of Steins;Gate's labelled characters. Decide whether the benchmark should also report a Japanese-only page CER
+- [ ] More real footage beyond the six training videos: round 9 showed more frames of the same videos don't move the reader
+- [x] A real desktop benchmark: `real-desktop2`, 23 pages of the user's own desktop (651 lines), hand-corrected three-reader drafts
+- [x] Desktop symbols: Wikipedia citation marks (`[58]`) were most of the reader's symbol errors in Japanese desktop lines. Round 10 (`--cite-ratio`, `hrec-r7`): bracket errors 82 -> 12, desktop page CER 0.117 -> 0.110 (Hotaru 0.116 -> 0.110), the other real sets hold
+- [x] Ship `hrec-r7` in Hotaru's Desktop pages set (everyday desktop 0.116 -> 0.110 there, the other sets hold)
+- [ ] A models release with `hrec-r7` (packaged in `training/release/2026-11-28-r7`; publishing is the user's call)
+- [ ] Desktop Latin text: Latin-only lines are 18.5% wrong against 6.7% for Japanese lines; narrow letters (i, l, r, t) in small proportional fonts get dropped
+- [ ] Browser-rendered desktop training pages with exact labels (needs Playwright as a dev-only dependency: ask first)
 
 ## Comparisons and docs
 

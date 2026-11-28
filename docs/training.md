@@ -107,6 +107,11 @@ They're scored with the current recognizers in meikiocr (CPU, `--iou 0.3`); the 
 - **A's speed is unchanged.** Its graph is the same as `det-icons-ft`'s; only the weights differ. A clean timing (median per screen, passes 2-3, nothing else running) gave 143 against 148 ms on game screenshots, 169 against 177 on the held-out games, 190 against 231 on Taiko and 560 against 513 on desktop pages. The desktop figure rests on 5 pages whose passes varied by more than that.
   - The dashboard's 2x (`ms_per_image`) was measured while labelling ran on the same CPU.
 - **B** gets the lines back (held-out recall 0.900, the best) and is the best on the game screenshots. But 282 of the 610 lines only the teacher found were counters, button glyphs and the minimap's "N", so it relearned to box icons. The miss rule now needs 2+ kana/kanji. Run C (`det-auth-tbj-ft`, the fixed labels) and run D (`det-auth5-ft`, plus SpongeBob as a fifth game) test it.
+- **E** (`det-auth-all-ft`) is run C's recipe on every frame of its four games: 6,108 frames against C's 1,129 (350 per game), labelled the same way. It learned the icons better and some text worse. Page CER with the R4 reader, against run C:
+  - Zelda 0.498 -> 0.399, better on 9 frames and worse on none. It stops boxing the hearts, and the line beside the ZR button no longer stretches over it. rtr46's models get 0.426 there.
+  - Final Fantasy 0.114 -> 0.132: it cuts the ellipsis off lines like "レイン：……。", since a dot run looks like the icon junk it learned to leave out.
+  - Steins;Gate 0.134 -> 0.133, game screenshots 0.164 -> 0.171, desktop pages 0.179 -> 0.180, Taiko 0.624 -> 0.651.
+  - Held-out games overall 0.185 -> 0.176, precision 0.857 -> 0.878. The validation sets move within about 0.01 (Steins;Gate frames 0.853 -> 0.860).
 - Hotaru's Desktop pages set ships A (branch `feat/desktop-detector-icons`). Measured there: held-out games 0.267 -> 0.248 (precision 0.827 -> 0.888), desktop pages 0.179 -> 0.193, game screenshots 0.180 -> 0.198.
 
 ## Recognizer students
@@ -134,7 +139,7 @@ They're scored with the current recognizers in meikiocr (CPU, `--iou 0.3`); the 
 - **Export**: `python training/rec/export.py training/runs/<name>/best.pt --out vrec.onnx` writes the ONNX file and checks it against PyTorch. A vertical student's file carries the metadata `meikiocr.vrec_seg_crop = "0,0"`, because it reads segmentation-detector boxes as they are (see [architecture.md](architecture.md#segmentation-detector)).
 - **Pseudo-labels**: with `--pseudo-dir`, some lines come from real screenshots, but only lines whose text the labeller trusts (`text_ok`).
   - By default `text_ok` needs the student to read the same text, so the student never trains on the lines it gets wrong. On game frames, `pseudo_label.py --teacher-text` trusts the teacher's confident reading alone (see below), and marks the lines the student misread (`"agrees": false`).
-  - `training/second_teacher.py` adds a second, independent teacher: another Japanese recognizer, loaded from a folder outside the repository. A line's text is then trusted only where rtr46's reader and the second teacher read it identically (2+ kana/kanji).
+  - `training/second_teacher.py` adds a second, independent teacher: another Japanese recognizer, loaded from outside the repository (`--module`, `--model`). A line's text is then trusted only where rtr46's reader and the second teacher read it identically (2+ kana/kanji).
     - On the hand-labelled real sets, agreed lines are 97.4% exact (CER 0.21%) on the held-out games, 96.4% on the game screenshots and 91.7% on desktop pages. rtr46's confidence gate alone gives 89% and 1.1%.
     - On the five training games' 13,185 horizontal lines, the two agree on 8,635. That's 2,000 more than the confidence gate trusted, and 570 of its lines drop out.
     - With `--distill`, the second teacher is the teacher on its own wherever it's confident. The thresholds are mean ≥ 0.95 and lowest ≥ 0.5; on the hand-labelled real game sets that gives 87.8% exact and CER 1.4%, on 53% of the lines.
@@ -190,6 +195,35 @@ R2 and R3 each ran 10k iterations. Characters wrong, per set:
   - Result: Steins;Gate dialogue 85.5% -> 94.7% of characters right, 10 of 21 lines perfect. rtr46's reader: 95.8%, 6 of 21. Without the two leaked lines it's 94.5% and 9 of 19, against rtr46's 95.4% and 4 of 19.
   - Held-out games 0.098 -> 0.065. FF, Zelda, Taiko, desktop pages and the unseen fonts stay within noise of R1.
   - Steins;Gate is no longer an unseen game for this reader; FF, Zelda and Taiko are.
+- Round 9 tried more of the same footage. Every frame of the six training videos was labelled (6,928, up from 3,899; `training/pseudo/rec-all`), and the second teacher read the lines from full-size crops (`second_teacher.py --frame full`). On 1080p frames that reads better than fitting the frame to 960x544 first, which halves small text. Each run is R4's recipe from R1, changing one thing:
+  - `hrec-r5`: R4's frames, full-size labels;
+  - `hrec-r6`: every frame (15,439 trusted lines against 13,099);
+  - `hrec-r6l`: every frame, 8k iterations instead of 3k.
+
+  | | held-out games | game screenshots | desktop pages | Taiko | unseen fonts |
+  | --- | --- | --- | --- | --- | --- |
+  | `hrec-r4` (R4) | 0.065 | **0.127** | 0.170 | **0.322** | 0.053 |
+  | `hrec-r5` | **0.063** | 0.136 | 0.171 | 0.332 | 0.053 |
+  | `hrec-r6` | 0.064 | 0.146 | **0.165** | 0.329 | 0.053 |
+  | `hrec-r6l` | 0.068 | 0.134 | 0.170 | **0.322** | **0.052** |
+
+  None is a step: every real set moves within noise, and the game screenshots, made of games none of them trained on, get slightly worse. In the full pipeline all four are within 0.005 page CER of R4 on every set. More frames from the same six videos repeat what the reader already knows; new games or new fonts would be new information.
+- Round 10 targets the commonest desktop symbol error. On the user's own desktop pages ([benchmark.md](benchmark.md#the-users-own-desktop-real-desktop2)), more than half of the reader's symbol mistakes in Japanese lines are Wikipedia's small raised citation marks.
+  - With `--cite-ratio R`, that share of horizontal rendered lines gets 1-2 citation marks after random characters: `[58]`, `[要出典]`, `[注釈3]` or a run like `[2][3]`. They're drawn at 0.55-0.7 of the size, with their tops at the line's top, usually in link blue (light blue on dark panels).
+  - At 0, nothing changes, not even the random draws.
+  - `hrec-r7` continues from R4 on R4's data (3k iterations, lr 1e-4) with citation marks on 15% of lines; `hrec-r7c` is the same without them, as a control.
+  - On the user's desktop pages, read alone: R4 0.095, R7c 0.094, R7 **0.082** line CER. In Japanese lines, bracket errors fall from 82 to 12. Symbols go from 20% to 11% wrong, Latin letters and digits from 10.8% to 8.9%, kana and kanji from 1.2% to 1.1%. The control moves none of them, so the gain is the citation marks, not the extra training.
+  - Full pipeline with run C, page CER:
+
+    | | user's desktop | game screenshots | old desktop pages | held-out games | Taiko |
+    | --- | --- | --- | --- | --- | --- |
+    | R4, meikiocr | 0.117 | 0.164 | **0.179** | 0.185 | **0.624** |
+    | R7c, meikiocr | 0.116 | 0.167 | 0.180 | 0.186 | 0.628 |
+    | R7, meikiocr | **0.110** | **0.160** | 0.180 | **0.183** | **0.624** |
+    | R4, Hotaru | 0.116 | 0.177 | 0.182 | **0.185** | **0.730** |
+    | R7, Hotaru | **0.110** | **0.174** | **0.181** | 0.186 | **0.730** |
+
+  - Read alone, the game screenshots' small-text lines get worse with both R7 and R7c (0.075 -> 0.129 and 0.124 line CER, on few characters). That comes from the extra training, not the marks, and the full pipeline on that set still improves.
 
 The horizontal student was faster than the teacher, but worse on the benchmark's short lines. Full pipeline with the seg detector:
 
