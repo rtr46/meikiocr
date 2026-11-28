@@ -121,6 +121,18 @@ def size_bucket(size):
     return next(name for name, lo, hi in SIZE_BUCKETS if lo <= size < hi)
 
 
+def gt_read_boxes(gt, pad=0.1):
+    """The labelled line boxes, widened as the segmentation detector boxes lines (pad x the line's thickness on every
+    side, as training/rec validates), for --gt-boxes: the recognizers read them with no detector involved."""
+    out = []
+    for l in gt["lines"]:
+        x1, y1, x2, y2 = l["bbox"]
+        d = pad * ((x2 - x1) if l.get("is_vertical") else (y2 - y1))
+        out.append([max(0, int(round(x1 - d))), max(0, int(round(y1 - d))),
+                    min(gt["width"], int(round(x2 + d))), min(gt["height"], int(round(y2 + d)))])
+    return out
+
+
 def evaluate_image(gt, results, det_boxes, iou_threshold, normalize=True):
     # gt["ignore"]: regions the labels don't judge (an uploader's watermark, say); a predicted line mostly inside one
     # is dropped, so it's neither a hit nor a false line
@@ -238,6 +250,8 @@ def main():
     ap.add_argument("--rec-threshold", type=float, default=0.1)
     ap.add_argument("--punct-factor", type=float, default=1.0)
     ap.add_argument("--iou", type=float, default=0.5, help="IoU threshold for line matching")
+    ap.add_argument("--gt-boxes", action="store_true",
+                    help="read the labelled line boxes instead of detecting: scores the recognizers alone")
     ap.add_argument("--no-normalize", action="store_true", help="Don't NFKC-normalize text before scoring")
     ap.add_argument("--dump-predictions", help="Also write the raw OCR output per image to this JSON file")
     ap.add_argument("--limit", type=int, default=None, help="Only use the first N images")
@@ -252,6 +266,8 @@ def main():
         print(f"warning: {len(pending)} label file(s) are pre-filled and not reviewed yet "
               f"(meta.reviewed is false), e.g. {', '.join(pending[:3])}", file=sys.stderr)
 
+    if args.gt_boxes and args.hotaru:
+        ap.error("--gt-boxes needs the Python engine (Hotaru only takes whole images)")
     if args.hotaru:
         engine = HotaruEngine(args.hotaru)
     else:
@@ -272,7 +288,7 @@ def main():
     per_image, latencies, predictions = [], [], {}
     for path, gt in items:
         image = load(path)
-        results, det_boxes, ms = engine.run(image)
+        results, det_boxes, ms = engine.read(image, gt_read_boxes(gt)) if args.gt_boxes else engine.run(image)
         latencies.append(ms)
         if args.dump_predictions:
             predictions[path.name] = results

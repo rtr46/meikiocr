@@ -539,6 +539,24 @@ meikiocr, CPU, `--iou 0.3`:
 - The new detector finds more lines and boxes less decoration. It still boxes the waveforms as "WwWw", but rtr46's detector misses whole title columns.
 - So rtr46's models aren't the better reader on every game. That's why their labels are trusted only on training frames that resemble the games they read well (`pseudo_label.py --teacher-authority`, [training.md](training.md)).
 
+## Readers alone: fonts they have and haven't seen
+
+`bench/evaluate.py --gt-boxes` scores the recognizers without a detector. They read the labelled line boxes, widened 0.1 of the line's thickness on every side, as the segmentation detector boxes lines and as `training/rec` validates. Detection errors can't blur a comparison of readers. It runs on the Python engine only.
+
+Two synthetic sets with exact labels, horizontal only, JPEG, same generator settings (`tools/synth/generate.py --count 300 --vertical-ratio 0.0 --jpeg`):
+- `rec-test-seen` (`--seed 7001`): the 12 fonts the current students trained on.
+- `rec-test-unseen` (`--seed 7000`, 757 lines, 7,450 characters): 7 free fonts kept in `tools/synth/fonts/test-only/` and never trained on. One per style: DotGothic16 (pixel), Dela Gothic One (heavy), Yuji Syuku (brush), Yomogi (handwritten), Hachi Maru Pop (pop), Shippori Mincho Bold, Zen Kaku Gothic New Black.
+
+Their texts are excluded from training like every `bench/data` set's. CPU, `--iou 0.3`, character error rate per line (share of lines read exactly):
+
+| | `rec-test-seen` | `rec-test-unseen` | real-heldout | real-game | real-desktop | Taiko |
+| --- | --- | --- | --- | --- | --- | --- |
+| rtr46's readers | 0.026 (0.844) | **0.048 (0.732)** | **0.039 (0.738)** | **0.099 (0.672)** | 0.192 (0.331) | 0.384 (0.403) |
+| `hrec-latin` / `vrec-ft` | **0.005 (0.962)** | 0.076 (0.626) | 0.129 (0.650) | 0.171 (0.443) | **0.181 (0.375)** | **0.367 (0.318)** |
+
+- On fonts it trained on, the student is five times more accurate than rtr46's reader. On fonts it hasn't seen, its error is 15 times higher, while rtr46's only doubles. It learned its 12 fonts rather than the characters, and that is the Steins;Gate dialogue failure (79% of characters right against rtr46's 98%).
+- So the next recognizer round changes only the fonts: 34 instead of 12 (`hrec-fonts`, [training.md](training.md#recognizer-students)). `rec-test-unseen` is its yardstick, with exact labels and enough characters to see a 0.5% change. The 21 Steins;Gate dialogue lines can't show that.
+
 ## Rules for changes
 
 1. Pipeline refactors: `--dump-predictions` output must be byte-identical before and after.

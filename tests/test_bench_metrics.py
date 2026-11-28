@@ -115,3 +115,11 @@ def test_size_buckets():
             "chars": [{"bbox": [0, 2, 10, 14]}, {"bbox": [10, 0, 20, 15]}]}
     assert evaluate.line_size(line) == 15
     assert evaluate.line_size(dict(line, size=12)) == 12
+
+
+def test_gt_read_boxes_widen_like_the_seg_detector():
+    from evaluate import gt_read_boxes
+    gt = {"width": 100, "height": 100,
+          "lines": [{"bbox": [10, 10, 60, 30], "is_vertical": False}, {"bbox": [80, 5, 90, 95], "is_vertical": True}]}
+    assert gt_read_boxes(gt) == [[8, 8, 62, 32], [79, 4, 91, 96]]   # 0.1 x the thickness (20 / 10 px) on every side
+

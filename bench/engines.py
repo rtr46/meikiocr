@@ -43,6 +43,14 @@ class PythonEngine:
         det_boxes = self.ocr.run_detection(image, conf_threshold=self.det_threshold)
         return results, det_boxes, ms
 
+    def read(self, image, boxes):
+        """Recognition only: reads the given line boxes ([x1, y1, x2, y2]) the way run_ocr reads detected ones."""
+        det_boxes = [{"bbox": list(b)} for b in boxes]
+        t0 = time.perf_counter()
+        results = self.ocr._recognize_boxes(image, det_boxes, self.params["rec_threshold"],
+                                            self.params["punct_conf_factor"])
+        return results, det_boxes, (time.perf_counter() - t0) * 1000
+
 
 def hotaru_to_results(ocr_result):
     """Converts a Hotaru `OcrResult` (src/shared/api.ts) into (results, det_boxes).
