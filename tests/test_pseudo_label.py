@@ -207,12 +207,10 @@ def test_second_teacher_trusts_only_identical_japanese_readings():
     assert teacher_box([0, 0, 2, 2], 0.5, 960, 540) is None   # too small to read
 
 
-def test_distill_maps_teacher_cells_back_to_frame_pixels():
-    from types import SimpleNamespace as NS
-    from second_teacher import teacher_chars
-    ln = NS(chars=[NS(text="あ", x0=0.0, x1=10.0), NS(text="い", x0=10.0, x1=21.0)])
-    # the crop started at x 49 of a frame scaled by 0.5; the line spans rows 200-220 of the full frame
-    out = teacher_chars(ln, (49, 99, 102, 12), 0.5, [100, 200, 300, 220])
-    assert out == [{"char": "あ", "bbox": [98.0, 200, 118.0, 220], "conf": 1.0},
-                   {"char": "い", "bbox": [118.0, 200, 140.0, 220], "conf": 1.0}]
-
+def test_distill_overrules_only_substitutions_on_the_first_teachers_boxes():
+    from second_teacher import overrule
+    chars = [{"char": "遠", "bbox": [0, 0, 20, 20], "conf": 0.9}, {"char": "野", "bbox": [20, 0, 40, 20], "conf": 0.9},
+             {"char": "槙", "bbox": [40, 0, 60, 20], "conf": 0.4}]
+    assert overrule(chars, "遠野模") == [chars[0], chars[1], {"char": "模", "bbox": [40, 0, 60, 20], "conf": 0.4}]
+    assert overrule(chars, "遠野槙久") is None        # an added character has no box to take
+    assert overrule(chars, "遠野") is None

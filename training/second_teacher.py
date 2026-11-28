@@ -20,10 +20,12 @@ the second teacher's agree after NFKC and with 2+ kana/kanji in it; the first te
 also gets "teacher2" (the second teacher's text). Vertical lines are left untrusted (the second teacher reads rows only).
 
 With --distill, the second teacher is the teacher on its own: a line's text becomes the second teacher's reading wherever the second teacher is confident
-(mean character confidence >= --conf, none below --min-char, 2+ kana/kanji), whatever the first teacher read. Its
-characters keep the first teacher's boxes where the two texts are identical, else the second teacher's character cells (along the
-line, the line's full height). On the hand-labelled real game sets the second teacher at 0.95 / 0.5 is 87.8% exact (CER 1.4%) on
-53% of the lines.
+(mean character confidence >= --conf, none below --min-char, 2+ kana/kanji), whatever the first teacher read. On
+the hand-labelled real game sets the second teacher at 0.95 / 0.5 is 87.8% exact (CER 1.4%) on 53% of the lines.
+Character boxes always come from the first teacher. The second teacher's own character positions sit up to
+half a character off its ink, so training on them taught wrong character centres. So the second teacher overrules the first
+teacher only where both read the same number of characters (substitutions: its characters on the first teacher's
+boxes); where it adds or drops characters the line isn't trusted.
 """
 
 import argparse
@@ -63,12 +65,12 @@ def agree(first, second, min_japanese=2):
     return bool(a) and a == norm(second) and japanese_chars(a) >= min_japanese
 
 
-def teacher_chars(ln, box, scale, line_bbox):
-    """The second teacher's greedy characters as [{'char', 'bbox', 'conf'}] in frame px: each one's cell along the line (crop px from
-    `box` (x, y, w, h) in the scaled frame) across the line's full height."""
-    x = box[0]
-    return [{"char": c.text, "bbox": [round((x + c.x0) / scale, 1), line_bbox[1], round((x + c.x1) / scale, 1), line_bbox[3]],
-             "conf": 1.0} for c in ln.chars]
+def overrule(chars, text):
+    """The first teacher's characters ([{'char', 'bbox', ...}]) relabelled with the second teacher's text, when that
+    has as many characters (substitutions only); None when it adds or drops characters."""
+    if len(text) != len(chars):
+        return None
+    return [dict(c, char=t) for c, t in zip(chars, text)]
 
 
 def main():
@@ -114,10 +116,13 @@ def main():
             ln = rec.read(np.ascontiguousarray(g[y:y + h, x:x + w]), invert=bool(dark))
             line["teacher2"] = ln.text
             if args.distill:
-                ok = (ln.conf_mean >= args.conf and ln.conf_min >= args.min_char and japanese_chars(norm(ln.text)) >= 2
-                      and len(ln.chars) == len(ln.text))
+                ok = ln.conf_mean >= args.conf and ln.conf_min >= args.min_char and japanese_chars(norm(ln.text)) >= 2
                 if ok and not agree(line["text"], ln.text):
-                    line["text"], line["chars"] = ln.text, teacher_chars(ln, box, sc, line["bbox"])
+                    chars = overrule(line["chars"], ln.text)
+                    if chars is None:
+                        ok = False
+                    else:
+                        line["text"], line["chars"], line["overruled"] = ln.text, chars, True
                 line["text_ok"] = ok
             else:
                 line["text_ok"] = agree(line["text"], line["teacher2"])
