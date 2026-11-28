@@ -3,9 +3,13 @@
 
 analyze() counts one val image's hits and misses by text size and orientation; ValStats sums them
 and summarize() turns the sums into the val record's metrics. render_preview() draws what the model
-sees: ground truth (green when found, red when missed), false positives (orange) and the
-probability map as a heatmap beside the image.
+sees: ground truth (green when found, red when missed), false positives (orange), regions the labels
+don't judge (grey) and the probability map as a heatmap beside the image. pick_real_previews() chooses
+the real screenshots previewed at each validation.
 """
+
+import re
+from pathlib import Path
 
 import cv2
 import numpy as np
@@ -13,7 +17,7 @@ import numpy as np
 # (name, min px, max px) on the line's font size (ground truth) or box thickness (predictions)
 SIZE_BUCKETS = (("small", 0, 16), ("medium", 16, 24), ("large", 24, 10**9))
 
-GREEN, RED, ORANGE = (60, 200, 60), (40, 40, 230), (0, 150, 255)  # BGR
+GREEN, RED, ORANGE, GREY = (60, 200, 60), (40, 40, 230), (0, 150, 255), (160, 160, 160)  # BGR
 
 
 def size_bucket(px):
@@ -87,8 +91,11 @@ class ValStats:
 def pick_preview_items(items, n=4):
     """Fixed val images to preview at every validation: the most small-text, vertical, large-text and
     dense screens, then the rest in order. items are (path, lines)."""
-    if n <= 0:
-        return []
+    return sorted(preview_order(items)[:n]) if n > 0 else []
+
+
+def preview_order(items):
+    """Indices of items, most small-text, vertical, large-text and dense screen first, then the rest in order."""
     keys = [lambda ls: sum(size_bucket(l["size"]) == "small" for l in ls),
             lambda ls: sum(bool(l.get("is_vertical")) for l in ls),
             lambda ls: sum(size_bucket(l["size"]) == "large" for l in ls),
@@ -99,16 +106,45 @@ def pick_preview_items(items, n=4):
             if i not in chosen:
                 chosen.append(i)
                 break
-    chosen += [i for i in range(len(items)) if i not in chosen]
-    return sorted(chosen[:n])
+    return chosen + [i for i in range(len(items)) if i not in chosen]
 
 
-def render_preview(image, prob, lines, pred, matched, label="", max_width=1920):
+def real_preview_order(items):
+    """Indices of real screenshots: the densest screen of each source in turn, then each source's next
+    densest. A source is the file name's leading letters (ff-000015 -> ff, zelda-002142 -> zelda), so a
+    set of several games shows each of them before repeating one. (preview_order's text-size keys don't
+    suit real frames: at full resolution nearly every line counts as large, so they all tie.)"""
+    groups = {}
+    for i, item in enumerate(items):
+        groups.setdefault(re.match(r"[A-Za-z]*", Path(str(item[0])).stem).group().lower(), []).append(i)
+    queues = [sorted(g, key=lambda i: (-len(items[i][1]), Path(str(items[i][0])).stem)) for _, g in sorted(groups.items())]
+    out = []
+    while any(queues):
+        out += [q.pop(0) for q in queues if q]
+    return out
+
+
+def pick_real_previews(sets, n):
+    """Real screenshots to preview at every validation: n items taken in turn from each set (sets are
+    [(name, items)], items as load_val gives them), each set in real_preview_order (the densest screen of
+    each source first). Returns [(set name, item)]."""
+    queues = [(name, [items[i] for i in real_preview_order(items)]) for name, items in sets if items]
+    out = []
+    while len(out) < n and any(q for _, q in queues):
+        for name, q in queues:
+            if q and len(out) < n:
+                out.append((name, q.pop(0)))
+    return out
+
+
+def render_preview(image, prob, lines, pred, matched, label="", max_width=1920, ignore=()):
     """Side-by-side BGR image: boxes on the screen (left) and the probability heatmap (right)."""
     h, w = image.shape[:2]
     left = image.copy()
     t = max(1, round(max(h, w) / 1000))
     hit_pred = set(matched.values())
+    for x1, y1, x2, y2 in ignore:
+        cv2.rectangle(left, (int(x1), int(y1)), (int(x2), int(y2)), GREY, t)
     for gi, line in enumerate(lines):
         x1, y1, x2, y2 = (int(round(v)) for v in line["bbox"])
         cv2.rectangle(left, (x1, y1), (x2, y2), GREEN if gi in matched else RED, t + (gi not in matched))

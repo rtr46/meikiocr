@@ -150,7 +150,7 @@ input[type=range] { width: 240px; max-width: 100%; }
     </div>
     <div class="key" style="margin-bottom:8px">
       <span><b style="border-color:#3cc83c"></b><span data-tip="key_found" tabindex="0">found</span></span><span><b style="border-color:#e62828"></b><span data-tip="key_missed" tabindex="0">missed</span></span>
-      <span><b style="border-color:#ff9600"></b><span data-tip="key_fp" tabindex="0">false positive</span></span><span class="muted">right half: <span data-tip="key_prob" tabindex="0">probability map</span></span>
+      <span><b style="border-color:#ff9600"></b><span data-tip="key_fp" tabindex="0">false positive</span></span><span><b style="border-color:#a0a0a0"></b><span data-tip="key_ignore" tabindex="0">not judged</span></span><span class="muted">right half: <span data-tip="key_prob" tabindex="0">probability map</span></span>
     </div>
     <div class="previews" id="previews"></div>
   </section>
@@ -219,13 +219,15 @@ const TIPS = {
   worst: ["Worst images", "The validation screens with the lowest F1. Their file names are in bench/data/det-val, and the worst one is shown in the previews."],
   found: ["Found", "Real lines that were matched by a predicted box."],
   events: ["Events", "Notable moments: a new best checkpoint, loss spikes (more than 3x the moving average), NaN losses, resumes and run end."],
-  previews: ["Prediction previews", "What the model actually predicts on a few validation screens at each validation: 4 fixed screens (most small text, most vertical, most large text, densest) plus the current worst. Use the slider to step through validations. Click an image to open it full size."],
+  previews: ["Prediction previews", "What the model actually predicts at each validation. Mostly real screenshots from the hand-labelled benchmark sets, taken in turn from the held-out games, desktop pages, Taiko and the game screenshots: the densest screen of each game or page first. Plus the synthetic set's current worst. The real ones are for watching only: they never count towards F1 or pick the best checkpoint. Use the slider to step through validations. Click an image to open it full size."],
   key_found: ["Found (green)", "Real text lines the model found."],
   key_missed: ["Missed (red)", "Real text lines with no matching predicted box."],
   key_fp: ["False positive (orange)", "Predicted boxes that don't match any real line."],
   key_prob: ["Probability map", "The model's raw output: for each pixel, how likely it is to be the core of a text line (bright means likely). Boxes come from thresholding this map at 0.5 and growing each blob back to the line's full size."],
   tag_fixed: ["Fixed screen", "Shown at every validation, so you can watch the same screen improve."],
-  tag_worst: ["Worst screen", "The validation screen with the lowest F1 at this validation."],
+  tag_real: ["Real screenshot", "A hand-labelled screenshot from a benchmark set, shown at every validation. Display only: it isn't scored into F1 and never picks the best checkpoint."],
+  tag_worst: ["Worst screen", "The synthetic validation screen with the lowest F1 at this validation."],
+  key_ignore: ["Not judged (grey)", "Regions the labels don't judge (a watermark, a title hidden behind a character). A box mostly inside one is left out."],
 };
 const tipAttr = (key) => TIPS[key] ? ` data-tip="${key}" tabindex="0"` : "";
 const tipped = (key, text) => TIPS[key] ? `<span${tipAttr(key)}>${text}</span>` : text;
@@ -633,7 +635,7 @@ function renderPreviews(d) {
   const html = v.previews.map((p) => {
     const src = `/runs/${encodeURIComponent(S.run)}/previews/${encodeURIComponent(p.file)}`;
     return `<figure><a href="${src}" target="_blank"><img loading="lazy" src="${src}" alt="${esc(p.image)}"></a>
-      <figcaption>${esc(p.image)} · ${tipped("tag_" + p.tag, p.tag)} · F1 ${p.f1.toFixed(3)}</figcaption></figure>`;
+      <figcaption>${p.set ? esc(p.set) + " / " : ""}${esc(p.image)} · ${tipped("tag_" + p.tag, p.tag)} · F1 ${p.f1.toFixed(3)}</figcaption></figure>`;
   }).join("");
   if ($("previews").dataset.key !== S.run + v.iter) { $("previews").innerHTML = html; $("previews").dataset.key = S.run + v.iter; }
 }

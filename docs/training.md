@@ -214,7 +214,12 @@ python training/watch.py run1 --port 8677 --no-open
 - cards: progress, time left, speed, loss, best and latest val F1, GPU memory/utilisation/temperature, model config
 - charts (hover for values): training loss and its parts on a log scale with adjustable smoothing, val P/R/F1 (and CER for a recognizer), recall by text size and orientation, precision by box thickness, learning rate, grad norm, text-pixel share, it/s, data-wait and GPU, with the best checkpoint marked. "Compare with" overlays another run as dashed lines.
 - the validation table. For a detector run, clicking a row shows its **error breakdown**: recall by size and orientation, precision by thickness, missed lines, false positives and the 5 worst val images.
-- **prediction previews** for each validation of a detector run: 4 fixed val screens (the most small-text, vertical, large-text and dense ones) plus the worst-scoring screen. Found lines are green, missed lines red, false positives orange, and the probability map is on the right. A slider steps through the validations to show how predictions develop.
+- **prediction previews** for each validation of a detector run, mostly real screenshots:
+  - `--previews` (10) screens from the hand-labelled real sets, taking turns between `real-heldout`, `real-desktop`, `real-heldout-taiko` and `real-game` (whichever exist; `--preview-data DIR` picks others). Each set gives the densest screen of each game or page first, so all three held-out games show.
+  - The synthetic set's worst-scoring screen.
+  - The real screenshots are for watching only. They're scored for their caption, but never into F1, and never pick best.pt, so the benchmark sets aren't fitted to.
+  - Found lines are green, missed lines red, false positives orange, regions the labels don't judge grey, and the probability map is on the right. A slider steps through the validations to show how predictions develop.
+  - Without any real set, the fixed previews are synthetic screens (the most small-text, vertical, large-text and dense ones).
 
 Runs from before `metrics.jsonl` existed are read from their `log.txt`. Their losses, speed and val P/R/F1 by size show up, but they have no previews, GPU data or breakdown.
 
