@@ -72,3 +72,7 @@ Layout rule: `meikiocr/` stays a lightweight inference package (numpy, opencv, o
 - [x] Horizontal recognizer student: `hrec-ft` (data fixed) beat the teacher on every synthetic set but couldn't read Latin script on real screenshots (desktop horizontal CER 0.198 -> 0.377). With Latin lines (`--latin-ratio`, `hrec-latin`): synth-v2 horizontal CER 0.024 -> 0.003, real desktop 0.198 -> 0.184, real games level (0.146 / 0.147); page CER 0.204 -> 0.193 and 0.190 -> 0.185 with the seg detector. 7.7 MB against 18.6 MB, in the package
 - [ ] Horizontal student's weak spots: voicing marks (ボ/ポ, こ/ご), large game text (24+ px), dot runs, tiny menu text; with Hotaru's D-FINE boxes it loses on games (page CER 0.141 -> 0.153)
 - [ ] Export with the identical ONNX I/O contract. Accept it only if CER stays within an agreed tolerance and it's measurably faster or better on vertical text
+
+## Comparisons and docs
+
+- [ ] Rewrite the README from scratch (the user's plan), once the current model rounds settle
