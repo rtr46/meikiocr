@@ -5,9 +5,7 @@
 [![models: lgpl 3.0](https://img.shields.io/badge/models-lgpl%203.0-blue.svg)](https://www.gnu.org/licenses/lgpl-3.0.html)
 [![upstream](https://img.shields.io/badge/upstream-rtr46%2Fmeikiocr-yellow)](https://github.com/rtr46/meikiocr)
 
-A fork of [rtr46/meikiocr](https://github.com/rtr46/meikiocr), the local OCR for Japanese video games. This fork is the lab
-behind Hotaru Reader's text reader: it trains smaller models with rtr46's models
-as teachers, and measures them against rtr46's on real screenshots.
+A fork of [rtr46/meikiocr](https://github.com/rtr46/meikiocr), the local OCR for Japanese video games. This fork trains smaller models with rtr46's models as teachers, and measures them against rtr46's on real screenshots.
 
 ---
 
@@ -19,7 +17,7 @@ as teachers, and measures them against rtr46's on real screenshots.
 | horizontal reader | `recognize.onnx` | 7.7 MB | 1.84 M | `hrec-r7` |
 | vertical reader | `recognize-vertical.onnx` | 7.6 MB | 1.84 M | `vrec-ft` |
 
-They're in the [releases](https://github.com/seanmcbroom/meikiocr/releases), each with its training checkpoint (`checkpoints/*.pt`, to fine-tune from) and a `MODELS.md` with SHA-256 sums. Hotaru ships them as its "Desktop pages" models. To use them in meikiocr:
+They're in the [releases](https://github.com/seanmcbroom/meikiocr/releases), each with its training checkpoint (`checkpoints/*.pt`, to fine-tune from) and a `MODELS.md` with SHA-256 sums.. To use them in meikiocr:
 
 ```python
 from meikiocr import MeikiOCR
@@ -37,11 +35,10 @@ Without those arguments meikiocr downloads and runs rtr46's models, as upstream 
 
 ---
 
-## trust me bro benchmarks
+# trust me bro benchmarks
 
 rtr46's models against the latest ones, on one PC (Ryzen 5 1600, GTX 1070) in one session. "meikiocr" is this
-repository's Python pipeline; "Hotaru" is Hotaru Reader's own TypeScript port of it, with rtr46's models as its "Games"
-set and the new ones as its "Desktop pages" set.
+repository's Python pipeline; "hotaru" is Hotaru Reader's own TypeScript port of it.
 
 ### Accuracy
 
@@ -145,12 +142,12 @@ right; this one reads the line perfectly, like rtr46's (both 0.00):
 
 ![a Steins;Gate dialogue line, read perfectly by both](docs/images/benchmark/steinsgate-dialogue.jpg)
 
-Zelda dialogue with furigana: rtr46's detector boxes the furigana as lines of their own, the new one leaves them out
+Zelda dialogue with furigana: rtr46's detector boxes Link's tunic as lines of their own, the new one leaves them out
 (0.53 against 0.00):
 
 ![Zelda dialogue with furigana](docs/images/benchmark/zelda-furigana.jpg)
 
-A Taiko no Tatsujin quiz screen, with the big 第7問 banner only the new detector finds (0.73 against 0.21):
+A Taiko no Tatsujin quiz screen (0.73 against 0.21):
 
 ![a Taiko quiz screen](docs/images/benchmark/taiko-quiz.jpg)
 
