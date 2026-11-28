@@ -166,6 +166,26 @@ Results so far, on the validation sets:
 
 The vertical student's benchmark results are in [benchmark.md](benchmark.md#vertical-recognizer-student).
 
+**Font and real-line rounds for the horizontal student.** Scored alone on the labelled line boxes (`bench/evaluate.py --gt-boxes`, [benchmark.md](benchmark.md#readers-alone-fonts-they-have-and-havent-seen)):
+- `hrec-fonts` (R1): `hrec-latin`'s recipe, 20k iterations, with 34 fonts instead of 12.
+- `hrec-2t` (R2): from R1, plus the real lines both teachers agree on.
+- `hrec-r3` (R3): from R1, plus the second teacher's confident readings, half the lines real.
+
+R2 and R3 each ran 10k iterations. Characters wrong, per set:
+
+| | held-out games | game screenshots | desktop pages | Taiko | unseen fonts | Steins;Gate dialogue right |
+| --- | --- | --- | --- | --- | --- | --- |
+| rtr46's reader | **0.039** | **0.099** | 0.192 | 0.384 | 0.048 | 95.8% |
+| `hrec-latin` | 0.129 | 0.171 | 0.181 | 0.367 | 0.076 | 78.7% |
+| `hrec-fonts` (R1) | 0.098 | 0.139 | **0.163** | 0.329 | 0.051 | **85.5%** |
+| `hrec-2t` (R2) | 0.110 | 0.133 | 0.169 | **0.326** | **0.047** | 84.2% |
+| `hrec-r3` (R3) | 0.105 | 0.137 | 0.171 | 0.340 | 0.052 | 84.8% |
+
+- More fonts is what helped: R1 improved every real set by 10-24% and closed the unseen-font gap to rtr46's reader.
+- Real lines from the five training games, however they were labelled, didn't add to it: R2 and R3 are within noise of R1.
+- Steins;Gate's dialogue font draws strokes with gaps (た in two pieces reads as 太, と's stroke ends as ど). None of the training games or fonts has that style, and a teacher can only correct the student on what the training frames show. The next levers are a broken-stroke augmentation for synthetic lines, or real frames from a game with a related font.
+- R1 is the candidate for Hotaru.
+
 The horizontal student was faster than the teacher, but worse on the benchmark's short lines. Full pipeline with the seg detector:
 
 | Set | Teacher's line CER | Student's line CER | Lines read exactly: teacher / student | Read time (median) |
