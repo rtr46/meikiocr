@@ -103,10 +103,14 @@ class LineSampler:
         every character in the vocabulary) are used a `pseudo_ratio` of the time instead of rendered ones.
         With pseudo_max_repeats, at most that many lines with the same text are kept (dialogue stays on screen
         over several frames). A line the student misread when it was labelled ("agrees": false, from
-        pseudo_label.py --teacher-text) is drawn pseudo_hard_weight times as often.
+        pseudo_label.py --teacher-text) is drawn pseudo_hard_weight times as often. A pseudo line whose text (NFKC,
+        no spaces, 4+ characters) is a line of any benchmark set is never used, like the corpus lines, so a frame
+        pool from a test game's video (its other frames) can't teach the test lines themselves.
         `latin_ratio` of horizontal lines are Latin-script text (tools/synth/latin.py): English, URLs,
         commands, numbers, product names inside Japanese."""
         self.vertical = vertical
+        self.exclude = benchmark_texts() if exclude is None else exclude
+        held_out = {t for t in (unicodedata.normalize("NFKC", e) for e in self.exclude) if len(t) >= 4}
         self.pseudo_lines, weights, seen = [], [], {}
         for rec in pseudo:
             for l in rec["lines"]:
@@ -114,6 +118,8 @@ class LineSampler:
                         or any(vocab_class(vocab, c["char"]) is None for c in l["chars"])):
                     continue
                 text = "".join(c["char"] for c in l["chars"])
+                if "".join(unicodedata.normalize("NFKC", text).split()) in held_out:
+                    continue
                 seen[text] = seen.get(text, 0) + 1
                 if pseudo_max_repeats and seen[text] > pseudo_max_repeats:
                     continue
@@ -132,7 +138,6 @@ class LineSampler:
         self.vocab = vocab
         self.corpus = corpus if corpus is not None else G.Corpus.default()
         self.fonts = fonts if fonts is not None else G.find_fonts()
-        self.exclude = benchmark_texts() if exclude is None else exclude
         self.rng = random.Random(seed)
         self.max_chars = max_chars or (24 if vertical else 48)
         self.length = INPUT_VREC_HEIGHT if vertical else INPUT_REC_WIDTH

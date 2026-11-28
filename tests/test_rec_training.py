@@ -120,3 +120,19 @@ def test_pseudo_lines_are_capped_per_text_and_misread_ones_weighted():
     assert [p for p, _, _ in capped.pseudo_lines] == ["f0.png", "f1.png", "g.png"]
     assert capped._pseudo_cum == [1.0, 2.0, 6.0]                                  # the misread line weighs 4
 
+
+def test_pseudo_lines_never_include_benchmark_lines():
+    gen = pytest.importorskip("generate")
+    fonts = gen.find_fonts()
+    if not fonts:
+        pytest.skip("no Japanese fonts")
+    vocab = {ord(c): i for i, c in enumerate("あいうえおかきくけこ?")}
+    line = lambda text: {"is_vertical": False, "text_ok": True, "bbox": [0, 0, 60, 20],
+                         "chars": [{"char": c, "bbox": [i * 20, 0, i * 20 + 20, 20]} for i, c in enumerate(text)]}
+    recs = [{"image_path": "f.png", "lines": [line("あいうえ?"), line("かきくけこ"), line("おか")]}]
+    kw = dict(corpus=gen.Corpus([(["あいう"], 1.0)]), fonts=fonts, seed=1, pseudo=recs)
+    # a test line, labelled with a full-width "？" and a space: the same text after NFKC, so it's left out;
+    # a 2-character benchmark line is too generic to hold back
+    sampler = data.LineSampler(False, vocab, exclude={"あいうえ？", "おか"}, **kw)
+    assert sorted("".join(c for c, _ in chars) for _, chars, _ in sampler.pseudo_lines) == ["おか", "かきくけこ"]
+
