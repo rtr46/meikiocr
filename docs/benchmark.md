@@ -483,7 +483,7 @@ python bench/compare_shots.py bench/data/real-game/011.jpg --package "rtr46's mo
 ## Held-out game frames
 
 55 frames from three games that no model here was trained on, 160 lines:
-- 20 from Final Fantasy Resonance and 20 from The Legend of Zelda: Ocarina of Time (remake), from the user's gameplay videos (`bench/data/Japanese Gameplay`). The frames are 12-15 s apart and picked evenly over time among those where either pipeline found Japanese text.
+- 20 from Final Fantasy Resonance and 20 from The Legend of Zelda: Ocarina of Time (remake), from the user's gameplay videos (`bench/data/gameplay-videos`). The frames are 12-15 s apart and picked evenly over time among those where either pipeline found Japanese text.
 - 15 Steins;Gate ELITE dialogue frames from the held-out video.
 
 They're in `bench/data/real-heldout` (git-ignored). Claude Code labelled them from both pipelines' boxes and checked every line against the image, with the rules above. Frames that turned out to have no real text (only HUD hearts and icons) were swapped for the next candidate. The uploader's "Cinematic Gameplay" watermark is an `ignore` region: a predicted line mostly inside one isn't scored (`evaluate.py`), since no game shows it.
@@ -509,6 +509,35 @@ Side-by-sides of every frame, with rtr46's models on the left and the new ones o
 python bench/compare_shots.py bench/data/real-heldout/*.jpg --package "rtr46's models=DIR" \
     --package "new models=DIR" --text 8 --out training/release/tmbb/shots/heldout
 ```
+
+### A harder held-out game: Taiko no Tatsujin
+
+`bench/data/real-heldout-taiko` (git-ignored) holds 20 frames of a Taiko no Tatsujin let's play, spread evenly over its 28 minutes (one every 12 s, `tools/capture/collect.py`). It's kept apart from `real-heldout` so the numbers above stay comparable.
+
+The game is a stress test:
+- vertical song titles in heavy outlined lettering, side by side in the song lists;
+- lyrics, scores and judgement popups over loud patterns;
+- quiz screens with four player panels.
+
+It has 201 lines (41 vertical) and 35 ignore regions. The labels follow the rules above, plus:
+- **Left out:** the ドン/カッ note markers, scores, combo counts, quiz points and timers, the 1P-4P tags, and the 魂 / 新 / 福 badges. These are treated like button glyphs and counters.
+- **Decoration:** repeating background patterns (祭, the umbrella banners, music waveforms). A box there counts as a false line.
+- **Ignore regions:** titles set as vertical Latin, which neither recognizer reads sideways (Ridge Racer, SEKAI NO OWARI); titles hidden behind the drums or arrows or cut by the screen edge; and text fading in or out mid-animation.
+- **Reading order:** lines are placed in the pipeline's own order (`_reading_order`). Each song-list column is a block of its own, ordered by its top edge, so a few pixels' difference in where a predicted column starts can reorder the page. Here line CER is the steadier number.
+
+meikiocr, CPU, `--iou 0.3`:
+
+| | page CER | line CER | vertical line CER | det recall | det precision |
+| --- | --- | --- | --- | --- | --- |
+| `upstream` | 0.763 | 0.751 | 0.679 | 0.736 | 0.578 |
+| `newdet` | 0.716 | 0.719 | | **0.861** | **0.715** |
+| `newrec` | 0.701 | 0.636 | | 0.736 | 0.578 |
+| `new` | **0.638** | **0.610** | **0.341** | **0.861** | **0.715** |
+
+- On this game the new models win everywhere, the reverse of the three games above.
+- The vertical student reads the stylized vertical titles twice as well (line CER 0.679 -> 0.341).
+- The new detector finds more lines and boxes less decoration. It still boxes the waveforms as "WwWw", but rtr46's detector misses whole title columns.
+- So rtr46's models aren't the better reader on every game. That's why their labels are trusted only on training frames that resemble the games they read well (`pseudo_label.py --teacher-authority`, [training.md](training.md)).
 
 ## Rules for changes
 
