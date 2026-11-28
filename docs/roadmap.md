@@ -73,6 +73,9 @@ Layout rule: `meikiocr/` stays a lightweight inference package (numpy, opencv, o
 - [ ] Horizontal student's weak spots: voicing marks (ボ/ポ, こ/ご), large game text (24+ px), dot runs, tiny menu text; with Hotaru's D-FINE boxes it loses on games (page CER 0.141 -> 0.153)
 - [ ] Export with the identical ONNX I/O contract. Accept it only if CER stays within an agreed tolerance and it's measurably faster or better on vertical text
 
+- [ ] Voicing marks in small, chunky menu fonts: on the Sims' Create-a-Sim screen (`real-game/026`) every reader of ours reads ボ as ポ, ペ as ベ and ジ as シ (rtr46's reader doesn't). Synthetic lines heavy on dakuten / handakuten pairs at 10-16 px may fix it
+- [ ] Run C's detector sometimes widens a line's box over the icon beside it (the ◀ arrow before ペンキ on the same screen), which reads as an extra character
+
 ## Comparisons and docs
 
-- [ ] Rewrite the README from scratch (the user's plan), once the current model rounds settle
+- [x] Rewrite the README from scratch: it's now the trust me bro benchmarks of the latest models against rtr46's (accuracy on four real sets, speed, size, ten screenshots with the text each side read), where to get the models and their checkpoints, what was trained, and a short usage section
