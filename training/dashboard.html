@@ -219,7 +219,7 @@ const TIPS = {
   worst: ["Worst images", "The validation screens with the lowest F1. Their file names are in bench/data/det-val, and the worst one is shown in the previews."],
   found: ["Found", "Real lines that were matched by a predicted box."],
   events: ["Events", "Notable moments: a new best checkpoint, loss spikes (more than 3x the moving average), NaN losses, resumes and run end."],
-  previews: ["Prediction previews", "What the model actually predicts at each validation. Mostly real screenshots from the hand-labelled benchmark sets, taken in turn from the held-out games, desktop pages, Taiko and the game screenshots: the densest screen of each game or page first. Plus the synthetic set's current worst. The real ones are for watching only: they never count towards F1 or pick the best checkpoint. Use the slider to step through validations. Click an image to open it full size."],
+  previews: ["Prediction previews", "What the model actually predicts at each validation. Mostly real screenshots from the hand-labelled benchmark sets, taken in turn from the held-out games, desktop pages, Taiko and the game screenshots: the densest screen of each game or page first. They are for watching only: they never count towards F1 or pick the best checkpoint. Use the slider to step through validations. Click an image to open it full size."],
   key_found: ["Found (green)", "Real text lines the model found."],
   key_missed: ["Missed (red)", "Real text lines with no matching predicted box."],
   key_fp: ["False positive (orange)", "Predicted boxes that don't match any real line."],
@@ -632,7 +632,9 @@ function renderPreviews(d) {
   sl.value = idx;
   const v = withP[idx];
   $("plabel").textContent = `iter ${v.iter} · F1 ${f3(v.f1)} (${idx + 1} of ${withP.length})`;
-  const html = v.previews.map((p) => {
+  // beside real screenshots, a run's synthetic worst is left out (runs before that change recorded one)
+  const shown = v.previews.some((p) => p.tag === "real") ? v.previews.filter((p) => p.tag !== "worst") : v.previews;
+  const html = shown.map((p) => {
     const src = `/runs/${encodeURIComponent(S.run)}/previews/${encodeURIComponent(p.file)}`;
     return `<figure><a href="${src}" target="_blank"><img loading="lazy" src="${src}" alt="${esc(p.image)}"></a>
       <figcaption>${p.set ? esc(p.set) + " / " : ""}${esc(p.image)} · ${tipped("tag_" + p.tag, p.tag)} · F1 ${p.f1.toFixed(3)}</figcaption></figure>`;

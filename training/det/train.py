@@ -17,11 +17,12 @@ sizing, _boxes_from_text_map and _suppress_contained_boxes, then line boxes matc
 (precision / recall / F1, recall by text size and orientation). With --extra-val, "f1" is the mean F1
 over all the sets and each set's own numbers are logged with its name as prefix.
 
-The prediction previews are mostly real screenshots: --previews of them, taken in turn from the
-hand-labelled sets in --preview-data (by default the benchmark's real sets that exist), plus the
-synthetic set's worst screen. They're for watching only: no real screenshot is scored into "f1" or
-picks best.pt, so the benchmark sets stay unfitted. Without any real set, the fixed previews are
-synthetic screens as before. Outputs go to
+The prediction previews are real screenshots: --previews of them, taken in turn from the
+hand-labelled sets in --preview-data (by default the benchmark's real sets that exist). They're for
+watching only: no real screenshot is scored into "f1" or picks best.pt, so the benchmark sets stay
+unfitted. Without any real set, the previews are synthetic screens and the synthetic set's worst, as
+before. (Its worst tends to be a near-empty screen with two 9 px labels, so it isn't shown beside real
+ones; the breakdown lists the worst synthetic screens.) Outputs go to
 training/runs/<name>/: log.txt, metrics.jsonl, previews/, last.pt, best.pt (by "f1"). Progress shows in
 a live terminal panel; for charts and the prediction previews run `python training/watch.py` (see
 docs/training.md).
@@ -91,8 +92,8 @@ def detect(model, image, max_side, conf_threshold=0.5):
 
 def evaluate(model, items, max_side, preview=(), preview_dir=None, it=0, progress=None, real_previews=()):
     """Scores the val set. With a preview_dir, also renders the items whose index is in preview, then the
-    real_previews ([(set name, item)], rendered but not scored into the result), then the worst-scoring
-    image. ms_per_image counts detection only, not image loading or scoring."""
+    real_previews ([(set name, item)], rendered but not scored into the result), then, without real
+    previews, the worst-scoring image. ms_per_image counts detection only, not image loading or scoring."""
     model.eval()
     stats, previews, by_name = ValStats(), [], {}
     t, det_time = time.perf_counter(), 0.0
@@ -129,7 +130,7 @@ def evaluate(model, items, max_side, preview=(), preview_dir=None, it=0, progres
             pred = drop_ignored(pred, ignore)
             matched = match_boxes([l["bbox"] for l in lines], [p["bbox"] for p in pred], 0.5)
             save_preview(path, lines, image, pred, prob, matched, "real", ignore, source)
-    if preview_dir is not None and out["worst"]:
+    if preview_dir is not None and out["worst"] and not real_previews:
         path, lines, ignore = items[by_name[out["worst"][0]["image"]]]
         image = imread(path)
         pred, prob = detect(model, image, max_side)
@@ -183,7 +184,7 @@ def main():
     ap.add_argument("--resume", action="store_true", help="continue from runs/<name>/last.pt")
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--previews", type=int, default=10,
-                    help="screens to preview at each validation, plus the synthetic set's worst (0: none)")
+                    help="screens to preview at each validation (0: none)")
     ap.add_argument("--preview-data", action="append", default=None,
                     help="hand-labelled real screenshots to preview from, in turn (repeatable; default: "
                          "bench/data/real-heldout, real-desktop, real-heldout-taiko, real-game where present); "
@@ -241,8 +242,7 @@ def main():
     real_previews = pick_real_previews([(d.name, load_val(d)) for d in preview_dirs], args.previews)
     preview_items = set() if real_previews else set(pick_preview_items(val, args.previews))
     if real_previews:
-        mon.say(f"previews: {len(real_previews)} real screenshots from {', '.join(d.name for d in preview_dirs)}, "
-                f"plus the synthetic worst")
+        mon.say(f"previews: {len(real_previews)} real screenshots from {', '.join(d.name for d in preview_dirs)}")
     extra_val = [(Path(d).name.replace("-", "_"), load_val(d)) for d in args.extra_val]
 
     model.train()
