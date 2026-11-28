@@ -135,4 +135,8 @@ def test_pseudo_lines_never_include_benchmark_lines():
     # a 2-character benchmark line is too generic to hold back
     sampler = data.LineSampler(False, vocab, exclude={"あいうえ？", "おか"}, **kw)
     assert sorted("".join(c for c, _ in chars) for _, chars, _ in sampler.pseudo_lines) == ["おか", "かきくけこ"]
+    # a typewriter effect's half-typed copy of a long test line, and a longer line holding one, are left out too
+    recs = [{"image_path": "f.png", "lines": [line("あいうえおかきく"), line("こあいうえおかきくけこか"), line("かきくけこあい")]}]
+    sampler = data.LineSampler(False, vocab, exclude={"あいうえおかきくけこ"}, **(kw | {"pseudo": recs}))
+    assert ["".join(c for c, _ in chars) for _, chars, _ in sampler.pseudo_lines] == ["かきくけこあい"]
 

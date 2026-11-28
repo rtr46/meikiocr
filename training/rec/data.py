@@ -103,14 +103,28 @@ class LineSampler:
         every character in the vocabulary) are used a `pseudo_ratio` of the time instead of rendered ones.
         With pseudo_max_repeats, at most that many lines with the same text are kept (dialogue stays on screen
         over several frames). A line the student misread when it was labelled ("agrees": false, from
-        pseudo_label.py --teacher-text) is drawn pseudo_hard_weight times as often. A pseudo line whose text (NFKC,
-        no spaces, 4+ characters) is a line of any benchmark set is never used, like the corpus lines, so a frame
-        pool from a test game's video (its other frames) can't teach the test lines themselves.
+        pseudo_label.py --teacher-text) is drawn pseudo_hard_weight times as often. A pseudo line is never used
+        when its text (NFKC, no spaces) is a line of any benchmark set (4+ characters), or, at 8+ characters, is part
+        of one or contains one, like the corpus lines: so a frame pool from a test game's video (its other frames)
+        can't teach the test lines themselves, nor the half-typed copies a typewriter text effect leaves in the
+        frames before them.
         `latin_ratio` of horizontal lines are Latin-script text (tools/synth/latin.py): English, URLs,
         commands, numbers, product names inside Japanese."""
         self.vertical = vertical
         self.exclude = benchmark_texts() if exclude is None else exclude
         held_out = {t for t in (unicodedata.normalize("NFKC", e) for e in self.exclude) if len(t) >= 4}
+        held_long = "\0".join(t for t in held_out if len(t) >= 8)
+        held_long_set = {t for t in held_out if len(t) >= 8}
+
+        def is_held_out(text):
+            t = "".join(unicodedata.normalize("NFKC", text).split())
+            if t in held_out:
+                return True
+            if len(t) < 8:
+                return False
+            return t in held_long or any(t[i:j] in held_long_set for i in range(len(t) - 7)
+                                         for j in range(i + 8, len(t) + 1))
+
         self.pseudo_lines, weights, seen = [], [], {}
         for rec in pseudo:
             for l in rec["lines"]:
@@ -118,7 +132,7 @@ class LineSampler:
                         or any(vocab_class(vocab, c["char"]) is None for c in l["chars"])):
                     continue
                 text = "".join(c["char"] for c in l["chars"])
-                if "".join(unicodedata.normalize("NFKC", text).split()) in held_out:
+                if is_held_out(text):
                     continue
                 seen[text] = seen.get(text, 0) + 1
                 if pseudo_max_repeats and seen[text] > pseudo_max_repeats:

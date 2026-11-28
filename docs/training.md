@@ -184,7 +184,12 @@ R2 and R3 each ran 10k iterations. Characters wrong, per set:
 - More fonts is what helped: R1 improved every real set by 10-24% and closed the unseen-font gap to rtr46's reader.
 - Real lines from the five training games, however they were labelled, didn't add to it: R2 and R3 are within noise of R1.
 - Steins;Gate's dialogue font draws strokes with gaps (た in two pieces reads as 太, と's stroke ends as ど). None of the training games or fonts has that style, and a teacher can only correct the student on what the training frames show. The next levers are a broken-stroke augmentation for synthetic lines, or real frames from a game with a related font.
-- R1 is the candidate for Hotaru.
+- `hrec-r4a` (R4) follows the lead the Steins;Gate font gave: from R1, a short distillation from the second teacher (3k iterations, lr 2e-4, half the lines real) that also sees the 378 Steins;Gate pool frames.
+  - Its labels add 108 trusted Steins;Gate lines; the test frames themselves aren't used.
+  - training/rec drops real lines that are benchmark lines. That removed 11 Steins;Gate lines still on screen in neighbouring frames. Two half-typed copies (the game types its dialogue out) slipped past that exact match; the guard now also drops real lines of 8+ characters that are part of a test line or contain one.
+  - Result: Steins;Gate dialogue 85.5% -> 94.7% of characters right, 10 of 21 lines perfect. rtr46's reader: 95.8%, 6 of 21. Without the two leaked lines it's 94.5% and 9 of 19, against rtr46's 95.4% and 4 of 19.
+  - Held-out games 0.098 -> 0.065. FF, Zelda, Taiko, desktop pages and the unseen fonts stay within noise of R1.
+  - Steins;Gate is no longer an unseen game for this reader; FF, Zelda and Taiko are.
 
 The horizontal student was faster than the teacher, but worse on the benchmark's short lines. Full pipeline with the seg detector:
 
