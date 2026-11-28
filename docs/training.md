@@ -134,6 +134,9 @@ They're scored with the current recognizers in meikiocr (CPU, `--iou 0.3`); the 
 - **Export**: `python training/rec/export.py training/runs/<name>/best.pt --out vrec.onnx` writes the ONNX file and checks it against PyTorch. A vertical student's file carries the metadata `meikiocr.vrec_seg_crop = "0,0"`, because it reads segmentation-detector boxes as they are (see [architecture.md](architecture.md#segmentation-detector)).
 - **Pseudo-labels**: with `--pseudo-dir`, some lines come from real screenshots, but only lines whose text the labeller trusts (`text_ok`).
   - By default `text_ok` needs the student to read the same text, so the student never trains on the lines it gets wrong. On game frames, `pseudo_label.py --teacher-text` trusts the teacher's confident reading alone (see below), and marks the lines the student misread (`"agrees": false`).
+  - `training/second_teacher.py` adds a second, independent teacher: another Japanese recognizer, loaded from a folder outside the repository. A line's text is then trusted only where rtr46's reader and the second teacher read it identically (2+ kana/kanji).
+    - On the hand-labelled real sets, agreed lines are 97.4% exact (CER 0.21%) on the held-out games, 96.4% on the game screenshots and 91.7% on desktop pages. rtr46's confidence gate alone gives 89% and 1.1%.
+    - On the five training games' 13,185 horizontal lines, the two agree on 8,635. That's 2,000 more than the confidence gate trusted, and 570 of its lines drop out.
   - `--pseudo-hard-weight W` draws those misread lines W times as often.
   - `--pseudo-max-repeats N` keeps at most N lines with the same text, because dialogue stays on screen across several frames.
 - **Fonts**: synthetic lines use the Windows Japanese fonts, any installed in the user's font folder, and any in `tools/synth/fonts/` (git-ignored, never shipped). For the recognizer round after `hrec-latin`, 29 free Google Fonts (OFL) went there, chosen for game-like styles:

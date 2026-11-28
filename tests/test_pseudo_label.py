@@ -194,3 +194,15 @@ def test_teacher_text_trusts_a_confident_reading_whatever_the_student_reads():
     lines, _ = select_lines(res, det, 0.7, 0.4, agree)                          # the agreement rule, as before
     assert [l["text_ok"] for l in lines] == [True, False, True, True] and "agrees" not in lines[0]
 
+
+def test_second_teacher_trusts_only_identical_japanese_readings():
+    from second_teacher import agree, teacher_box
+    assert agree("ラインは出てる？", "ラインは出てる?")     # the same after NFKC
+    assert agree("あいう えお", "あいうえお")              # spaces don't count
+    assert not agree("ラインは出てる", "ラインは出でる")   # one character differs
+    assert not agree("AUTO", "AUTO")                       # identical, but no Japanese to learn
+    assert not agree("", "")
+    # a 20 px line in a 1920x1080 frame scaled to 960x540, widened 0.1 x its height per side
+    assert teacher_box([100, 200, 300, 220], 0.5, 960, 540) == (49, 99, 102, 12)
+    assert teacher_box([0, 0, 2, 2], 0.5, 960, 540) is None   # too small to read
+
