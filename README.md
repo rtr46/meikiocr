@@ -9,6 +9,37 @@ A fork of [rtr46/meikiocr](https://github.com/rtr46/meikiocr), the local OCR for
 
 ---
 
+## Why this fork exists
+
+rtr46's meikiocr was made for video games, and it reads them well. This fork is for general desktop use: web pages, PDFs,
+chat apps and games alike. It's the OCR lab for Hotaru Reader, a popup dictionary for the whole Windows desktop that runs
+beside whatever is on screen.
+
+On desktop screens the upstream detector runs into two limits, and both are part of the model itself:
+
+- **It sees every screen shrunk to 960x544.** A 2560x1440 screen is shrunk to 37% of its size, so 12 px text becomes
+  about 4.5 px. On the synthetic benchmark, small text on 2560-wide screens lost 28% of its lines, and on 1920-wide
+  screens 11%.
+- **It returns at most 64 lines.** A game's dialogue box doesn't need more. A Wikipedia article does: on the 日本語
+  article at 2560x1440, the new detector finds 145 lines.
+
+Working around the model came first. Reading a 960x544 window of native pixels around the cursor fixed small-text
+detection, but it hurt large text and wasn't faster, because the detector always runs at 960x544
+([benchmark](docs/benchmark.md#experiment-a-window-around-the-cursor-benchcursor_evalpy)). So the fork trains
+replacements:
+
+- The **detector** is a different kind of model, not a retrained D-FINE: a segmentation detector that reads the screen
+  at up to 1600 px on the long side, with no line limit.
+- The **readers** keep the upstream ONNX contract and vocabulary, so they drop into meikiocr and Hotaru unchanged. Hotaru
+  shares the PC with games and browsers, so the whole set is 4.7 M parameters against upstream's 11.3 M.
+
+There's no large labelled set of real Japanese screens to train on, so rtr46's models are the teachers: they label the
+game footage the new models learn from ([What was trained](#what-was-trained)). Everything is scored on hand-labelled
+real screenshots that nothing was trained on, and the losses are reported with the wins: rtr46's models still read the
+held-out games better.
+
+---
+
 ## Latest models
 
 | | file | size | parameters | what it is |
