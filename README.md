@@ -16,7 +16,7 @@ as teachers, and measures them against rtr46's on real screenshots.
 | | file | size | parameters | what it is |
 | --- | --- | --- | --- | --- |
 | detector | `detect.onnx` | 3.9 MB | 0.97 M | segmentation detector, any screen size, no line limit (`det-auth-tbj-ft`) |
-| horizontal reader | `recognize.onnx` | 7.7 MB | 1.84 M | `hrec-r4` |
+| horizontal reader | `recognize.onnx` | 7.7 MB | 1.84 M | `hrec-r7` |
 | vertical reader | `recognize-vertical.onnx` | 7.6 MB | 1.84 M | `vrec-ft` |
 
 They're in the [releases](https://github.com/seanmcbroom/meikiocr/releases), each with its training checkpoint (`checkpoints/*.pt`, to fine-tune from) and a `MODELS.md` with SHA-256 sums. Hotaru ships them as its "Desktop pages" models. To use them in meikiocr:
@@ -49,6 +49,7 @@ The sets are hand-labelled real screenshots that nothing was trained on. They ar
 
 | set | what |
 | --- | --- |
+| everyday desktop | 23 crops of desktop pages from everyday browsing: Japanese Wikipedia, a prefecture's website, X, a dictionary site, search results (651 lines) |
 | game screenshots | 15 screens from different games |
 | desktop pages | 5 web and app pages |
 | held-out games | 55 frames from three let's-plays: Final Fantasy Resonance, The Legend of Zelda: Ocarina of Time (remake), Steins;Gate ELITE |
@@ -56,22 +57,25 @@ The sets are hand-labelled real screenshots that nothing was trained on. They ar
 
 Page CER is the share of characters read wrong over the whole screen. Lower is better.
 
-| page CER | game screenshots | desktop pages | held-out games | Taiko |
-| --- | --- | --- | --- | --- |
-| meikiocr, rtr46's models | 0.180 | 0.290 | **0.131** | 0.763 |
-| meikiocr, new models | **0.164** | **0.179** | 0.185 | **0.624** |
-| Hotaru, rtr46's models | **0.141** | 0.281 | **0.133** | 0.810 |
-| Hotaru, new models | 0.177 | **0.182** | 0.185 | **0.730** |
+| page CER | everyday desktop | game screenshots | desktop pages | held-out games | Taiko |
+| --- | --- | --- | --- | --- | --- |
+| meikiocr, rtr46's models | 0.173 | 0.180 | 0.290 | **0.131** | 0.763 |
+| meikiocr, new models | **0.110** | **0.160** | **0.180** | 0.183 | **0.624** |
+| Hotaru, rtr46's models | 0.145 | **0.141** | 0.281 | **0.133** | 0.810 |
+| Hotaru, new models | **0.110** | 0.174 | **0.181** | 0.186 | **0.730** |
 
-Small text (lines under 16 px), line CER in meikiocr: game screenshots 0.274 with rtr46's models against **0.113** with the
-new ones, desktop pages 0.484 against **0.322**.
+On the everyday desktop set, in lines with Japanese, the new models get 5.7% of characters wrong against rtr46's 13.3%
+(kana and kanji alone: 1.1% against 4.3%).
+
+Small text (lines under 16 px), line CER in meikiocr: everyday desktop 0.169 with rtr46's models against **0.098** with
+the new ones, game screenshots 0.274 against **0.118**, desktop pages 0.484 against **0.314**.
 
 The readers alone, on the dialogue lines of the held-out games (the labelled boxes, so no detector is involved), characters read right:
 
 | | Final Fantasy | Zelda | Steins;Gate |
 | --- | --- | --- | --- |
 | rtr46's reader | 98.3% | 100% | **95.8%** |
-| new reader | **99.6%** | 100% | 94.3% |
+| new reader | **99.4%** | 100% | 94.7% |
 
 ### Speed and size
 
@@ -95,7 +99,22 @@ meikiocr on the CPU, rtr46's models on the left. Each box is coloured by how its
 a few characters wrong (up to a third), red worse, or a box on no text line. Magenta outlines a text line no box found,
 and grey a region the labels don't judge. Under each side are the lines it read. Click an image for full size.
 
-A table of grammar points on a web page (page CER 0.23 against 0.05):
+A Japanese Wikipedia biography, cropped from the everyday desktop set. The small raised citation marks (`[58]`) are read
+now; rtr46's models drop or garble them (page CER 0.14 against 0.03):
+
+![a Wikipedia article with citation marks](docs/images/benchmark/desktop-wikipedia-citations.jpg)
+
+Japanese Wikipedia's main page (0.11 against 0.01):
+
+![Japanese Wikipedia's main page](docs/images/benchmark/desktop-wikipedia-main.jpg)
+
+And a desktop loss: a prefecture's news list. The new models read the headlines more cleanly (測量士, where rtr46's read
+測量十), but the new detector joins the first date to its headline, and the other dates come out after their headlines,
+which the page score counts as errors (0.16 against 0.19):
+
+![a news list on a prefecture's website](docs/images/benchmark/desktop-news-list.jpg)
+
+A table of grammar points on a web page (0.23 against 0.07):
 
 ![a grammar table on a web page](docs/images/benchmark/desktop-table.jpg)
 
@@ -105,15 +124,15 @@ finds 145 lines:
 
 ![the article's intro: rtr46's models skip whole sentences, the new ones read them](docs/images/benchmark/wikipedia-intro.jpg)
 
-A game's build menu with small text (0.27 against 0.09):
+A game's build menu with small text (0.27 against 0.08):
 
 ![a build menu with small text](docs/images/benchmark/game-menu.jpg)
 
-A dithered PC-98 screen (0.22 against 0.09):
+A dithered PC-98 screen, a tie: both slip on the run of dots (0.22 against 0.22):
 
 ![a dithered PC-98 game screen](docs/images/benchmark/game-pc98.jpg)
 
-Skyrim's crafting menu (0.16 against 0.15):
+Skyrim's crafting menu (0.16 against 0.13):
 
 ![a crafting menu in Skyrim](docs/images/benchmark/game-crafting-menu.jpg)
 
@@ -121,8 +140,8 @@ An RPG dialogue box, where both read nearly everything (0.02 against 0.04):
 
 ![an RPG dialogue box](docs/images/benchmark/game-rpg-dialogue.jpg)
 
-Steins;Gate's dialogue font draws its strokes with gaps (た in two pieces). The reader before the latest one got 79% of
-those characters right; this one reads the line perfectly, like rtr46's (both 0.00):
+Steins;Gate's dialogue font draws its strokes with gaps (た in two pieces). An earlier reader got 79% of those characters
+right; this one reads the line perfectly, like rtr46's (both 0.00):
 
 ![a Steins;Gate dialogue line, read perfectly by both](docs/images/benchmark/steinsgate-dialogue.jpg)
 
@@ -142,12 +161,18 @@ CER can pass 1 when the junk is longer than its text):
 
 ### The fine print
 
-- The sets are small (95 screens and frames in all), and Claude labelled them, not a native reader.
-- **rtr46's models still read games better** (held-out games 0.131 against 0.185), mostly on clean dialogue and button
+- The sets are small (118 screens and frames in all), and Claude labelled them, not a native reader. The everyday desktop
+  labels started as drafts from three readers (rtr46's, the new one and a third) and were corrected line by line; where all
+  three made the same mistake on a hard crop, a wrong label can have survived.
+- On pages with a sidebar, page CER also counts reading-order differences (a sidebar entry read before or after an article
+  line). The line-by-line score on the everyday desktop set tells the same story: 0.169 against 0.095.
+- **rtr46's models still read games better** (held-out games 0.131 against 0.183), mostly on clean dialogue and button
   labels; the new ones win on desktop pages, small text and stylized text.
+- The speeds were measured with the reader before this one (`hrec-r4`). The current reader has the same graph and size,
+  with different weights.
 - **Steins;Gate isn't unseen for the new reader.** It learned that font from other frames of the same let's-play (never
-  the test frames, and no line of them); Final Fantasy, Zelda and Taiko are unseen. Before that it got 79% of Steins;Gate's
-  dialogue right: an unusual font the reader hasn't seen can still trip it up.
+  the test frames, and no line of them); Final Fantasy, Zelda and Taiko are unseen. Before that, an earlier reader got 79%
+  of Steins;Gate's dialogue right: an unusual font the reader hasn't seen can still trip it up.
 - The new detector still boxes some HUD icons (Zelda's hearts, Taiko's music waveform) and joins a row of game buttons
   (AUTO / SKIP / LOG) into one box. The new reader misreads Steins;Gate's stylized "AUTO" button.
 - In Hotaru, Taiko's stylized song lists read worse with the new detector than with the one before it (0.689 -> 0.730),
@@ -163,7 +188,8 @@ Every table, each model swapped in on its own, and the earlier rounds are in [do
   game footage where rtr46's models act as the judge: they say which boxes are icons, button glyphs, counters or furigana
   (not text) and which Japanese lines the detector missed.
 - **Recognizers** (horizontal and vertical) with the upstream ONNX contract and vocabulary, at 1.84 M parameters each. They
-  learned on synthetic lines in 34 fonts. The horizontal reader then fine-tuned briefly on real game lines.
+  learned on synthetic lines in 34 fonts. The horizontal reader then fine-tuned briefly on real game lines, and on
+  synthetic lines with Wikipedia-style citation marks (`[58]`), which were most of its symbol errors on desktop pages.
 - What didn't work is recorded too. More teachers for the same five training games changed nothing; a few minutes of
   footage from a game with an unusual font fixed that font.
 
