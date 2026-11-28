@@ -6,7 +6,7 @@ Every pipeline or model change should be measured, not eyeballed. The benchmark 
 | --- | --- | --- |
 | Synthetic data generator | `tools/synth/generate.py` | Renders Japanese text with exact ground truth |
 | Scorer | `bench/evaluate.py` (+ `bench/metrics.py`) | Runs `MeikiOCR` over a dataset and computes metrics |
-| Reports | `bench/results/*.json` | Committed summaries to compare against |
+| Reports | `bench/results/*.json` | Local summaries to compare against (git-ignored, except `baseline.json`) |
 
 Dev dependencies: `pip install -e . -r requirements-dev.txt` (adds `pytest` and `pillow`).
 
@@ -25,7 +25,7 @@ python bench/evaluate.py --data bench/data/synth --provider CPUExecutionProvider
     --out bench/results/<short-change-name>.json
 ```
 
-`bench/data/` is git-ignored. Regenerate it with the command above. On Windows, prefix commands with `PYTHONIOENCODING=utf-8` (or set it globally) if Japanese text causes `UnicodeEncodeError` in the console.
+`bench/data/` is git-ignored. Regenerate it with the command above. `bench/results/` is git-ignored too, except `baseline.json`. The other reports this page names were recorded locally, and their numbers are copied into the text and tables here. On Windows, prefix commands with `PYTHONIOENCODING=utf-8` (or set it globally) if Japanese text causes `UnicodeEncodeError` in the console.
 
 ## Synthetic data
 

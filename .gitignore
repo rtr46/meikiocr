@@ -113,6 +113,7 @@ training/runs/
 training/shots/
 training/pseudo/
 
-# scratch benchmark reports from experiments (the ones docs cite are copied into bench/results/)
-bench/results/seg/
+# benchmark reports are local; only the baseline the --compare rule needs is committed
+bench/results/*
+!bench/results/baseline.json
 training/release/
