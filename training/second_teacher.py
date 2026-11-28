@@ -18,6 +18,12 @@ trained on), the line's box widened 0.1 of its height per side, cut from the gre
 flag. The record is written to --out with "text_ok" true only where the first teacher's text (the label's) and
 the second teacher's agree after NFKC and with 2+ kana/kanji in it; the first teacher's confidence no longer matters. Each line
 also gets "teacher2" (the second teacher's text). Vertical lines are left untrusted (the second teacher reads rows only).
+
+With --distill, the second teacher is the teacher on its own: a line's text becomes the second teacher's reading wherever the second teacher is confident
+(mean character confidence >= --conf, none below --min-char, 2+ kana/kanji), whatever the first teacher read. Its
+characters keep the first teacher's boxes where the two texts are identical, else the second teacher's character cells (along the
+line, the line's full height). On the hand-labelled real game sets the second teacher at 0.95 / 0.5 is 87.8% exact (CER 1.4%) on
+53% of the lines.
 """
 
 import argparse
@@ -57,6 +63,14 @@ def agree(first, second, min_japanese=2):
     return bool(a) and a == norm(second) and japanese_chars(a) >= min_japanese
 
 
+def teacher_chars(ln, box, scale, line_bbox):
+    """The second teacher's greedy characters as [{'char', 'bbox', 'conf'}] in frame px: each one's cell along the line (crop px from
+    `box` (x, y, w, h) in the scaled frame) across the line's full height."""
+    x = box[0]
+    return [{"char": c.text, "bbox": [round((x + c.x0) / scale, 1), line_bbox[1], round((x + c.x1) / scale, 1), line_bbox[3]],
+             "conf": 1.0} for c in ln.chars]
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("pseudo", type=Path, help="a pseudo_label.py output folder")
@@ -64,6 +78,9 @@ def main():
     ap.add_argument("--teacher-dir", type=Path, required=True, help="folder with the second teacher's module and model files")
     ap.add_argument("--tier", default="L", choices=["S", "N", "L"])
     ap.add_argument("--threads", type=int, default=4)
+    ap.add_argument("--distill", action="store_true", help="the second teacher alone as the teacher where it's confident")
+    ap.add_argument("--conf", type=float, default=0.95, help="--distill: the second teacher's mean character confidence")
+    ap.add_argument("--min-char", type=float, default=0.5, help="--distill: the second teacher's lowest character confidence")
     args = ap.parse_args()
 
     spec = importlib.util.spec_from_file_location("teacher_module", args.teacher_dir / "teacher_module.py")
@@ -94,11 +111,20 @@ def main():
                 continue
             dark = teacher.line_dark(g, box)
             x, y, w, h = box
-            line["teacher2"] = rec.read(np.ascontiguousarray(g[y:y + h, x:x + w]), invert=bool(dark)).text
-            line["text_ok"] = agree(line["text"], line["teacher2"])
+            ln = rec.read(np.ascontiguousarray(g[y:y + h, x:x + w]), invert=bool(dark))
+            line["teacher2"] = ln.text
+            if args.distill:
+                ok = (ln.conf_mean >= args.conf and ln.conf_min >= args.min_char and japanese_chars(norm(ln.text)) >= 2
+                      and len(ln.chars) == len(ln.text))
+                if ok and not agree(line["text"], ln.text):
+                    line["text"], line["chars"] = ln.text, teacher_chars(ln, box, sc, line["bbox"])
+                line["text_ok"] = ok
+            else:
+                line["text_ok"] = agree(line["text"], line["teacher2"])
             n_now += line["text_ok"]
             n_both += was and line["text_ok"]
-        rec_json.setdefault("meta", {})["teacher2"] = f"second teacher, agreement"
+        rec_json.setdefault("meta", {})["teacher2"] = (f"second teacher, "
+                                                      + (f"distill {args.conf} / {args.min_char}" if args.distill else "agreement"))
         (args.out / js.name).write_text(json.dumps(rec_json, ensure_ascii=False, indent=1), encoding="utf-8")
         if (i + 1) % 500 == 0:
             print(f"[{i + 1}/{len(files)}] {n_now} of {n_h} horizontal lines agree", flush=True)

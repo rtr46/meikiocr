@@ -137,6 +137,9 @@ They're scored with the current recognizers in meikiocr (CPU, `--iou 0.3`); the 
   - `training/second_teacher.py` adds a second, independent teacher: another Japanese recognizer, loaded from a folder outside the repository. A line's text is then trusted only where rtr46's reader and the second teacher read it identically (2+ kana/kanji).
     - On the hand-labelled real sets, agreed lines are 97.4% exact (CER 0.21%) on the held-out games, 96.4% on the game screenshots and 91.7% on desktop pages. rtr46's confidence gate alone gives 89% and 1.1%.
     - On the five training games' 13,185 horizontal lines, the two agree on 8,635. That's 2,000 more than the confidence gate trusted, and 570 of its lines drop out.
+    - With `--distill`, the second teacher is the teacher on its own wherever it's confident. The thresholds are mean ≥ 0.95 and lowest ≥ 0.5; on the hand-labelled real game sets that gives 87.8% exact and CER 1.4%, on 53% of the lines.
+      - Its reading replaces the first teacher's, and characters take the second teacher's cells where the two texts differ.
+      - On the training games it trusts 8,996 lines, and 1,719 of them overrule rtr46's reader.
   - `--pseudo-hard-weight W` draws those misread lines W times as often.
   - `--pseudo-max-repeats N` keeps at most N lines with the same text, because dialogue stays on screen across several frames.
 - **Fonts**: synthetic lines use the Windows Japanese fonts, any installed in the user's font folder, and any in `tools/synth/fonts/` (git-ignored, never shipped). For the recognizer round after `hrec-latin`, 29 free Google Fonts (OFL) went there, chosen for game-like styles:

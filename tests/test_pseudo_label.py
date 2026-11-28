@@ -206,3 +206,13 @@ def test_second_teacher_trusts_only_identical_japanese_readings():
     assert teacher_box([100, 200, 300, 220], 0.5, 960, 540) == (49, 99, 102, 12)
     assert teacher_box([0, 0, 2, 2], 0.5, 960, 540) is None   # too small to read
 
+
+def test_distill_maps_teacher_cells_back_to_frame_pixels():
+    from types import SimpleNamespace as NS
+    from second_teacher import teacher_chars
+    ln = NS(chars=[NS(text="あ", x0=0.0, x1=10.0), NS(text="い", x0=10.0, x1=21.0)])
+    # the crop started at x 49 of a frame scaled by 0.5; the line spans rows 200-220 of the full frame
+    out = teacher_chars(ln, (49, 99, 102, 12), 0.5, [100, 200, 300, 220])
+    assert out == [{"char": "あ", "bbox": [98.0, 200, 118.0, 220], "conf": 1.0},
+                   {"char": "い", "bbox": [118.0, 200, 140.0, 220], "conf": 1.0}]
+
