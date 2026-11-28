@@ -162,15 +162,18 @@ def test_detector_sampler_weighs_negatives_and_keeps_old_draws(tmp_path):
     assert (mask[150:170, 200:250] == 3.0).all() and mask[:20].max() == 1.0
 
 
-def test_a_miss_is_taught_only_when_the_teacher_reads_it_confidently():
-    det = [{"bbox": [0, 0, 100, 20]}, {"bbox": [0, 50, 100, 70]}, {"bbox": [0, 100, 100, 120]}]
-    res = [{"text": "あいう", "is_vertical": False, "chars": [{"char": "あ", "bbox": [0, 0, 100, 20], "conf": 0.9}]},
-           {"text": "かきく", "is_vertical": False, "chars": [{"char": "か", "bbox": [0, 50, 100, 70], "conf": 0.9}]},
-           {"text": "♡", "is_vertical": False, "chars": [{"char": "ロ", "bbox": [0, 100, 100, 120], "conf": 0.55}]}]
-    agree = [("あいう", [0, 0, 100, 20])]  # the student found only the first line
+def test_a_miss_is_taught_only_when_the_teacher_reads_japanese_confidently():
+    def line(text, y, conf):
+        return {"text": text, "is_vertical": False,
+                "chars": [{"char": c, "bbox": [i * 20, y, i * 20 + 20, y + 20], "conf": conf} for i, c in enumerate(text)]}
+    res = [line("あいう", 0, 0.9), line("かきく", 50, 0.9), line("ロロ", 100, 0.55), line("10", 150, 0.95),
+           line("R1", 200, 0.93)]
+    det = [{"bbox": [0, y, 60, y + 20]} for y in (0, 50, 100, 150, 200)]
+    agree = [("あいう", [0, 0, 60, 20])]  # the student found only the first line
     lines, ignore = select_lines(res, det, 0.7, 0.4, agree, box_agree=False, alone_conf=0.7)
-    assert [l["text"] for l in lines] == ["あいう", "かきく"]   # a confident miss is taught
-    assert ignore == [[0, 100, 100, 120]]                       # an unconfident one isn't: neither taught nor punished
+    assert [l["text"] for l in lines] == ["あいう", "かきく"]   # a confident Japanese miss is taught
+    assert ignore == [[0, 100, 60, 120], [0, 150, 60, 170], [0, 200, 60, 220]]  # an unconfident read, a counter and
+    #                                                           a button glyph aren't: neither taught nor punished
     lines, _ = select_lines(res, det, 0.7, 0.4, agree, box_agree=False)
-    assert len(lines) == 3                                      # without alone_conf, as before
+    assert len(lines) == 5                                      # without alone_conf, as before
 

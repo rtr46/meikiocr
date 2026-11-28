@@ -35,8 +35,9 @@ makes the teacher's word final, so the student is also taught what isn't text:
 Negatives are background like any unlabelled pixel, but training/det weights them (--negative-weight)
 and centres some crops on them (--negative-crops). With --teacher-boxes as well, the teacher's lines are
 labels without the second pipeline's agreement, so the student is also taught the lines it misses, but
-only the ones the teacher reads with mean confidence >= --miss-conf; the others are ignore regions. So
-the student is punished for a miss, never for being right where the teacher is wrong.
+only the ones where the teacher reads at least 2 kana/kanji with mean confidence >= --miss-conf; the
+others (unconfident reads, and the counters, button glyphs and map letters it reads confidently) are
+ignore regions. So the student is punished for a miss, never for being right where the teacher is wrong.
 
 --tiles makes the teacher much less conservative on dense text. Read whole, a screen is shrunk to the
 teacher's 960x544 and capped at 64 lines, so it misses most of a dense page. With --tiles it also reads
@@ -95,8 +96,10 @@ def select_lines(results, det_boxes, min_line_conf, min_char_conf, agree=None, i
     differing dash or digit is enough), leaving the detector few real lines to learn from.
     With box_agree=False the boxes are the teacher's alone (for a validation set that mustn't favour
     the second pipeline's detector); `agree` then only decides text_ok. With alone_conf as well, a line the
-    second pipeline has no box for (a line the student missed) is a label only when its mean is >= alone_conf:
-    the student mustn't be taught to box what the teacher itself reads unconfidently (a heart, a texture)."""
+    second pipeline has no box for (a line the student missed) is a label only when the teacher reads at least
+    2 kana/kanji in it with mean >= alone_conf (teacher_reads_text): the student mustn't be taught to box what
+    the teacher itself reads unconfidently (a heart, a texture), nor the counters, button glyphs (R1) and map
+    letters (N) it reads confidently but the labels don't count as text."""
     from metrics import iou
     lines, ignore = [], []
     for res, det in zip(results, det_boxes):
@@ -109,7 +112,7 @@ def select_lines(results, det_boxes, min_line_conf, min_char_conf, agree=None, i
         mean = sum(confs) / len(confs)
         near = [t for t, b in agree if iou(box, b) >= iou_threshold] if agree is not None else None
         box_ok = mean >= min_box_conf and (near is None or not box_agree or bool(near))
-        if box_ok and alone_conf is not None and near is not None and not near and mean < alone_conf:
+        if box_ok and alone_conf is not None and near is not None and not near and not teacher_reads_text(res, alone_conf):
             box_ok = False
         text_ok = (box_ok and mean >= min_line_conf and min(confs) >= min_char_conf
                    and (near is None or any(_norm(t) == _norm(res["text"]) for t in near)))
@@ -297,7 +300,7 @@ def main():
                          "box makes it an ignore region instead of a negative")
     ap.add_argument("--miss-conf", type=float, default=0.7,
                     help="with --teacher-authority --teacher-boxes: a teacher line the second pipeline has no box for "
-                         "is a label only when read this confidently (else ignored)")
+                         "is a label only when it holds 2+ kana/kanji read this confidently (else ignored)")
     ap.add_argument("--per-source", type=int, default=0, help="frames per video, evenly spaced (0: all)")
     ap.add_argument("--include", help="regex: only file names matching it")
     ap.add_argument("--exclude", help="regex: skip file names matching it")
