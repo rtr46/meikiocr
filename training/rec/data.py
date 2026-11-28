@@ -98,7 +98,7 @@ class LineSampler:
 
     def __init__(self, vertical, vocab, corpus=None, fonts=None, exclude=None, seed=0, max_chars=None,
                  pseudo=(), pseudo_ratio=0.0, random_ratio=0.1, latin_ratio=0.0, pseudo_max_repeats=0,
-                 pseudo_hard_weight=1.0):
+                 pseudo_hard_weight=1.0, cite_ratio=0.0):
         """`pseudo`: records from training/pseudo_label.load_pseudo; their lines of this orientation (with
         every character in the vocabulary) are used a `pseudo_ratio` of the time instead of rendered ones.
         With pseudo_max_repeats, at most that many lines with the same text are kept (dialogue stays on screen
@@ -109,7 +109,10 @@ class LineSampler:
         can't teach the test lines themselves, nor the half-typed copies a typewriter text effect leaves in the
         frames before them.
         `latin_ratio` of horizontal lines are Latin-script text (tools/synth/latin.py): English, URLs,
-        commands, numbers, product names inside Japanese."""
+        commands, numbers, product names inside Japanese.
+        `cite_ratio` of horizontal rendered lines get 1-2 Wikipedia-style citation marks ("[58]", "[要出典]",
+        "[注釈 3]"): smaller, raised to the top of the line, usually link blue. At 0 nothing changes, not even the
+        random draws, so earlier runs render the same lines."""
         self.vertical = vertical
         self.exclude = benchmark_texts() if exclude is None else exclude
         held_out = {t for t in (unicodedata.normalize("NFKC", e) for e in self.exclude) if len(t) >= 4}
@@ -157,6 +160,7 @@ class LineSampler:
         self.length = INPUT_VREC_HEIGHT if vertical else INPUT_REC_WIDTH
         self.random_ratio = random_ratio
         self.latin_ratio = 0.0 if vertical else latin_ratio
+        self.cite_ratio = 0.0 if vertical else cite_ratio
         # kana and kanji, each as likely as the next: rare characters get as much practice as common ones
         self.random_pool = [chr(c) for c in vocab if 0x3041 <= c <= 0x30FA or 0x4E00 <= c <= 0x9FFF]
 
@@ -256,6 +260,44 @@ class LineSampler:
             cy += step
         return out
 
+    def _citation(self):
+        """A citation mark's text, as Japanese Wikipedia prints them."""
+        rng = self.rng
+        r = rng.random()
+        if r < 0.75:
+            return f"[{rng.choice([rng.randint(1, 9), rng.randint(10, 99), rng.randint(100, 250)])}]"
+        if r < 0.85:
+            return "[要出典]"
+        if r < 0.95:
+            return f"[注釈{rng.randint(1, 12)}]"
+        return "".join(f"[{rng.randint(1, 60)}]" for _ in range(rng.randint(2, 3)))
+
+    def _layout_with_citations(self, font, size, text, x, y):
+        """layout_horizontal, plus (at cite_ratio) citation marks after random characters: drawn at 0.55-0.7 of
+        the size with their tops near the line's top. Returns [(char, ink box, draw xy, rotate, font, fill)] where
+        font/fill are None for the line's own."""
+        rng = self.rng
+        if not self.cite_ratio or rng.random() >= self.cite_ratio or len(text) < 2:
+            p, _ = G.layout_horizontal(font, text, x, y)
+            return [(c, b, xy, False, None, None) for c, b, xy in p]
+        small = font.font_variant(size=max(6, round(size * rng.uniform(0.55, 0.7))))
+        cuts = sorted(rng.sample(range(1, len(text) + 1), min(len(text), rng.choice([1, 1, 2]))))
+        blue = "link" if rng.random() < 0.7 else None  # link blue, picked against the background when drawn
+        out, cx, prev = [], x, 0
+        for cut in cuts + [None]:
+            seg = text[prev:cut] if cut is not None else text[prev:]
+            p, adv = G.layout_horizontal(font, seg, cx, y)
+            out += [(c, b, xy, False, None, None) for c, b, xy in p]
+            cx += adv
+            if cut is None:
+                break
+            mark = self._citation()
+            p, adv = G.layout_horizontal(small, mark, cx, y - size * rng.uniform(0.0, 0.12))
+            out += [(c, b, xy, False, small, blue) for c, b, xy in p]
+            cx += adv + size * 0.05
+            prev = cut
+        return out
+
     def _render_block(self):
         """Draws 1-4 lines; returns (BGR image, [[(char, ink box)] per line], size)."""
         rng = self.rng
@@ -284,9 +326,11 @@ class LineSampler:
         else:
             placed = []
             for i, t in enumerate(texts):
-                p, _ = G.layout_horizontal(font, t, margin, margin + i * (size + gap))
-                placed.append([(c, b, xy, False) for c, b, xy in p])
+                placed.append(self._layout_with_citations(font, size, t, margin, margin + i * (size + gap)))
             w = margin * 2 + int(max(font.getlength(t) for t in texts))
+            if any(c[4] is not None for p in placed for c in p):
+                # citation marks add width the plain text's advance doesn't count
+                w = max(w, int(max(b[2] for p in placed for _, b, *_ in p)) + margin)
             h = margin * 2 + len(texts) * size + (len(texts) - 1) * gap
         placed = [p for p in placed if p]
         if not placed:
@@ -305,8 +349,12 @@ class LineSampler:
         stroke_fill = G.random_color(rng, dark=G.luminance(fill) > 128)
         shadow = rng.random() < 0.2
         for p in placed:
-            for ch, _, xy, rotate in p:
-                self._draw_char(img, draw, font, ch, xy, fill, stroke, stroke_fill, shadow, rotate)
+            for ch, _, xy, rotate, *own in p:
+                f, c = own if own else (None, None)
+                if c == "link":
+                    c = (51, 102, 204) if G.luminance(bg) > 128 else (150, 185, 255)
+                self._draw_char(img, draw, f or font, ch, xy, c or fill, stroke if f is None else 0, stroke_fill,
+                                shadow, rotate)
 
         if pixel_scale > 1:
             img = img.resize((w * pixel_scale, h * pixel_scale), Image.NEAREST)
@@ -319,7 +367,7 @@ class LineSampler:
         if rng.random() < 0.2:
             bgr = np.clip(bgr.astype(np.float32) + np.random.default_rng(rng.getrandbits(32)).normal(
                 0, rng.uniform(2, 8), bgr.shape), 0, 255).astype(np.uint8)
-        lines = [[(ch, [v * pixel_scale for v in b]) for ch, b, _, _ in p] for p in placed]
+        lines = [[(ch, [v * pixel_scale for v in b]) for ch, b, *_ in p] for p in placed]
         return bgr, lines, target
 
     def _pseudo_block(self):
@@ -464,17 +512,19 @@ try:
         """Endless samples; each DataLoader worker renders with its own seed."""
 
         def __init__(self, vertical, vocab, stride, seed, pseudo=(), pseudo_ratio=0.0, latin_ratio=0.0,
-                     pseudo_max_repeats=0, pseudo_hard_weight=1.0):
+                     pseudo_max_repeats=0, pseudo_hard_weight=1.0, cite_ratio=0.0):
             self.vertical, self.vocab, self.stride, self.seed = vertical, vocab, stride, seed
             self.pseudo, self.pseudo_ratio, self.latin_ratio = pseudo, pseudo_ratio, latin_ratio
             self.pseudo_max_repeats, self.pseudo_hard_weight = pseudo_max_repeats, pseudo_hard_weight
+            self.cite_ratio = cite_ratio
 
         def __iter__(self):
             info = torch.utils.data.get_worker_info()
             wid = info.id if info else 0
             sampler = LineSampler(self.vertical, self.vocab, seed=self.seed * 1000 + wid, pseudo=self.pseudo,
                                   pseudo_ratio=self.pseudo_ratio, latin_ratio=self.latin_ratio,
-                                  pseudo_max_repeats=self.pseudo_max_repeats, pseudo_hard_weight=self.pseudo_hard_weight)
+                                  pseudo_max_repeats=self.pseudo_max_repeats, pseudo_hard_weight=self.pseudo_hard_weight,
+                                  cite_ratio=self.cite_ratio)
             length = INPUT_VREC_HEIGHT if self.vertical else INPUT_REC_WIDTH
             while True:
                 img, t = sampler.sample()

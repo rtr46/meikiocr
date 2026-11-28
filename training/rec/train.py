@@ -175,6 +175,8 @@ def main():
                          "times as often")
     ap.add_argument("--latin-ratio", type=float, default=0.0,
                     help="share of horizontal lines that are Latin-script text (English, URLs, code, numbers)")
+    ap.add_argument("--cite-ratio", type=float, default=0.0,
+                    help="share of horizontal rendered lines with Wikipedia-style citation marks ([58], [要出典])")
     ap.add_argument("--resume", action="store_true")
     ap.add_argument("--init", type=Path, help="start from these weights (e.g. another run's best.pt)")
     ap.add_argument("--seed", type=int, default=1)
@@ -228,7 +230,7 @@ def main():
         mon.say(f"{len(pseudo)} pseudo-labeled screens from {args.pseudo_dir}, ratio {args.pseudo_ratio}")
     loader = torch.utils.data.DataLoader(LineDataset(args.vertical, vocab, model.stride, args.seed + start, pseudo,
                                                      args.pseudo_ratio, args.latin_ratio, args.pseudo_max_repeats,
-                                                     args.pseudo_hard_weight),
+                                                     args.pseudo_hard_weight, args.cite_ratio),
                                          batch_size=args.batch, num_workers=args.workers, pin_memory=True,
                                          persistent_workers=args.workers > 0,
                                          prefetch_factor=4 if args.workers else None)

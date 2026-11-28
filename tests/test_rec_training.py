@@ -61,6 +61,39 @@ def test_line_sampler_targets_lie_in_the_content(vertical):
         assert len(t["text"]) == len(t["chars"])
 
 
+def test_citation_marks_are_drawn_small_and_raised_and_off_by_default():
+    gen = pytest.importorskip("generate")
+    fonts = gen.find_fonts()
+    if not fonts:
+        pytest.skip("no Japanese fonts")
+    text = "こんにちは世界テストです。ゲーム「開始」"
+    corpus = gen.Corpus([([text], 1.0)])
+    vocab = {ord(c): i for i, c in enumerate(sorted(set(text + "[]0123456789要出典注釈")))}
+    kw = dict(corpus=corpus, fonts=fonts[:1], exclude=set())
+    on = data.LineSampler(False, vocab, seed=3, cite_ratio=1.0, **kw)
+    font = gen.FontInfo.get(fonts[0]).load(24, on.rng)[0]
+    seen = 0
+    for _ in range(10):
+        line = on._layout_with_citations(font, 24, text, 0, 0)
+        marks = [c for c in line if c[4] is not None]
+        plain = [c for c in line if c[4] is None]
+        if not marks:
+            continue
+        seen += 1
+        assert "".join(c[0] for c in marks).startswith("[") and "]" in "".join(c[0] for c in marks)
+        assert "".join(c[0] for c in plain) == text  # the line's own text is all there, in order
+        height = lambda c: c[1][3] - c[1][1]
+        assert max(height(c) for c in marks) < max(height(c) for c in plain)
+        assert all(line[i][1][0] <= line[i + 1][1][0] + 1 for i in range(len(line) - 1))  # left to right
+    assert seen == 10
+    # off by default: the same blocks as before, draw for draw
+    a = data.LineSampler(False, vocab, seed=5, **kw)
+    b = data.LineSampler(False, vocab, seed=5, cite_ratio=0.0, **kw)
+    for _ in range(3):
+        (ia, ta), (ib, tb) = a.sample(), b.sample()
+        assert ta["text"] == tb["text"] and np.array_equal(ia, ib)
+
+
 def test_exported_decoding_contract():
     torch = pytest.importorskip("torch")
     model_mod = _load("model")
