@@ -4,28 +4,32 @@ A second teacher's reading of pseudo-labelled lines: keep a line's text ("text_o
 readers agree, so the student copies neither teacher's own mistakes.
 
     python training/second_teacher.py training/pseudo/rec-games5 --out training/pseudo/rec-games5-2t \
-        --teacher-dir DIR --tier L
+        --module PATH/reader.py --model PATH/reader.onnx
 
-The second teacher is another Japanese line recognizer: DIR holds its Python module and model files. They aren't part of this repository and are
-loaded from DIR.
+The second teacher is another Japanese line recognizer, kept outside this repository: --module is a Python file
+exposing Recognizer(model_path, threads=N) whose .read(grey_crop, invert=bool) returns an object with .text,
+.conf_mean and .conf_min, plus grey_of(rgb_image) and line_dark(grey, (x, y, w, h)); --model is the model file it
+loads.
 
-On the hand-labelled real sets (Japanese horizontal lines), where rtr46's reader and the second teacher agree the text is
-right 97.4% of the time on the held-out games (CER 0.21%), 96.4% on the game screenshots and 91.7% on desktop pages.
+On the hand-labelled real sets (Japanese horizontal lines), where rtr46's reader and the second teacher agree, the text
+is right 97.4% of the time on the held-out games (CER 0.21%), 96.4% on the game screenshots and 91.7% on desktop pages.
 rtr46's confidence gate alone (pseudo_label.py --teacher-text) gives 89% and 1.1%.
 
-Each horizontal line of each record is read the way the second teacher reads a line: the frame scaled to fit 960x544 (what it was
-trained on), the line's box widened 0.1 of its height per side, cut from the grey frame, with its own dark-text
-flag. The record is written to --out with "text_ok" true only where the first teacher's text (the label's) and
-the second teacher's agree after NFKC and with 2+ kana/kanji in it; the first teacher's confidence no longer matters. Each line
-also gets "teacher2" (the second teacher's text). Vertical lines are left untrusted (the second teacher reads rows only).
+Each horizontal line of each record is read the way the second teacher reads a line: the frame scaled to fit
+--frame (960x544, what it was trained on; "full" keeps the frame's own size), the line's box widened 0.1 of its height
+per side, cut from the grey frame, with its own dark-text flag. On 1080p frames, full size reads better: fitting the
+frame to 960x544 halves small text. The record is written to --out with "text_ok" true only where the first teacher's text
+(the label's) and the second's agree after NFKC and with 2+ kana/kanji in it; the first teacher's confidence no longer
+matters. Each line also gets "teacher2" (the second teacher's text). Vertical lines are left untrusted (the second
+teacher reads rows only).
 
-With --distill, the second teacher is the teacher on its own: a line's text becomes the second teacher's reading wherever the second teacher is confident
-(mean character confidence >= --conf, none below --min-char, 2+ kana/kanji), whatever the first teacher read. On
-the hand-labelled real game sets the second teacher at 0.95 / 0.5 is 87.8% exact (CER 1.4%) on 53% of the lines.
-Character boxes always come from the first teacher. The second teacher's own character positions sit up to
-half a character off its ink, so training on them taught wrong character centres. So the second teacher overrules the first
-teacher only where both read the same number of characters (substitutions: its characters on the first teacher's
-boxes); where it adds or drops characters the line isn't trusted.
+With --distill, the second teacher is the teacher on its own: a line's text becomes its reading wherever it is
+confident (mean character confidence >= --conf, none below --min-char, 2+ kana/kanji), whatever the first teacher read.
+On the hand-labelled real game sets, 0.95 / 0.5 is 87.8% exact (CER 1.4%) on 53% of the lines. Character boxes always
+come from the first teacher: the second teacher's own character positions sat up to half a character off its ink, and
+training on them taught wrong character centres. So it overrules the first teacher only where both read the same number
+of characters (substitutions: its characters on the first teacher's boxes); where it adds or drops characters the line
+isn't trusted.
 """
 
 import argparse
@@ -77,18 +81,21 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("pseudo", type=Path, help="a pseudo_label.py output folder")
     ap.add_argument("--out", type=Path, required=True)
-    ap.add_argument("--teacher-dir", type=Path, required=True, help="folder with the second teacher's module and model files")
-    ap.add_argument("--tier", default="L", choices=["S", "N", "L"])
+    ap.add_argument("--module", type=Path, required=True, help="the second teacher's Python module (see above)")
+    ap.add_argument("--model", type=Path, required=True, help="the second teacher's model file")
+    ap.add_argument("--frame", default="960x544", help="the frame size the second teacher reads at (WxH), or full")
     ap.add_argument("--threads", type=int, default=4)
-    ap.add_argument("--distill", action="store_true", help="the second teacher alone as the teacher where it's confident")
-    ap.add_argument("--conf", type=float, default=0.95, help="--distill: the second teacher's mean character confidence")
-    ap.add_argument("--min-char", type=float, default=0.5, help="--distill: the second teacher's lowest character confidence")
+    ap.add_argument("--distill", action="store_true", help="the second teacher alone, where it's confident")
+    ap.add_argument("--conf", type=float, default=0.95, help="--distill: its mean character confidence")
+    ap.add_argument("--min-char", type=float, default=0.5, help="--distill: its lowest character confidence")
     args = ap.parse_args()
 
-    spec = importlib.util.spec_from_file_location("teacher_module", args.teacher_dir / "teacher_module.py")
+    spec = importlib.util.spec_from_file_location("second_teacher_module", args.module)
     teacher = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(teacher)
-    rec = teacher.Recognizer(str(args.teacher_dir / f"teacher_{args.tier}.onnx"), threads=args.threads)
+    rec = teacher.Recognizer(str(args.model), threads=args.threads)
+    full = args.frame.lower() == "full"
+    fw, fh = (0, 0) if full else (int(v) for v in args.frame.lower().split("x"))
 
     args.out.mkdir(parents=True, exist_ok=True)
     files = sorted(args.pseudo.glob("*.json"))
@@ -98,8 +105,9 @@ def main():
         img = cv2.imdecode(np.fromfile(rec_json["image_path"], np.uint8), cv2.IMREAD_COLOR)
         if img is not None:
             H, W = img.shape[:2]
-            sc = min(960 / W, 544 / H)
-            small = cv2.resize(img, (round(W * sc), round(H * sc)), interpolation=cv2.INTER_AREA if sc < 1 else cv2.INTER_CUBIC)
+            sc = 1.0 if full else min(fw / W, fh / H)
+            small = img if sc == 1.0 else cv2.resize(img, (round(W * sc), round(H * sc)),
+                                                     interpolation=cv2.INTER_AREA if sc < 1 else cv2.INTER_CUBIC)
             g = teacher.grey_of(cv2.cvtColor(small, cv2.COLOR_BGR2RGB))
         for line in rec_json["lines"]:
             was = bool(line.get("text_ok"))
@@ -128,7 +136,7 @@ def main():
                 line["text_ok"] = agree(line["text"], line["teacher2"])
             n_now += line["text_ok"]
             n_both += was and line["text_ok"]
-        rec_json.setdefault("meta", {})["teacher2"] = (f"second teacher, "
+        rec_json.setdefault("meta", {})["teacher2"] = (f"second teacher at {args.frame}, "
                                                       + (f"distill {args.conf} / {args.min_char}" if args.distill else "agreement"))
         (args.out / js.name).write_text(json.dumps(rec_json, ensure_ascii=False, indent=1), encoding="utf-8")
         if (i + 1) % 500 == 0:
