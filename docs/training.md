@@ -89,6 +89,26 @@ It replaces `det-tight-ft` @4k in the package. The AUTO / SKIP / LOG bar is stil
 
 Remaining weak spots: large stylized logos and signs, cartoon faces on busy title screens boxed as characters, buttons cut off at the screen edge, and furigana merged with its line.
 
+**Round 8: rtr46's models judge the training games** (`pseudo_label.py --teacher-authority`, see below). Both runs start from `det-icons-ft` with its config and add `--negative-weight 3 --negative-crops 0.3`:
+- `det-auth-ft` (A) is taught only what isn't text: the student's extra boxes and furigana.
+- `det-auth-tb-ft` (B) is also taught the lines only the teacher found (`--teacher-boxes`).
+
+They're scored with the current recognizers in meikiocr (CPU, `--iou 0.3`); the last four columns are page CER:
+
+| | held-out games: recall | precision | page CER | Taiko | game screenshots | desktop pages |
+| --- | --- | --- | --- | --- | --- | --- |
+| `det-icons-ft` | 0.869 | 0.827 | 0.264 | 0.638 | 0.167 | **0.179** |
+| `det-auth-ft` (A) | 0.844 | **0.888** | **0.249** | **0.633** | 0.192 | 0.192 |
+| `det-auth-tb-ft` (B) | **0.900** | 0.842 | 0.261 | 0.634 | **0.164** | 0.190 |
+
+- **A** leaves icons alone. Held-out precision rose from 0.827 to 0.888, above rtr46's detector (0.858). It's the best on the held-out games, but it finds fewer lines everywhere, which costs it on the game screenshots and desktop pages.
+  - The synthetic icon rows agree: `det-val-iconrows` F1 0.674 -> 0.738.
+  - The other validation sets stay within 0.005.
+- **A's speed is unchanged.** Its graph is the same as `det-icons-ft`'s; only the weights differ. A clean timing (median per screen, passes 2-3, nothing else running) gave 143 against 148 ms on game screenshots, 169 against 177 on the held-out games, 190 against 231 on Taiko and 560 against 513 on desktop pages. The desktop figure rests on 5 pages whose passes varied by more than that.
+  - The dashboard's 2x (`ms_per_image`) was measured while labelling ran on the same CPU.
+- **B** gets the lines back (held-out recall 0.900, the best) and is the best on the game screenshots. But 282 of the 610 lines only the teacher found were counters, button glyphs and the minimap's "N", so it relearned to box icons. The miss rule now needs 2+ kana/kanji. Run C (`det-auth-tbj-ft`, the fixed labels) and run D (`det-auth5-ft`, plus SpongeBob as a fifth game) test it.
+- Hotaru's Desktop pages set ships A (branch `feat/desktop-detector-icons`). Measured there: held-out games 0.267 -> 0.248 (precision 0.827 -> 0.888), desktop pages 0.179 -> 0.193, game screenshots 0.180 -> 0.198.
+
 ## Recognizer students
 
 `training/rec/` trains drop-in replacements for the upstream recognizers. A student keeps their ONNX contract exactly: inputs `images` and `orig_target_sizes`; outputs `char_codes`, `boxes` and `scores`, the top 24 (vertical) or 48 (horizontal) by score. It also uses the teacher's 4372-code-point vocabulary (`char_code_lut`, read from the upstream model by `vocab.py`). Load one with `MeikiOCR(vrec_model=...)` / `rec_model=...` or `bench/evaluate.py --vrec-model`; Hotaru takes it as `recognize-vertical.onnx` / `recognize.onnx`.
