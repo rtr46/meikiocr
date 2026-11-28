@@ -70,6 +70,8 @@ def benchmark_texts(data_root=ROOT / "bench" / "data"):
             gt = json.loads(js.read_text(encoding="utf-8"))
         except (ValueError, UnicodeDecodeError):
             continue
+        if not isinstance(gt, dict):  # not a label file (e.g. a scan list kept beside a frame pool)
+            continue
         for line in gt.get("lines", []):
             out.add("".join(line.get("text", "").split()))
     return out
