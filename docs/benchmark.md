@@ -557,6 +557,30 @@ Their texts are excluded from training like every `bench/data` set's. CPU, `--io
 - On fonts it trained on, the student is five times more accurate than rtr46's reader. On fonts it hasn't seen, its error is 15 times higher, while rtr46's only doubles. It learned its 12 fonts rather than the characters, and that is the Steins;Gate dialogue failure (79% of characters right against rtr46's 98%).
 - So the next recognizer round changes only the fonts: 34 instead of 12 (`hrec-fonts`, [training.md](training.md#recognizer-students)). `rec-test-unseen` is its yardstick, with exact labels and enough characters to see a 0.5% change. The 21 Steins;Gate dialogue lines can't show that.
 
+## The next Desktop pages set: run C's detector and R4's reader
+
+The candidate on Hotaru's branch `feat/desktop-detector-icons` has two parts ([training.md](training.md)):
+- the detector is `det-auth-tbj-ft` (run C), taught by rtr46's models on the training games what isn't text and which Japanese lines it missed;
+- the horizontal reader is `hrec-r4` (R4, retrained under the stricter benchmark guard): 34 fonts, then a short distillation from the second teacher on the training games and on other Steins;Gate frames;
+- the vertical reader is `vrec-ft`, as before.
+
+Same size and graphs as the shipped set (19.1 MB). Page CER, CPU, `--iou 0.3`:
+
+| | game screenshots | desktop pages | held-out games | Taiko |
+| --- | --- | --- | --- | --- |
+| meikiocr, rtr46's models | 0.180 | 0.290 | **0.131** | 0.763 |
+| meikiocr, shipped Desktop pages set | 0.167 | 0.179 | 0.264 | 0.638 |
+| meikiocr, run C + `hrec-latin` | 0.172 | **0.178** | 0.246 | 0.656 |
+| meikiocr, **run C + R4** | **0.164** | 0.179 | 0.185 | **0.624** |
+| Hotaru, rtr46's models | **0.141** | 0.281 | | |
+| Hotaru, shipped Desktop pages set | 0.180 | **0.179** | 0.267 | **0.689** |
+| Hotaru, run C + `hrec-latin` | 0.187 | 0.180 | 0.246 | 0.745 |
+| Hotaru, **run C + R4** | 0.177 | 0.182 | **0.185** | 0.730 |
+
+- On games no model trained on (FF, Zelda, Steins;Gate; Steins;Gate is a seen game for R4), page CER falls by about a third, 0.264 -> 0.185. rtr46's models are still ahead there in meikiocr (0.131).
+- Desktop pages hold, and in meikiocr the candidate is the best of the four on game screenshots and Taiko. In Hotaru, Taiko's stylized song lists read worse than with the shipped set; that's run C's detector.
+- Reader alone, held-out dialogue: FF 99.6%, Zelda 100%, Steins;Gate 94.3% of characters right. `hrec-latin` gets 99.6 / 100 / 78.7%, rtr46's reader 98.3 / 100 / 95.8%.
+
 ## Rules for changes
 
 1. Pipeline refactors: `--dump-predictions` output must be byte-identical before and after.
