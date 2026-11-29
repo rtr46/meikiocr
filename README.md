@@ -12,7 +12,7 @@ A fork of [rtr46/meikiocr](https://github.com/rtr46/meikiocr), the local OCR for
 ## Why this fork exists
 
 rtr46's meikiocr was made for video games, and it reads them well. This fork is for general desktop use: web pages, PDFs,
-chat apps and games alike. It's the OCR lab for Hotaru Reader, a popup dictionary for the whole Windows desktop that runs
+chat apps and games alike. It's the OCR lab for Hotaru ("Firefly") Reader, a popup dictionary for the whole Windows desktop that runs
 beside whatever is on screen.
 
 On desktop screens the upstream detector runs into two limits, and both are part of the model itself:
