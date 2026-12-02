@@ -12,7 +12,7 @@ A fork of [rtr46/meikiocr](https://github.com/rtr46/meikiocr), the local OCR for
 ## Why this fork exists
 
 rtr46's meikiocr was made for video games, and it reads them well. This fork is for general desktop use: web pages, PDFs,
-chat apps and games alike. It's the OCR lab for Hotaru ("Firefly") Reader, a popup dictionary for the whole Windows desktop that runs
+chat apps and games alike. It's the OCR lab for Firefly Reader ("Firefly"), a popup dictionary for the whole Windows desktop that runs
 beside whatever is on screen.
 
 On desktop screens the upstream detector runs into two limits, and both are part of the model itself:
@@ -30,7 +30,7 @@ replacements:
 
 - The **detector** is a different kind of model, not a retrained D-FINE: a segmentation detector that reads the screen
   at up to 1600 px on the long side, with no line limit.
-- The **readers** keep the upstream ONNX contract and vocabulary, so they drop into meikiocr and Hotaru unchanged. Hotaru
+- The **readers** keep the upstream ONNX contract and vocabulary, so they drop into meikiocr and Firefly unchanged. Firefly
   shares the PC with games and browsers, so the whole set is 4.7 M parameters against upstream's 11.3 M.
 
 There's no large labelled set of real Japanese screens to train on, so rtr46's models are the teachers: they label the
@@ -69,7 +69,7 @@ Without those arguments meikiocr downloads and runs rtr46's models, as upstream 
 # trust me bro benchmarks
 
 rtr46's models against the latest ones, on one PC (Ryzen 5 1600, GTX 1070) in one session. "meikiocr" is this
-repository's Python pipeline; "hotaru" is Hotaru Reader's own TypeScript port of it.
+repository's Python pipeline; "Firefly" is Firefly Reader's own TypeScript port of it.
 
 ### Accuracy
 
@@ -89,8 +89,8 @@ Page CER is the share of characters read wrong over the whole screen. Lower is b
 | --- | --- | --- | --- | --- | --- |
 | meikiocr, rtr46's models | 0.173 | 0.180 | 0.290 | **0.131** | 0.763 |
 | meikiocr, new models | **0.110** | **0.160** | **0.180** | 0.183 | **0.624** |
-| Hotaru, rtr46's models | 0.145 | **0.141** | 0.281 | **0.133** | 0.810 |
-| Hotaru, new models | **0.110** | 0.174 | **0.181** | 0.186 | **0.730** |
+| Firefly, rtr46's models | 0.145 | **0.141** | 0.281 | **0.133** | 0.810 |
+| Firefly, new models | **0.110** | 0.174 | **0.181** | 0.186 | **0.730** |
 
 On the everyday desktop set, in lines with Japanese, the new models get 5.7% of characters wrong against rtr46's 13.3%
 (kana and kanji alone: 1.1% against 4.3%).
@@ -108,13 +108,13 @@ The readers alone, on the dialogue lines of the held-out games (the labelled box
 ### Speed and size
 
 Speed is the median time to read one screen, pooled over three timed passes after a warm-up pass, on the game screenshots
-and desktop pages. Hotaru runs the CPU with 4 threads, so a game keeps its cores; meikiocr uses all of them.
+and desktop pages. Firefly runs the CPU with 4 threads, so a game keeps its cores; meikiocr uses all of them.
 
 | median ms per screen | games: rtr46's | games: new | desktop: rtr46's | desktop: new |
 | --- | --- | --- | --- | --- |
 | meikiocr, CPU | 212 | **152** | 665 | **477** |
-| Hotaru, CPU | 265 | **250** | 752 | **580** |
-| Hotaru, GPU (WebGPU) | 124 | **74** | 338 | **158** |
+| Firefly, CPU | 265 | **250** | 752 | **580** |
+| Firefly, GPU (WebGPU) | 124 | **74** | 338 | **158** |
 
 | | rtr46's models | new models |
 | --- | --- | --- |
@@ -203,7 +203,7 @@ CER can pass 1 when the junk is longer than its text):
   of Steins;Gate's dialogue right: an unusual font the reader hasn't seen can still trip it up.
 - The new detector still boxes some HUD icons (Zelda's hearts, Taiko's music waveform) and joins a row of game buttons
   (AUTO / SKIP / LOG) into one box. The new reader misreads Steins;Gate's stylized "AUTO" button.
-- In Hotaru, Taiko's stylized song lists read worse with the new detector than with the one before it (0.689 -> 0.730),
+- In Firefly, Taiko's stylized song lists read worse with the new detector than with the one before it (0.689 -> 0.730),
   though still better than with rtr46's models.
 
 Every table, each model swapped in on its own, and the earlier rounds are in [docs/benchmark.md](docs/benchmark.md).

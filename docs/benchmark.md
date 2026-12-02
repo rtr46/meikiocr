@@ -81,9 +81,9 @@ The table is the upstream pipeline. `baseline.json` and `v2-python.json` were si
 
 What it shows: horizontal text is in good shape. Vertical text is about 7x worse. In tightly packed vertical blocks, the detector also emits horizontal boxes across the tops of the columns, and the first character of each column is often lost. Page CER is high partly because vertical columns are output in top-edge order instead of right-to-left.
 
-## Scoring Hotaru
+## Scoring Firefly
 
-This fork is the lab for [Hotaru](../../hotaru), which runs its own TypeScript port of the pipeline (`src/server/ocr/meiki.ts`). `--hotaru URL` scores a running Hotaru server through `POST /api/ocr` (PNG body) instead of this repo's package. Use a **scratch** server, because a running Hotaru holds port 7272:
+This fork is the lab for [Firefly](../../hotaru), which runs its own TypeScript port of the pipeline (`src/server/ocr/meiki.ts`). `--hotaru URL` scores a running Firefly server through `POST /api/ocr` (PNG body) instead of this repo's package. Use a **scratch** server, because a running Firefly holds port 7272:
 
 ```bash
 # scratch data dir with its own config.json
@@ -95,12 +95,12 @@ python bench/evaluate.py --data bench/data/synth --hotaru http://127.0.0.1:7373 
     --compare bench/results/hotaru-baseline.json
 ```
 
-- Hotaru reports lines only through their characters. A line's box is the union of its character boxes, and lines with no characters are invisible. Detection P/R is therefore measured after recognition and isn't directly comparable with the Python path.
-- `latency_ms_*` is Hotaru's own `engineMs` (decode + detect + recognize, without HTTP).
+- Firefly reports lines only through their characters. A line's box is the union of its character boxes, and lines with no characters are invisible. Detection P/R is therefore measured after recognition and isn't directly comparable with the Python path.
+- `latency_ms_*` is Firefly's own `engineMs` (decode + detect + recognize, without HTTP).
 - `--gray` converts images to gray first. That's what Desktop mode feeds the engine (capture-card reads send color).
-- `ocrDevice: "gpu"` measures Hotaru's WebGPU path. Its outputs should match the CPU's.
+- `ocrDevice: "gpu"` measures Firefly's WebGPU path. Its outputs should match the CPU's.
 
-**Hotaru baseline** (`bench/results/hotaru-baseline.json` / `-gray.json`, Hotaru 0.5.13, CPU, same 200 images):
+**Firefly baseline** (`bench/results/hotaru-baseline.json` / `-gray.json`, Firefly 0.5.13, CPU, same 200 images):
 
 | Metric | Color | Gray | Python package |
 | --- | --- | --- | --- |
@@ -110,9 +110,9 @@ python bench/evaluate.py --data bench/data/synth --hotaru http://127.0.0.1:7373 
 | page CER | 0.683 | 0.694 | 0.244 |
 | latency p50 | ~205 ms | ~200 ms | ~150 ms |
 
-Hotaru is horizontal-only, so it reads vertical columns as sideways garbage. A CER above 1 means it outputs more wrong characters than the line has. Gray input costs almost nothing. Hotaru's horizontal CER is a little worse than the Python package's; candidate causes are stretch vs letterbox detection and the 0.4 vs 0.5 detection threshold.
+Firefly is horizontal-only, so it reads vertical columns as sideways garbage. A CER above 1 means it outputs more wrong characters than the line has. Gray input costs almost nothing. Firefly's horizontal CER is a little worse than the Python package's; candidate causes are stretch vs letterbox detection and the 0.4 vs 0.5 detection threshold.
 
-**With vertical text** (Hotaru branch `feat/meiki-vertical`, `ocrVertical: true`; `bench/results/hotaru-vertical-on.json`, CPU, color):
+**With vertical text** (Firefly branch `feat/meiki-vertical`, `ocrVertical: true`; `bench/results/hotaru-vertical-on.json`, CPU, color):
 
 | Metric | Before | Vertical on | Python package |
 | --- | --- | --- | --- |
@@ -123,10 +123,10 @@ Hotaru is horizontal-only, so it reads vertical columns as sideways garbage. A C
 | orientation accuracy | 0.70 | 1.00 | 1.00 |
 | latency p50 (CPU / WebGPU) | 208 ms | 212 ms / 111 ms | 148 ms |
 
-With `ocrVertical` off, output is byte-identical to before. WebGPU output is byte-identical to the CPU's. With gray input, vertical CER is 0.233. Page CER beats the Python package because Hotaru orders columns right-to-left.
+With `ocrVertical` off, output is byte-identical to before. WebGPU output is byte-identical to the CPU's. With gray input, vertical CER is 0.233. Page CER beats the Python package because Firefly orders columns right-to-left.
 
 Findings from this work (both pipelines):
-- The detector sometimes returns the **same column twice** (2-3 pairs in 200 images), so the line is output twice. The Python package now drops a box that lies mostly inside a larger one (`_suppress_contained_boxes`): det precision 0.981 → 0.986 on synth and 0.949 → 0.954 on synth-v2, nothing else worse. A line inside a much thicker box (a bad box across several columns) is kept. Ported to Hotaru (branch `fix/meiki-duplicate-lines`, `dropDuplicateLines`), where it matters more because Hotaru's detection threshold is 0.4: on synth-v2, det precision 0.916 → 0.957, line CER 0.209 → 0.187, page CER 0.179 → 0.160, no metric worse (`bench/results/v2-hotaru-vertical-dedup.json`).
+- The detector sometimes returns the **same column twice** (2-3 pairs in 200 images), so the line is output twice. The Python package now drops a box that lies mostly inside a larger one (`_suppress_contained_boxes`): det precision 0.981 → 0.986 on synth and 0.949 → 0.954 on synth-v2, nothing else worse. A line inside a much thicker box (a bad box across several columns) is kept. Ported to Firefly (branch `fix/meiki-duplicate-lines`, `dropDuplicateLines`), where it matters more because Firefly's detection threshold is 0.4: on synth-v2, det precision 0.916 → 0.957, line CER 0.209 → 0.187, page CER 0.179 → 0.160, no metric worse (`bench/results/v2-hotaru-vertical-dedup.json`).
 - Vertical lines often lose their **first character** even when the detected box covers it. That's the vertical recognizer, not the detector, so it's a model-side target. Measured in the Python package, it hits 37% of matched vertical lines on synth and 6% on synth-v2. Pipeline workarounds tried (none accepted):
   - *Black rows above the column in the tensor* (8/16/32 model px): vertical CER on synth 0.223 → 0.260 / 0.280 / 0.411. The model reads columns as starting at the tensor's top.
   - *Real image context above the column* (0.25-1 column width): recovers the first character (loss 37% → 4% at 1 width), but the model reads the space or panel border above as a junk glyph (`一`, `「`, `・`), so CER gets worse.
@@ -143,7 +143,7 @@ python tools/synth/generate.py --out bench/data/synth-v2 --count 400 --seed 0
 
 There are 998 lines (344 vertical), split about evenly into small (<16 px), medium (16-24 px) and large text. Twelve fonts are used, including the user-installed ones. Baselines on CPU (`bench/results/v2-*.json`):
 
-| Metric | Python package | Hotaru | Hotaru, vertical on |
+| Metric | Python package | Firefly | Firefly, vertical on |
 | --- | --- | --- | --- |
 | line CER | 0.213 | 0.687 | 0.209 |
 | line CER horizontal / vertical | 0.072 / 0.430 | 0.064 / 1.35 | 0.064 / 0.387 |
@@ -151,14 +151,14 @@ There are 998 lines (344 vertical), split about evenly into small (<16 px), medi
 | page CER | 0.274 | 0.574 | 0.179 |
 | latency p50 | 124 ms | 175 ms | 162 ms |
 
-Breaking down Hotaru (vertical on) by size and screen width shows where small text fails:
+Breaking down Firefly (vertical on) by size and screen width shows where small text fails:
 - Small **horizontal** text is fine (CER 0.084). Small **vertical** text isn't (CER 0.53, with 17% of lines not detected).
 - Small text on **2560-wide screens loses 28% of its lines** (CER 0.47), and on 1920-wide screens it loses 11%. The detector sees every screen shrunk to 960x544, so 12 px text on a 1440p screen becomes about 4.5 px. The fix to try first is detecting at native resolution (a window around the cursor, or tiles), not a bigger model.
-- Hotaru is ~30% slower than the Python package on the CPU. Hotaru caps ONNX Runtime at 4 threads on purpose (so the game keeps its cores), while the package uses all of them.
+- Firefly is ~30% slower than the Python package on the CPU. Firefly caps ONNX Runtime at 4 threads on purpose (so the game keeps its cores), while the package uses all of them.
 
 ### Experiment: a window around the cursor (`bench/cursor_eval.py`)
 
-A pop-up dictionary only needs the line under the cursor. `cursor_eval.py` crops a window of native pixels around each line (960x544 is exactly the detector's input, so nothing shrinks) and scores that line, against `--full` (the same 988 lines from whole-screen reads). Hotaru, vertical text on, CPU:
+A pop-up dictionary only needs the line under the cursor. `cursor_eval.py` crops a window of native pixels around each line (960x544 is exactly the detector's input, so nothing shrinks) and scores that line, against `--full` (the same 988 lines from whole-screen reads). Firefly, vertical text on, CPU:
 
 | | Full screen | 960x544 window |
 | --- | --- | --- |
@@ -187,7 +187,7 @@ Columns taller than the vertical recognizer's input are read in overlapping segm
 | **320** | **320** | **64** | **0.127** | **0.371** |
 | 240 | 240 | 64 | 0.123 | 0.370 |
 
-The recognizer reads short inputs much better than ones that fill its 480 pixels, both for the segments and for whole columns between 320 and 480. 240 is barely better than 320 and costs more segments (latency p50 on synth 152 vs 139 ms), so 320 was chosen. The overlap makes no difference. Ported to Hotaru (branch `feat/meiki-vertical-segments`, stacked on the duplicate-line fix): synth-v2 vertical CER 0.387 → 0.327, page CER 0.160 → 0.141, horizontal unchanged (`bench/results/v2-hotaru-vertical-seg320.json`); latency +20 ms on synth, whose columns are tall. In the Python package, over the whole sets, line CER went 0.106 → 0.071 on synth and 0.209 → 0.191 on synth-v2 (small text 0.281 → 0.270), with horizontal text unchanged.
+The recognizer reads short inputs much better than ones that fill its 480 pixels, both for the segments and for whole columns between 320 and 480. 240 is barely better than 320 and costs more segments (latency p50 on synth 152 vs 139 ms), so 320 was chosen. The overlap makes no difference. Ported to Firefly (branch `feat/meiki-vertical-segments`, stacked on the duplicate-line fix): synth-v2 vertical CER 0.387 → 0.327, page CER 0.160 → 0.141, horizontal unchanged (`bench/results/v2-hotaru-vertical-seg320.json`); latency +20 ms on synth, whose columns are tall. In the Python package, over the whole sets, line CER went 0.106 → 0.071 on synth and 0.209 → 0.191 on synth-v2 (small text 0.281 → 0.270), with horizontal text unchanged.
 
 ## synth-long: long horizontal lines
 
@@ -204,10 +204,10 @@ Cutting lines wider than 40 line-heights into overlapping pieces (`HREC_MAX_CHAR
 | `HREC_MAX_CHARS` | line CER | small / medium / large | line exact | latency p50 |
 | --- | --- | --- | --- | --- |
 | off (old behavior) | 0.445 | 0.430 / 0.444 / 0.509 | 0.064 | 143 ms |
-| **40** (chosen, as in Hotaru) | **0.076** | 0.038 / 0.106 / 0.173 | 0.406 | 179 ms |
+| **40** (chosen, as in Firefly) | **0.076** | 0.038 / 0.106 / 0.173 | 0.406 | 179 ms |
 | 30 | 0.071 | 0.033 / 0.102 / 0.166 | 0.419 | 194 ms |
 
-Without splitting, a long line is squeezed into 960x32 and the recognizer's 48-character limit cuts it off. 30 is slightly better than 40 but costs another recognizer input per line. Hotaru already splits at 40.
+Without splitting, a long line is squeezed into 960x32 and the recognizer's 48-character limit cuts it off. 30 is slightly better than 40 but costs another recognizer input per line. Firefly already splits at 40.
 
 ## Quantized models (CPU)
 
@@ -249,7 +249,7 @@ What made the difference beyond the model:
 - **Vertical crop geometry** (`VREC_SEG_CROP`). Fed ground-truth boxes, the vertical recognizer scores CER 0.367; shifted left by 0.14 of the column width, 0.248. Wider or narrower than ground truth is much worse (0.55). D-FINE's columns already sit there; seg boxes are centred and 20% wider, so the vertical crop is moved and narrowed (vertical CER 0.419 -> 0.267 at the time). The horizontal recognizer is the opposite: it reads best from centred boxes ~0.1 thickness taller per side, which is what the seg boxes are, and trimming them cost a lot (0.033 -> 0.124).
 - **Recognition is not what limits horizontal small text.** On ground-truth boxes, horizontal CER is 0.02-0.03 at 9-15 px; the remaining small-text error was detection and box placement. Vertical 9-12 px text stays at 0.37-0.40 even on ground-truth boxes, which is the vertical recognizer's limit.
 
-**In Hotaru** (branches `feat/meiki-bicubic-pieces` then `feat/meiki-seg-detector`; synth-v2, CPU, vertical text on; `bench/results/v2-hotaru-bicubic.json`, `v2-hotaru-seg.json`):
+**In Firefly** (branches `feat/meiki-bicubic-pieces` then `feat/meiki-seg-detector`; synth-v2, CPU, vertical text on; `bench/results/v2-hotaru-bicubic.json`, `v2-hotaru-seg.json`):
 
 | | main | + bicubic pieces | + seg detector as `detect.onnx` |
 | --- | --- | --- | --- |
@@ -261,7 +261,7 @@ What made the difference beyond the model:
 | line_cer_large | 0.113 | 0.115 | **0.088** |
 | page_cer | 0.141 | 0.133 | **0.099** |
 
-Hotaru picks the detector kind from the model's outputs. With the shipped detector, its predictions are byte-identical before and after the seg-detector change. Bicubic costs ~1.3 ms more per line piece; the end-to-end latency difference was within noise (measured with training running).
+Firefly picks the detector kind from the model's outputs. With the shipped detector, its predictions are byte-identical before and after the seg-detector change. Bicubic costs ~1.3 ms more per line piece; the end-to-end latency difference was within noise (measured with training running).
 
 Not the default yet. On real game screenshots this first detector boxed game art as text; the fine-tunes that fixed that are in the next section.
 
@@ -371,39 +371,39 @@ The seg post-processing changes, on `det-tight-ft` @10k (games line CER 0.496 ->
 
 The default D-FINE pipeline's `--dump-predictions` on `bench/data/synth` is byte-identical before and after these changes.
 
-**In Hotaru** (branch `feat/meiki-seg-detector` with the seg post-processing ported, `--hotaru`, CPU, vertical text on). The trained package is `training/package.py` with `det-tight-ft` @4k and `vrec-60k`; the horizontal recognizer stays upstream. The `hrec-latin` rows use the horizontal student and `vrec-ft` (`bench/results/seg/real-*-hotaru-*.json`):
+**In Firefly** (branch `feat/meiki-seg-detector` with the seg post-processing ported, `--hotaru`, CPU, vertical text on). The trained package is `training/package.py` with `det-tight-ft` @4k and `vrec-60k`; the horizontal recognizer stays upstream. The `hrec-latin` rows use the horizontal student and `vrec-ft` (`bench/results/seg/real-*-hotaru-*.json`):
 
 | | Games: line CER | page CER | det recall | Desktop: line CER | page CER | det precision |
 | --- | --- | --- | --- | --- | --- | --- |
-| Hotaru as shipped (D-FINE) | **0.134** | **0.141** | **0.967** | 0.265 | 0.281 | 0.852 |
-| Hotaru with the trained package | 0.203 | 0.185 | 0.836 | 0.265 | 0.211 | **0.934** |
-| Hotaru with `det-spaced-ft` @8k (candidate) | 0.213 | 0.202 | 0.844 | 0.235 | 0.204 | 0.914 |
-| Hotaru with `det-tight-ft` @4k and `hrec-latin` | 0.200 | 0.184 | 0.836 | 0.243 | 0.193 | **0.934** |
-| Hotaru with `det-spaced2-ft` @6k and `hrec-latin` | 0.207 | 0.200 | 0.852 | 0.215 | 0.186 | 0.914 |
-| **Hotaru with `det-icons-ft` @6k and `hrec-latin` (the package now)** | 0.185 | 0.180 | 0.852 | **0.207** | **0.179** | 0.921 |
-| Hotaru as shipped, recognizers replaced by `hrec-latin` and `vrec-ft` | 0.144 | 0.153 | **0.967** | 0.245 | 0.270 | 0.852 |
+| Firefly as shipped (D-FINE) | **0.134** | **0.141** | **0.967** | 0.265 | 0.281 | 0.852 |
+| Firefly with the trained package | 0.203 | 0.185 | 0.836 | 0.265 | 0.211 | **0.934** |
+| Firefly with `det-spaced-ft` @8k (candidate) | 0.213 | 0.202 | 0.844 | 0.235 | 0.204 | 0.914 |
+| Firefly with `det-tight-ft` @4k and `hrec-latin` | 0.200 | 0.184 | 0.836 | 0.243 | 0.193 | **0.934** |
+| Firefly with `det-spaced2-ft` @6k and `hrec-latin` | 0.207 | 0.200 | 0.852 | 0.215 | 0.186 | 0.914 |
+| **Firefly with `det-icons-ft` @6k and `hrec-latin` (the package now)** | 0.185 | 0.180 | 0.852 | **0.207** | **0.179** | 0.921 |
+| Firefly as shipped, recognizers replaced by `hrec-latin` and `vrec-ft` | 0.144 | 0.153 | **0.967** | 0.245 | 0.270 | 0.852 |
 | meikiocr, same models | 0.210 | 0.189 | 0.844 | 0.256 | 0.204 | 0.934 |
 
-Hotaru as shipped reads games much better than this repo's upstream pipeline (page CER 0.141 against 0.180), so in Hotaru the trained detector wins on desktop pages but loses on games. Most of the game loss (54 page errors) is on a few screens. On three, it joins separate items on one row into one box: the AUTO / SKIP / LOG buttons, a speaker's name and their line, a shop sign and the logo beside it. Its map stays high across those gaps, as it would across word spaces in Latin text, so that needs training data with spaced items labelled as separate lines, not post-processing. On a busy title screen it misses the stylized logo and boxes cartoon faces.
+Firefly as shipped reads games much better than this repo's upstream pipeline (page CER 0.141 against 0.180), so in Firefly the trained detector wins on desktop pages but loses on games. Most of the game loss (54 page errors) is on a few screens. On three, it joins separate items on one row into one box: the AUTO / SKIP / LOG buttons, a speaker's name and their line, a shop sign and the logo beside it. Its map stays high across those gaps, as it would across word spaces in Latin text, so that needs training data with spaced items labelled as separate lines, not post-processing. On a busy title screen it misses the stylized logo and boxes cartoon faces.
 
-The horizontal student `hrec-latin` ([training.md](training.md#recognizer-students)) helps with the seg detector (against the same detector and `vrec-ft` with the upstream horizontal recognizer: games page CER 0.186 -> 0.184, desktop 0.211 -> 0.193, games small-text line CER 0.145 -> 0.118) but not with Hotaru's D-FINE boxes on games (0.141 -> 0.153): most of that loss is one dense RPG screen where it adds voicing marks (こ -> ご, た -> だ), plus a run of dots it drops. On desktop it helps with either detector.
+The horizontal student `hrec-latin` ([training.md](training.md#recognizer-students)) helps with the seg detector (against the same detector and `vrec-ft` with the upstream horizontal recognizer: games page CER 0.186 -> 0.184, desktop 0.211 -> 0.193, games small-text line CER 0.145 -> 0.118) but not with Firefly's D-FINE boxes on games (0.141 -> 0.153): most of that loss is one dense RPG screen where it adds voicing marks (こ -> ご, た -> だ), plus a run of dots it drops. On desktop it helps with either detector.
 
-The spaced-row detector rounds (`det-spaced-ft`, `det-spaced2-ft`, [training.md](training.md#the-segmentation-detector)) keep trading game screens for desktop pages: `det-spaced2-ft` @6k has the best desktop numbers in both engines but reads games worse than `det-tight-ft` @4k (Hotaru page CER 0.200 against 0.184). The three join screens didn't get better: two of them join items through the icons beside each label.
+The spaced-row detector rounds (`det-spaced-ft`, `det-spaced2-ft`, [training.md](training.md#the-segmentation-detector)) keep trading game screens for desktop pages: `det-spaced2-ft` @6k has the best desktop numbers in both engines but reads games worse than `det-tight-ft` @4k (Firefly page CER 0.200 against 0.184). The three join screens didn't get better: two of them join items through the icons beside each label.
 
-`det-icons-ft`, trained on rows with an icon before each item, is the first round better than `det-tight-ft` @4k on both sets in both engines (Hotaru: games page CER 0.184 -> 0.180, desktop 0.193 -> 0.179; meikiocr: games 0.185 -> 0.167, now below the upstream pipeline's 0.180). Its gain on games is spread over many screens; the AUTO / SKIP / LOG bar is still one box. In Hotaru it reads one screen (a Skyrim crafting menu) much worse than meikiocr with the same models, 25 wrong characters against 14: short items (皮, 革, 軽装) are missing and numbers are lost (防御18 -> 防御:). The preprocessing is the same in both, so the cause isn't known yet.
+`det-icons-ft`, trained on rows with an icon before each item, is the first round better than `det-tight-ft` @4k on both sets in both engines (Firefly: games page CER 0.184 -> 0.180, desktop 0.193 -> 0.179; meikiocr: games 0.185 -> 0.167, now below the upstream pipeline's 0.180). Its gain on games is spread over many screens; the AUTO / SKIP / LOG bar is still one box. In Firefly it reads one screen (a Skyrim crafting menu) much worse than meikiocr with the same models, 25 wrong characters against 14: short items (皮, 革, 軽装) are missing and numbers are lost (防御18 -> 防御:). The preprocessing is the same in both, so the cause isn't known yet.
 
 A smaller fragment-merge gap on `det-icons-ft` (0, 0.15, 0.3 line heights instead of 0.5): games line CER 0.176 -> 0.163 and recall 0.885 -> 0.902, page CER unchanged (0.167); desktop line CER 0.210 -> 0.254-0.264, page CER 0.178-0.181. It stays at 0.5.
 
 ## Upstream against the new models
 
-rtr46's models against the trained ones, Hotaru's Desktop pages models in `models/meiki-desktop/` (`det-icons-ft`, `hrec-latin` and `vrec-ft`, from `training/package.py`), with each half also swapped in alone. The runs were one session on one PC (Ryzen 5 1600, GTX 1070), on the CPU unless a column says GPU, with vertical text on in Hotaru. The README's "trust me bro benchmarks" come from here. The summaries, without per-screen data, are in `bench/results/models.json`.
+rtr46's models against the trained ones, Firefly's Desktop pages models in `models/meiki-desktop/` (`det-icons-ft`, `hrec-latin` and `vrec-ft`, from `training/package.py`), with each half also swapped in alone. The runs were one session on one PC (Ryzen 5 1600, GTX 1070), on the CPU unless a column says GPU, with vertical text on in Firefly. The README's "trust me bro benchmarks" come from here. The summaries, without per-screen data, are in `bench/results/models.json`.
 
 | Package | Detector | Recognizers |
 | --- | --- | --- |
 | `upstream` | rtr46's (D-FINE, 960x544) | rtr46's |
 | `newdet` | `det-icons-ft` (segmentation) | rtr46's |
 | `newrec` | rtr46's | `hrec-latin`, `vrec-ft` |
-| `new` | `det-icons-ft` | `hrec-latin`, `vrec-ft` (Hotaru's `models/meiki-desktop/`) |
+| `new` | `det-icons-ft` | `hrec-latin`, `vrec-ft` (Firefly's `models/meiki-desktop/`) |
 
 Sizes and parameters (the ONNX initializers):
 
@@ -423,7 +423,7 @@ The hand-labelled real screenshots ([above](#hand-labelled-real-screenshots), `-
 | newrec | 0.170 | **0.167** | 0.167 | **0.902** | 0.275 | 0.269 | 0.473 | 0.831 |
 | new | **0.167** | 0.176 | **0.113** | 0.885 | **0.179** | **0.210** | **0.354** | **0.875** |
 
-In Hotaru:
+In Firefly:
 
 |  | Games: page CER | line CER | small CER | recall | Desktop: page CER | line CER | small CER | recall |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -441,7 +441,7 @@ On synth-v2 (default `--iou`), in meikiocr:
 | newrec | 0.075 | 0.026 | 0.195 | 0.157 | 0.929 |
 | new | **0.006** | **0.011** | **0.009** | **0.012** | **0.992** |
 
-In Hotaru:
+In Firefly:
 
 |  | synth-v2: page CER | horizontal CER | vertical CER | small CER | recall |
 | --- | --- | --- | --- | --- | --- |
@@ -452,9 +452,9 @@ In Hotaru:
 
 The new models were trained on screens from the same generator, fonts and text corpus as synth-v2 (other seeds), so synth-v2 overstates them. It's here as a check that nothing broke, and because it's the only set with vertical text (344 columns).
 
-Speed is the median ms per screen on the real sets. It's pooled over passes 2-4 of each set, so every screen size had been seen once (on the GPU, each new size compiles shaders). Hotaru's GPU is ONNX Runtime's WebGPU and reads the same text as its CPU. A single pass of 5 desktop pages varies by up to ~25%, which is why the passes are pooled.
+Speed is the median ms per screen on the real sets. It's pooled over passes 2-4 of each set, so every screen size had been seen once (on the GPU, each new size compiles shaders). Firefly's GPU is ONNX Runtime's WebGPU and reads the same text as its CPU. A single pass of 5 desktop pages varies by up to ~25%, which is why the passes are pooled.
 
-|  | meikiocr CPU: game | meikiocr CPU: desktop | Hotaru CPU: game | Hotaru CPU: desktop | Hotaru GPU: game | Hotaru GPU: desktop |
+|  | meikiocr CPU: game | meikiocr CPU: desktop | Firefly CPU: game | Firefly CPU: desktop | Firefly GPU: game | Firefly GPU: desktop |
 | --- | --- | --- | --- | --- | --- | --- |
 | upstream | 197 | 738 | 259 | 804 | 128 | 357 |
 | newdet | 217 | 826 | 304 | 730 | 140 | 351 |
@@ -464,18 +464,18 @@ Speed is the median ms per screen on the real sets. It's pooled over passes 2-4 
 What it shows:
 
 - **Size:** 19.1 MB and 4.65 M parameters against 46.0 MB and 11.27 M.
-- **Desktop pages:** the new models are the best in both engines (page CER 0.290 -> 0.179 in meikiocr, 0.281 -> 0.179 in Hotaru). The detector does most of it (`newdet` 0.190 / 0.193), and the recognizers add the rest.
-- **Games:** better in meikiocr (0.180 -> 0.167), worse in Hotaru (0.141 -> 0.180). Hotaru reads rtr46's detector's boxes better than meikiocr does (see the roadmap), and swapping only the detector costs 0.141 -> 0.184 there (recall 0.967 -> 0.861). Swapping only the recognizers costs 0.141 -> 0.153.
-- **Small text** (line CER, under 16 px): better everywhere: games 0.274 -> 0.113 in meikiocr and 0.118 -> 0.108 in Hotaru; desktop 0.484 -> 0.354 and 0.482 -> 0.337.
-- **Speed:** the new recognizers are the faster half; the new detector alone is a little slower on games, because it reads the screen at up to 1600 px instead of 960x544. Together, on games: 197 -> 179 ms in meikiocr, 259 -> 208 ms in Hotaru's CPU, 128 -> 89 ms on its GPU. On desktop pages: 738 -> 604, 804 -> 537 and 357 -> 159 ms.
+- **Desktop pages:** the new models are the best in both engines (page CER 0.290 -> 0.179 in meikiocr, 0.281 -> 0.179 in Firefly). The detector does most of it (`newdet` 0.190 / 0.193), and the recognizers add the rest.
+- **Games:** better in meikiocr (0.180 -> 0.167), worse in Firefly (0.141 -> 0.180). Firefly reads rtr46's detector's boxes better than meikiocr does (see the roadmap), and swapping only the detector costs 0.141 -> 0.184 there (recall 0.967 -> 0.861). Swapping only the recognizers costs 0.141 -> 0.153.
+- **Small text** (line CER, under 16 px): better everywhere: games 0.274 -> 0.113 in meikiocr and 0.118 -> 0.108 in Firefly; desktop 0.484 -> 0.354 and 0.482 -> 0.337.
+- **Speed:** the new recognizers are the faster half; the new detector alone is a little slower on games, because it reads the screen at up to 1600 px instead of 960x544. Together, on games: 197 -> 179 ms in meikiocr, 259 -> 208 ms in Firefly's CPU, 128 -> 89 ms on its GPU. On desktop pages: 738 -> 604, 804 -> 537 and 357 -> 159 ms.
 - **A held-out game reads worse:** on Steins;Gate (`training/pseudo/val-steinsgate-tt`, 150 frames from a video never trained on, no hand labels), the new recognizers misread the dialogue font (に -> I, と -> ど, そ -> マ), where rtr46's read it almost perfectly. Measured as edit distance to rtr46's page text (rtr46's own reads checked by eye on 8 frames; AUTO-button reads left out): `newdet` 0.180, `newrec` 0.305, `new` 0.297 of rtr46's 2110 characters. The 15 labelled game screens don't show this, so they don't cover enough game fonts.
-- **GPU memory** (Hotaru's server, dedicated memory from Windows' GPU counters, after warm-up and all the reads): `upstream` 1.26 GB, `newdet` 1.65 GB, `newrec` 1.82 GB, `new` 1.90 GB. That's worse, and the recognizers add the most.
+- **GPU memory** (Firefly's server, dedicated memory from Windows' GPU counters, after warm-up and all the reads): `upstream` 1.26 GB, `newdet` 1.65 GB, `newrec` 1.82 GB, `new` 1.90 GB. That's worse, and the recognizers add the most.
 
 To redo it, score each package (a folder with `detect.onnx`, `recognize.onnx` and `recognize-vertical.onnx`) on each set. Name the reports `<engine>_<device>_<package>_<set>_p<pass>.json` and run the real sets four times:
 
 ```bash
 python bench/evaluate.py --data bench/data/real-game --provider CPUExecutionProvider --iou 0.3     --det-model new/detect.onnx --rec-model new/recognize.onnx --vrec-model new/recognize-vertical.onnx     --out bench/results/seg/tmbb/meikiocr_cpu_new_real-game_p1.json
-# Hotaru: the package's files in its models/meiki/, a scratch server (see "Scoring Hotaru"), --hotaru URL
+# Firefly: the package's files in its models/meiki/, a scratch server (see "Scoring Firefly"), --hotaru URL
 python bench/compare_models.py bench/results/seg/tmbb --package upstream=DIR --package newdet=DIR     --package newrec=DIR --package new=DIR --out bench/results/models.json
 python bench/compare_shots.py bench/data/real-game/011.jpg --package "rtr46's models=DIR"     --package "new models=DIR" --out docs/images/benchmark/game-menu.jpg
 ```
@@ -501,7 +501,7 @@ meikiocr, CPU, `--iou 0.3`. The last three columns are page CER per game:
 - Final Fantasy's clean dialogue font reads about the same with every package (0.120-0.129).
 - Steins;Gate: the new recognizers misread its font (0.027 -> 0.279). The new detector adds a little (0.106).
 - Zelda is hard for all of them: HUD hearts and icons boxed as text, large stylized boss names (キングドドンゴ), button prompts next to their glyphs.
-- Not yet run in Hotaru.
+- Not yet run in Firefly.
 
 Side-by-sides of every frame, with rtr46's models on the left and the new ones on the right. `compare_shots.py` outlines the ignore regions in grey and leaves their boxes out, as `evaluate.py` does, so each header's page CER matches that frame in the report:
 
@@ -559,7 +559,7 @@ Their texts are excluded from training like every `bench/data` set's. CPU, `--io
 
 ## The next Desktop pages set: run C's detector and R4's reader
 
-The candidate on Hotaru's branch `feat/desktop-detector-icons` has two parts ([training.md](training.md)):
+The candidate on Firefly's branch `feat/desktop-detector-icons` has two parts ([training.md](training.md)):
 - the detector is `det-auth-tbj-ft` (run C), taught by rtr46's models on the training games what isn't text and which Japanese lines it missed;
 - the horizontal reader is `hrec-r4` (R4, retrained under the stricter benchmark guard): 34 fonts, then a short fine-tune on real lines from the training games and from other Steins;Gate frames;
 - the vertical reader is `vrec-ft`, as before.
@@ -572,13 +572,13 @@ Same size and graphs as the shipped set (19.1 MB). Page CER, CPU, `--iou 0.3`:
 | meikiocr, shipped Desktop pages set | 0.167 | 0.179 | 0.264 | 0.638 |
 | meikiocr, run C + `hrec-latin` | 0.172 | **0.178** | 0.246 | 0.656 |
 | meikiocr, **run C + R4** | **0.164** | 0.179 | 0.185 | **0.624** |
-| Hotaru, rtr46's models | **0.141** | 0.281 | | |
-| Hotaru, shipped Desktop pages set | 0.180 | **0.179** | 0.267 | **0.689** |
-| Hotaru, run C + `hrec-latin` | 0.187 | 0.180 | 0.246 | 0.745 |
-| Hotaru, **run C + R4** | 0.177 | 0.182 | **0.185** | 0.730 |
+| Firefly, rtr46's models | **0.141** | 0.281 | | |
+| Firefly, shipped Desktop pages set | 0.180 | **0.179** | 0.267 | **0.689** |
+| Firefly, run C + `hrec-latin` | 0.187 | 0.180 | 0.246 | 0.745 |
+| Firefly, **run C + R4** | 0.177 | 0.182 | **0.185** | 0.730 |
 
 - On games no model trained on (FF, Zelda, Steins;Gate; Steins;Gate is a seen game for R4), page CER falls by about a third, 0.264 -> 0.185. rtr46's models are still ahead there in meikiocr (0.131).
-- Desktop pages hold, and in meikiocr the candidate is the best of the four on game screenshots and Taiko. In Hotaru, Taiko's stylized song lists read worse than with the shipped set; that's run C's detector.
+- Desktop pages hold, and in meikiocr the candidate is the best of the four on game screenshots and Taiko. In Firefly, Taiko's stylized song lists read worse than with the shipped set; that's run C's detector.
 - Reader alone, held-out dialogue: FF 99.6%, Zelda 100%, Steins;Gate 94.3% of characters right. `hrec-latin` gets 99.6 / 100 / 78.7%, rtr46's reader 98.3 / 100 / 95.8%.
 
 ### Which part costs what: the swap test
@@ -607,7 +607,7 @@ Round 9 ([training.md](training.md#recognizer-students)) added detector E and re
 
 ## The user's own desktop: real-desktop2
 
-`real-desktop` has 5 pages, and one of them (an old installer window with 9 px text) carries most of its errors, so it can't steer desktop work. Desktop is Hotaru's main use case, so `bench/data/real-desktop2` is 23 pages of the user's own desktop:
+`real-desktop` has 5 pages, and one of them (an old installer window with 9 px text) carries most of its errors, so it can't steer desktop work. Desktop is Firefly's main use case, so `bench/data/real-desktop2` is 23 pages of the user's own desktop:
 - Japanese Wikipedia articles (sidebars, tables, citation marks);
 - a prefecture's tourism site (banners, news lists);
 - X in English (timelines, trends, embedded media);
@@ -645,7 +645,7 @@ CPU, `--iou 0.3`, meikiocr:
 | rtr46's detector + R4 | 0.139 | 0.132 | 0.121 | | |
 | run C + rtr46's reader | 0.137 | 0.126 | 0.130 | | |
 
-Readers alone (the labelled boxes, widened 0.1 of the line's thickness): rtr46's reader 0.110 line CER (47.5% of lines exact), R4 0.095 (50.1%), R6 0.093 (51.0%), R7 **0.082** (54.4%). In Hotaru, page CER is 0.116 with R4 and 0.110 with R7.
+Readers alone (the labelled boxes, widened 0.1 of the line's thickness): rtr46's reader 0.110 line CER (47.5% of lines exact), R4 0.095 (50.1%), R6 0.093 (51.0%), R7 **0.082** (54.4%). In Firefly, page CER is 0.116 with R4 and 0.110 with R7.
 
 - On the user's own desktop the new set reads about a third fewer characters wrong than rtr46's models. Each half helps: swapping in either the new detector or the new reader alone recovers part of the gain.
 - In lines with Japanese:

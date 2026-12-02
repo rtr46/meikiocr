@@ -72,9 +72,9 @@ Its benchmark results against D-FINE are in [benchmark.md](benchmark.md#segmenta
 - On these sets the tight-block fine-tune barely moves F1 (0.785 -> 0.801 on tight blocks). The bigger change is in the map: rows stay apart enough for the band split (`_split_bands`) to cut them, which is why the current post-processing gains far more on `det-tight-ft` than on `det-real-ft` (real games line CER 0.210 against 0.451, see [benchmark.md](benchmark.md#hand-labelled-real-screenshots)).
 - With the current post-processing, `det-tight-ft` @4k (its best.pt, chosen by mean validation F1) and @10k tie on the validation sets (mean F1 0.922 and 0.921). @4k reads the real game screenshots better (line CER 0.210 against 0.247), so it's the candidate.
 
-`det-spaced-ft` (`--spaced-ratio 0.3`, items 1.5-4 text sizes apart) learns the spaced rows (`det-val-spaced` F1 0.161 -> 0.911 with the current post-processing) but loses 0.008-0.035 F1 on every other set, with more false boxes: it also splits ordinary lines at a full-width space (1 text size), too close to its 1.5 minimum. On the real screenshots it detects better (games precision / recall 0.898 / 0.869 against 0.866 / 0.844, desktop recall 0.856 against 0.800) and reads desktop pages better (line CER 0.228 against 0.256), but in Hotaru it reads the game screens worse (page CER 0.202 against 0.186). It stays a candidate (`training/release/cand-spaced8k`); `det-spaced2-ft` tries items at least 2 text sizes apart (`--spaced-gap 2.0`) in 20% of blocks.
+`det-spaced-ft` (`--spaced-ratio 0.3`, items 1.5-4 text sizes apart) learns the spaced rows (`det-val-spaced` F1 0.161 -> 0.911 with the current post-processing) but loses 0.008-0.035 F1 on every other set, with more false boxes: it also splits ordinary lines at a full-width space (1 text size), too close to its 1.5 minimum. On the real screenshots it detects better (games precision / recall 0.898 / 0.869 against 0.866 / 0.844, desktop recall 0.856 against 0.800) and reads desktop pages better (line CER 0.228 against 0.256), but in Firefly it reads the game screens worse (page CER 0.202 against 0.186). It stays a candidate (`training/release/cand-spaced8k`); `det-spaced2-ft` tries items at least 2 text sizes apart (`--spaced-gap 2.0`) in 20% of blocks.
 
-`det-spaced2-ft` (best.pt @6k) loses less on the other sets (0.003-0.008 F1 with the current post-processing; held-out game 0.851 -> 0.868) and scores 0.863 on `det-val-spaced`, whose items start 1.5 sizes apart. On the real screenshots, with `hrec-latin` and `vrec-ft`, it's better on desktop (page CER 0.193 -> 0.186, line CER 0.244 -> 0.214, small-text recall 0.540 -> 0.683; in Hotaru 0.193 -> 0.186) and worse on games (page CER 0.185 -> 0.194; in Hotaru 0.184 -> 0.200). Its last checkpoint (@10k) is worse on both. It now splits a speaker's name from their line, but the AUTO / SKIP / LOG bar and a reply option's button row stay joined: an icon sits right before each label and bridges the gap. `det-icons-ft` adds such rows (`--spaced-icons 0.5`, from `det-spaced2-ft` @6k).
+`det-spaced2-ft` (best.pt @6k) loses less on the other sets (0.003-0.008 F1 with the current post-processing; held-out game 0.851 -> 0.868) and scores 0.863 on `det-val-spaced`, whose items start 1.5 sizes apart. On the real screenshots, with `hrec-latin` and `vrec-ft`, it's better on desktop (page CER 0.193 -> 0.186, line CER 0.244 -> 0.214, small-text recall 0.540 -> 0.683; in Firefly 0.193 -> 0.186) and worse on games (page CER 0.185 -> 0.194; in Firefly 0.184 -> 0.200). Its last checkpoint (@10k) is worse on both. It now splits a speaker's name from their line, but the AUTO / SKIP / LOG bar and a reply option's button row stay joined: an icon sits right before each label and bridges the gap. `det-icons-ft` adds such rows (`--spaced-icons 0.5`, from `det-spaced2-ft` @6k).
 
 `det-icons-ft` (6000 iterations; best.pt is the last) learns part of it (`det-val-iconrows` F1 0.117 -> 0.674, `det-val-spaced` 0.863 -> 0.883), the other synthetic sets stay within 0.004 F1 or improve (tight blocks 0.900 -> 0.908); the held-out game drops 0.868 -> 0.835. It's the best detector on the real screenshots so far, on both sets and in both engines, with `hrec-latin` and `vrec-ft` (against `det-tight-ft` @4k):
 
@@ -82,8 +82,8 @@ Its benchmark results against D-FINE are in [benchmark.md](benchmark.md#segmenta
 | --- | --- | --- | --- | --- | --- | --- |
 | meikiocr, `det-tight-ft` @4k | 0.185 | 0.203 | 0.844 | 0.193 | 0.244 | 0.800 |
 | meikiocr, `det-icons-ft` | **0.167** | **0.176** | **0.885** | **0.179** | 0.210 | **0.875** |
-| Hotaru, `det-tight-ft` @4k | 0.184 | 0.200 | 0.836 | 0.193 | 0.243 | 0.800 |
-| Hotaru, `det-icons-ft` | 0.180 | 0.185 | 0.852 | **0.179** | **0.207** | **0.875** |
+| Firefly, `det-tight-ft` @4k | 0.184 | 0.200 | 0.836 | 0.193 | 0.243 | 0.800 |
+| Firefly, `det-icons-ft` | 0.180 | 0.185 | 0.852 | **0.179** | **0.207** | **0.875** |
 
 It replaces `det-tight-ft` @4k in the package. The AUTO / SKIP / LOG bar is still one box: its icons light up in the map as if they were characters (▶ is one), and the items are only ~0.5 text sizes apart.
 
@@ -112,11 +112,11 @@ They're scored with the current recognizers in meikiocr (CPU, `--iou 0.3`); the 
   - Final Fantasy 0.114 -> 0.132: it cuts the ellipsis off lines like "レイン：……。", since a dot run looks like the icon junk it learned to leave out.
   - Steins;Gate 0.134 -> 0.133, game screenshots 0.164 -> 0.171, desktop pages 0.179 -> 0.180, Taiko 0.624 -> 0.651.
   - Held-out games overall 0.185 -> 0.176, precision 0.857 -> 0.878. The validation sets move within about 0.01 (Steins;Gate frames 0.853 -> 0.860).
-- Hotaru's Desktop pages set ships A (branch `feat/desktop-detector-icons`). Measured there: held-out games 0.267 -> 0.248 (precision 0.827 -> 0.888), desktop pages 0.179 -> 0.193, game screenshots 0.180 -> 0.198.
+- Firefly's Desktop pages set ships A (branch `feat/desktop-detector-icons`). Measured there: held-out games 0.267 -> 0.248 (precision 0.827 -> 0.888), desktop pages 0.179 -> 0.193, game screenshots 0.180 -> 0.198.
 
 ## Recognizer students
 
-`training/rec/` trains drop-in replacements for the upstream recognizers. A student keeps their ONNX contract exactly: inputs `images` and `orig_target_sizes`; outputs `char_codes`, `boxes` and `scores`, the top 24 (vertical) or 48 (horizontal) by score. It also uses the teacher's 4372-code-point vocabulary (`char_code_lut`, read from the upstream model by `vocab.py`). Load one with `MeikiOCR(vrec_model=...)` / `rec_model=...` or `bench/evaluate.py --vrec-model`; Hotaru takes it as `recognize-vertical.onnx` / `recognize.onnx`.
+`training/rec/` trains drop-in replacements for the upstream recognizers. A student keeps their ONNX contract exactly: inputs `images` and `orig_target_sizes`; outputs `char_codes`, `boxes` and `scores`, the top 24 (vertical) or 48 (horizontal) by score. It also uses the teacher's 4372-code-point vocabulary (`char_code_lut`, read from the upstream model by `vocab.py`). Load one with `MeikiOCR(vrec_model=...)` / `rec_model=...` or `bench/evaluate.py --vrec-model`; Firefly takes it as `recognize-vertical.onnx` / `recognize.onnx`.
 
 - **Model** (`model.py`, 1.84 M parameters; the teacher recognizers have 3.2-4.6 M):
   - a small MobileNetV2-style CNN collapses the 32 px thickness;
@@ -220,8 +220,8 @@ R2 and R3 each ran 10k iterations. Characters wrong, per set:
     | R4, meikiocr | 0.117 | 0.164 | **0.179** | 0.185 | **0.624** |
     | R7c, meikiocr | 0.116 | 0.167 | 0.180 | 0.186 | 0.628 |
     | R7, meikiocr | **0.110** | **0.160** | 0.180 | **0.183** | **0.624** |
-    | R4, Hotaru | 0.116 | 0.177 | 0.182 | **0.185** | **0.730** |
-    | R7, Hotaru | **0.110** | **0.174** | **0.181** | 0.186 | **0.730** |
+    | R4, Firefly | 0.116 | 0.177 | 0.182 | **0.185** | **0.730** |
+    | R7, Firefly | **0.110** | **0.174** | **0.181** | 0.186 | **0.730** |
 
   - Read alone, the game screenshots' small-text lines get worse with both R7 and R7c (0.075 -> 0.129 and 0.124 line CER, on few characters). That comes from the extra training, not the marks, and the full pipeline on that set still improves.
 
@@ -247,7 +247,7 @@ The cause was a data bug. The teacher's vocabulary has ？！１Ａ：（） onl
 
 On the real lines it can't read Latin script: lowercase English comes out as kana, `l` as `1`, URLs and commands fall apart (`curl -sSL https://raw.github...` -> `CP1・ー5Sし・ト七セっs://Paw.g1...`). The corpus is Japanese, so it had seen Latin only in short UI strings (HP, LV, START). Real desktop pages, and game menus and dialogue too, mix in English, URLs and numbers. `hrec-latin` continues from `hrec-ft` with 25% Latin lines (`--latin-ratio 0.25`) and 30% game lines.
 
-`hrec-latin` (20k iterations) fixed that and keeps most of the synthetic gains. English, commands and mixed words now read (`Memset`, `Unit3`, `N5,N4相当`, `SMARTDrive`). In the full pipeline with `det-tight-ft` and `vrec-ft`, it beats the teacher on both real sets: page CER on games 0.190 -> 0.185, on desktop 0.204 -> 0.193; small-text line CER 0.156 -> 0.124 and 0.446 -> 0.431. End-to-end latency on the real sets was 12-15% lower, in meikiocr and in Hotaru (measured with training running; synth-v2 within noise). Where it's still worse than the teacher: voicing marks (ボ/ポ, ブ/プ, こ/ご on one dense RPG screen), large game text (24+ px line CER 0.126 -> 0.147), a run of dots dropped, and some tiny (8 px) menu text. With Hotaru's shipped detector's boxes it loses on games (page CER 0.141 -> 0.153, [benchmark.md](benchmark.md#hand-labelled-real-screenshots)), so it's packaged only with the seg detector.
+`hrec-latin` (20k iterations) fixed that and keeps most of the synthetic gains. English, commands and mixed words now read (`Memset`, `Unit3`, `N5,N4相当`, `SMARTDrive`). In the full pipeline with `det-tight-ft` and `vrec-ft`, it beats the teacher on both real sets: page CER on games 0.190 -> 0.185, on desktop 0.204 -> 0.193; small-text line CER 0.156 -> 0.124 and 0.446 -> 0.431. End-to-end latency on the real sets was 12-15% lower, in meikiocr and in Firefly (measured with training running; synth-v2 within noise). Where it's still worse than the teacher: voicing marks (ボ/ポ, ブ/プ, こ/ご on one dense RPG screen), large game text (24+ px line CER 0.126 -> 0.147), a run of dots dropped, and some tiny (8 px) menu text. With Firefly's shipped detector's boxes it loses on games (page CER 0.141 -> 0.153, [benchmark.md](benchmark.md#hand-labelled-real-screenshots)), so it's packaged only with the seg detector.
 
 `vrec-ft` (15k iterations from `vrec-60k`, same data fixes, 15% game lines) with `det-tight-ft`: vertical line CER on synth-v2 0.045 -> 0.010, on synth 0.018 -> 0.002, nothing else changed. There is no real vertical text to check it on: the 20 labelled screenshots have one vertical line (missed by every detector), and the user's other screenshots one short column. It replaces `vrec-60k`, with that caveat.
 
